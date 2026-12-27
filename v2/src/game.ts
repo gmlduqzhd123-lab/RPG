@@ -7,10 +7,11 @@ import {deep,seaBoss,swimRace,raceTime,volley} from './deep'
 import {isKeeper} from './wind'
 import {keepers,sail} from './tide'
 import {areas,minQuest,items,mobs,tasks,story,words,jobs,pets,kinds} from './data'
-import {walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
+import {Leap} from './leap'
+import {buds,walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure={
- garden?:Plot,unread?:number[]
+ garden?:Plot,unread?:number[],airSeeds?:number[]
  winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
  highScore?:number,sea?:boolean,short?:boolean,met?:number[],rush?:number,trophies?:number[],returns?:number,
@@ -198,6 +199,37 @@ export class Expedition {
  lastTarget:Enemy|undefined
  stopped=false
  held=false
+ leap=new Leap()
+ roll=0
+ rollAngle=0
+ strideAngle=0
+ petJoy=0
+ get bud(){return buds[this.zone]}
+ get seedHere(){return !this.s.airSeeds?.includes(this.zone)}
+ get landing(){
+  const s=this.s
+  return this.leap.up&&!walkable(s.zone,s.x,s.y,s.q)?{s,...this.leap.last}:undefined
+ }
+ jump(){
+  if(this.stopped||this.s.phase!=='field'||this.roll>0||!this.leap.start(this.s))return false
+  this.effect('dust',this.s.x,this.s.y,this.inSea?'#aeffff':'#ffe1a6','',13,.19)
+  this.notify('ping')
+  return true
+ }
+ fieldStep(dt:number){
+  const s=this.s
+  this.petJoy=Math.max(0,this.petJoy-dt)
+  if(this.leap.step(dt,s))this.effect('dust',s.x,s.y,this.inSea?'#a2fcff':'#fff1c2','',22,.27)
+  if(this.leap.queued&&this.leap.ready)this.jump()
+  if(this.leap.high<19||!this.seedHere||dist(s,this.bud)>25)return
+  const w=words[story[this.zone*2][0]]
+  ;(s.airSeeds??=[]).push(this.zone)
+  meet(s,w.no,8)
+  this.effect('burst',s.x,s.y-39,'#c4ff8b','',28)
+  this.float({x:s.x,y:s.y-42},w.word,'#fff59c')
+  this.notify('ping');this.notify('wave','말씨앗 · '+w.word+'　'+w.meaning)
+  this.mark()
+ }
  constructor(s:Adventure,notify:Notice){
   this.s=s;this.notify=notify;garden(s)
   this.initZone()
@@ -223,6 +255,14 @@ export class Expedition {
  cancel(){this.walk=[];this.tracking=undefined;this.following=false}
  initZone(){
   const s=this.s
+  this.leap.reset();this.roll=0;this.petJoy=0
+  // A save made in an older edition may be exactly on the new low stone.
+  if(!walkable(s.zone,s.x,s.y,s.q)&&walkable(s.zone,s.x,s.y,s.q,true)){
+   for(let d=1;d<=40;d++){
+    const p=[-d,d].find(dy=>walkable(s.zone,s.x,s.y+dy,s.q))
+    if(p!==undefined){s.y+=p;break}
+   }
+  }
   this.cancel();this.drops=[];this.effects=[];this.balls=[];this.monsters=[]
   this.foam=[];this.wave=0;this.bounce=0
   this.seq=0;this.lastTarget=undefined;this.held=false;this.shine=0;this.sneaking=false
@@ -315,7 +355,12 @@ export class Expedition {
  adjacent(){
   const t=this.goal(),s=this.s
   if(t&&t.kind!=='enemy'&&dist(s,t)<40)return t
-  return near(s,this.interactables().filter(p=>dist(p,s)<40))
+  const obj=near(s,this.interactables().filter(p=>dist(p,s)<40))
+  if(obj)return obj
+  const gift=this.drops.find(d=>dist(s,d)<96)
+  if(gift)return {kind:'gift',n:0,name:'물건 줍기',x:gift.x,y:gift.y}
+  if(s.pet>=0&&!this.moving&&dist(s,this.partner)<39&&!this.nearest(155))return {kind:'friend',n:s.pet,name:'쓰다듬기',...this.partner}
+  return undefined
  }
  guide(){
   if(this.following){this.cancel();return}
@@ -334,6 +379,7 @@ export class Expedition {
   const hit=list.filter(o=>Math.abs(o.x-p.x)<23&&p.y>o.y-39&&p.y<o.y+13).sort((a,b)=>dist(a,p)-dist(b,p))[0]
   this.cancel()
   if(hit)this.headFor(hit)
+  else if(this.s.pet>=0&&dist(p,{x:this.partner.x,y:this.partner.y-12})<16&&dist(this.s,this.partner)<40)this.interact({kind:"friend",n:this.s.pet,name:"쓰다듬기",...this.partner})
   else if(m&&Math.abs(m.x-p.x)<24&&p.y>=m.y-48&&p.y<=m.y+12)this.headFor(m)
   else{
    this.walk=route(this.zone,this.s,p,this.s.q)
@@ -575,7 +621,7 @@ export class Expedition {
     this.hit(m,Math.ceil(mobs[m.n].hp*.095))
     if(s.phase!=='field')return
    }else if(!p.back&&dist(p,s)<15){
-    this.effect('burst',p.x,p.y-8,'#ff969d','',19,.27);this.hurt(mobs[m.n].atk)
+    this.effect('burst',p.x,p.y-8,'#ff969d','',19,.27);if(!this.leap.dodge)this.hurt(mobs[m.n].atk)
     if(this.stopped||!this.boss)return
    }else flying.push(p)
   }
@@ -631,6 +677,21 @@ export class Expedition {
  interact(t=this.adjacent()){
   const s=this.s,q=this.task
   if(!t){this.msg('가까이 가서 말을 걸어 보세요.');return}
+  if(t.kind==='gift'){
+   const i=this.drops.findIndex(d=>dist(s,d)<96)
+   if(i>=0){
+    const [d]=this.drops.splice(i,1)
+    s.gold+=d.amount;if(d.item>=0)acquire(s,d.item)
+    this.float(s,'금화 +'+d.amount,'#ffe15e');this.notify('ping');this.mark()
+   }
+   return
+  }
+  if(t.kind==='friend'){
+   if(this.petJoy>0||s.pet<0)return
+   this.cancel();this.petJoy=1.1;this.notify('ping')
+   this.float(this.partner,'좋아해!','#ffdfed')
+   return
+  }
   if(dist(s,t)>44){this.headFor(t);return}
   this.cancel()
   const {kind,n}=t
@@ -693,11 +754,20 @@ export class Expedition {
   }
  }
  move(p:Point,dx:number,dy:number){
-  if(walkable(this.zone,p.x+dx,p.y,this.s.q))p.x+=dx
-  if(walkable(this.zone,p.x,p.y+dy,this.s.q))p.y+=dy
+  const air=p===this.s&&this.leap.high>4
+  if(walkable(this.zone,p.x+dx,p.y,this.s.q,air))p.x+=dx
+  if(walkable(this.zone,p.x,p.y+dy,this.s.q,air))p.y+=dy
  }
  navigate(dt:number,vx:number,vy:number){
   const s=this.s
+  if(this.roll>0){
+   const time=Math.min(this.roll,dt)
+   this.roll=Math.max(0,this.roll-dt)
+   const reach=level(s)<5?54:76
+   this.move(s,Math.cos(this.rollAngle)*reach*time/.26,Math.sin(this.rollAngle)*reach*time/.26)
+   this.moving=true
+   return
+  }
   if(vx||vy)this.cancel()
   let focus=this.tracking
   if(focus){
@@ -725,8 +795,9 @@ export class Expedition {
   let len=Math.hypot(vx,vy)
   this.moving=len>.05
   if(!this.moving)return
-  const speed=Math.min(next?len:1e3,dt*this.a.speed*(this.sneaking?.51:this.racing?1.26+.09*s.done.length:this.surgeTime>0?1.53:1))
+  const speed=Math.min(next?len:1e3,dt*this.a.speed*(this.leap.up?1.15:this.sneaking?.51:this.racing?1.26+.09*s.done.length:this.surgeTime>0?1.53:1))
   const before={x:s.x,y:s.y}
+  this.strideAngle=Math.atan2(vy,vx)
   this.direction=Math.abs(vx)>Math.abs(vy)?vx<0?1:3:vy<0?2:0
   this.move(s,vx/len*speed,vy/len*speed)
   if(next&&dist(s,before)<.01){
@@ -750,31 +821,36 @@ export class Expedition {
   }
   if(this.cd[index]>0)return
   if(index===4){this.eat();return}
-  if(index>0&&level(s)<[0,3,5,7][index])return
+  if(this.roll>0||index===2&&this.leap.up||index>0&&level(s)<[0,3,1,7][index])return
   const target=aim??this.nearest(index?211:j.reach+7)
   const theta=target?Math.atan2(target.y-s.y,target.x-s.x):[Math.PI/2,Math.PI,-Math.PI/2,0][this.direction]
   const a=this.a
+  const lift=this.leap.high
+  if(!index&&lift>=10){
+   a.atk=Math.ceil(a.atk*1.25)
+   if(target)this.float({x:s.x,y:s.y-lift-16},'공중 공격!','#a8ffff')
+  }
   this.attackAt=this.clock;this.attackAngle=theta;s.attackCount++
   if(target){this.lastTarget=target;this.direction=Math.cos(theta)<0?1:3}
   this.cd[index]=index===0?j.cool*(s.pet===1?.84:1):[0,4,3.5,9][index]
   this.notify('swing')
   if(index===0){
    if(s.job===0){
-    this.effect('slash',s.x,s.y-9,'#fff1a1','',55,.22,theta)
+    this.effect('slash',s.x,s.y-lift-9,lift>=10?'#8efff8':'#fff1a1','',55,.22,theta)
     for(const m of this.monsters.slice())if(alive(m)&&dist(s,m)<j.reach+7&&Math.cos(Math.atan2(m.y-s.y,m.x-s.x)-theta)>-.38)this.hit(m,a.atk)
    }else if(target){
-    this.balls.push({x:s.x,y:s.y-12,enemy:target,damage:a.atk,col:s.job===1?'#db97ff':'#9bffb1',ttl:1.4,skill:false})
-   }else this.effect('bolt',s.x,s.y-15,j.hex,'',j.reach,.38,theta)
+    this.balls.push({x:s.x,y:s.y-lift-12,enemy:target,damage:a.atk,col:s.job===1?'#db97ff':'#9bffb1',ttl:1.4,skill:false})
+   }else this.effect('bolt',s.x,s.y-lift-15,j.hex,'',j.reach,.38,theta)
    return
   }
   if(index===2){
    if(this.monsters.some(m=>alive(m)&&m.wind>0&&m.wind<.46&&threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius))){
     this.float(s,'아슬아슬!','#ffef8d');this.slow=.26;this.effect('ring',s.x,s.y,'#bbffff','',46,.48)
    }
-   const dir=this.moving?[Math.PI/2,Math.PI,-Math.PI/2,0][this.direction]:target?theta+Math.PI:theta
-   this.cancel()
-   for(let i=0;i<19;i++){this.move(s,Math.cos(dir)*4,Math.sin(dir)*4);if(i%4===0)this.effect('burst',s.x,s.y-5,'#acf3ff','',12,.35)}
-   this.invuln=1;return
+   this.rollAngle=this.moving?this.strideAngle:target?theta+Math.PI:theta
+   this.roll=.26;this.cancel()
+   this.effect('dust',s.x,s.y,'#acf3ff','',18,.27)
+   this.invuln=level(s)<5?.45:1;return
   }
   let radius=index===3?171:s.job===0?94:s.job===1?84:122
   const center=index===1&&s.job===1&&target?target:s
@@ -902,6 +978,7 @@ export class Expedition {
     this.effect('ring',m.target.x,m.target.y,'#ff8269','',m.radius,.32)
     if(threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius)){
      if(this.block>0){this.block=0;this.float(s,'되받기!','#ffef94');this.hit(m,this.a.atk)}
+     else if(this.leap.dodge)this.float(s,'사뿐!','#b1ffed')
      else this.hurt(info.atk)
     }
     m.wait=isBoss?(m.phase===3?.48:1.2):1.29
@@ -935,6 +1012,7 @@ export class Expedition {
   this.hush=Math.max(0,this.hush-dt);this.mailTime=Math.max(0,this.mailTime-dt);this.clock+=dt;this.invuln-=dt;this.shine-=dt;this.petTimer-=dt
   for(let i=0;i<5;i++)this.cd[i]=Math.max(0,this.cd[i]-dt)
   this.effects=this.effects.filter(e=>(e.t-=dt)>0)
+  this.fieldStep(dt)
   this.navigate(dt,vx,vy)
   if(this.stopped||s.phase!=='field')return
   if(this.inSea&&!this.duel&&s.q!==32){

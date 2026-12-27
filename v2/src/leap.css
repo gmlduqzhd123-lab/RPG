@@ -1,0 +1,116 @@
+/* Field, paused play and side games share the same expand / restore control. */
+.wideKey i{display:inline-block;flex:none;width:19px;height:17px;position:relative;
+ color:#c7ecff;--corner:linear-gradient(currentColor,currentColor);
+ background:var(--corner) left top,var(--corner) left top,var(--corner) right top,var(--corner) right top,var(--corner) left bottom,var(--corner) left bottom,var(--corner) right bottom,var(--corner) right bottom;
+ background-size:7px 3px,3px 7px;background-repeat:no-repeat}
+.wideKey[aria-pressed=true] i{color:#ffe899;background-position:0 4px,4px 0,100% 4px,calc(100% - 4px) 0,0 calc(100% - 4px),4px 100%,100% calc(100% - 4px),calc(100% - 4px) 100%}
+.wideKey[aria-pressed=true]{border-color:#eebe71}
+#hud .wideKey{padding:6px 12px;gap:8px}
+.wideKey.square span,.wideKey.miniWide span{display:none}
+#sheet .miniWide{width:38px;min-width:35px;min-height:35px;padding:4px}
+#sheet .miniWide i{width:17px;height:16px}
+#sheet .practiceLink{color:#e6fbff;font-size:15px;min-height:42px;background:#284f65;border-color:#64b4bf}
+#sheet .practiceLink img{width:21px;height:21px}
+body.hideKeys :is(kbd,.keyGuide,.skiFoot,.fkeys){display:none!important}
+#hud .keyGuide{font-size:14px;line-height:1.3}
+#hud .liftKey{grid-area:1/3;border-color:#98ffe5;background:linear-gradient(#398da4,#288c97 46%,#207483 47%,#165074);font:normal 15px var(--pixel)}
+#hud .liftKey i{display:block;width:42%;aspect-ratio:1;filter:drop-shadow(0 2px #0e4558)}
+.liftKey i:before{content:'';display:block;background:#e5ffee;width:100%;height:100%;clip-path:polygon(0% 48%,50% 0,100% 48%,68% 48%,68% 68%,32% 68%,32% 48%,0% 48%,0 82%,100% 82%,100% 98%,0 98%)}
+#hud .move0{height:var(--hit);font:normal 17px var(--pixel)}
+#hud .move0 img{width:44%}
+#hud .move0 kbd,#hud .liftKey kbd{padding:2px 3px;letter-spacing:-.05em}
+#hud .liftKey.flying{border-color:#fff5a2;box-shadow:0 0 0 2px #0e2037,0 0 14px #88fff3,inset 0 0 12px #7cffc2}
+#hud .liftKey.flying i{transform:translateY(-3px)}
+#hud button.tapped{border-color:#ffe795;filter:brightness(1.4);box-shadow:0 0 0 3px #fff2aa,inset 0 0 16px #ffda592d}
+#hud.quiet .moveSet{display:grid;grid-template-columns:repeat(2,var(--hit));grid-template-rows:var(--hit)}
+#hud.quiet .moveKey:not(.move0,.liftKey){display:none}
+#hud.quiet .move0{grid-area:1/2}
+#hud.quiet .liftKey{grid-area:1/1}
+#hud.quiet #arm{min-height:44px;min-width:84px;font-size:15px;padding:6px 10px}
+#hud.quiet #arm img{width:20px;height:20px}
+#hud.quiet .actKey{right:calc(var(--s) + var(--hit)*2 + var(--gutter) + 15px);bottom:var(--b);min-height:var(--hit)}
+#hud.quiet.mirrored .actKey{left:calc(var(--s) + var(--hit)*2 + var(--gutter) + 15px);right:auto}
+#firstSteps{position:absolute;display:flex;align-items:center;gap:14px;top:calc(var(--topEnd) + 55px);left:var(--s);max-width:calc(100% - var(--s)*2);padding:5px 6px 5px 12px;line-height:1.2;
+ border:2px solid #d3ad7c;border-radius:11px;box-shadow:var(--raise);background:var(--glass);font-size:14px}
+#firstSteps b{font:normal 15px var(--pixel);color:#ffe39c}
+#firstSteps kbd{margin-right:4px;padding:2px 3px}
+#firstSteps span{white-space:nowrap}
+#firstSteps kbd{color:#adffde}
+#firstSteps button{padding:0;width:34px;min-width:34px;min-height:34px;box-shadow:none;border:1px solid #829bc6;font-size:20px;line-height:1}
+#hud.trim #firstSteps,#hud.hasBoss #firstSteps,#hud #firstSteps[hidden]{display:none}
+#hud.hasBoss .wideKey span{display:none}
+#hud.hasBoss .fieldOptions .wideKey{padding-inline:8px}
+@media(max-width:1060px){
+ #hud .wideKey span{display:none}
+ #hud .fieldOptions .wideKey{min-width:44px;padding:5px}
+ #hud .keyGuide{font-size:12px}
+ #firstSteps kbd{display:none}
+}
+@media(max-width:720px),(max-height:560px){
+ #hud .move0{font-size:14px;gap:3px}
+ #hud .liftKey{font:normal 13px/1 var(--body);font-weight:800;letter-spacing:-.07em;gap:4px}
+ #hud .liftKey i{width:40%}
+ #hud.quiet #arm{min-height:42px;font-size:14px;padding:5px 9px}
+ #hud.quiet .actKey,#hud.quiet.mirrored .actKey{bottom:calc(var(--b) + var(--hit) + var(--gutter)*2 + 47px);min-height:43px;max-width:80vw;right:var(--s);left:auto}
+ #hud.quiet.mirrored .actKey{left:var(--s);right:auto}
+ #hud .fieldOptions{gap:7px}
+ #hud.hasBoss #where .sprite{display:none}
+ #hud.hasBoss #where button{max-width:calc(54vw - 66px);font-size:12px;padding-inline:4px}
+ #hud.hasBoss .bossmeter{width:min(42vw,167px)}
+ #firstSteps{font-size:13px;gap:10px;top:calc(var(--topEnd) + 51px);padding:3px 4px 3px 9px}
+ #firstSteps b{font-size:13px}
+
+ #game #hud.hasAction.quiet:not([hidden])~#toast{bottom:calc(var(--bottom) + 185px)}
+ #game #hud:not(.quiet):not([hidden])~#toast{bottom:calc(var(--bottom) + 202px)}
+ #game #hud.hasAction:not(.quiet):not([hidden])~#toast{bottom:calc(var(--bottom) + 244px);display:block}
+}
+@media(max-width:370px){
+ #hud #firstSteps{gap:6px;font-size:12px}
+ #hud #firstSteps b{font-size:12px}
+ #hud .liftKey{font-size:12px;padding-inline:0}
+ #sheet .ftop,#sheet .snowTop,#sheet .swimTop{gap:5px;padding:5px}
+ #sheet :is(.ftop,.snowTop) b{font-size:13px;line-height:1.16}
+ #sheet .snowTop button,#sheet .ftop button{padding-inline:4px;font-size:12px}
+ #sheet .miniWide{width:34px;min-width:34px;min-height:32px}
+}
+@media(max-height:660px) and (orientation:portrait){
+ #hud #firstSteps{top:auto;bottom:calc(var(--b) + 151px);font-size:12px}
+ #hud.hasAction #firstSteps,#hud:not(.quiet) #firstSteps{display:none}
+ #game #hud:not([hidden]) #firstSteps:not([hidden])~.keyGuide{display:none}
+ #game #hud:not([hidden]):not(.trim):has(#firstSteps:not([hidden]))~#toast{display:none}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #hud .actKey,#hud.quiet .actKey,#hud.quiet.mirrored .actKey{bottom:var(--b);min-height:43px}
+ #hud.quiet .actKey,#hud.quiet.mirrored .actKey{right:calc(var(--s) + var(--hit)*2 + var(--gutter) + 15px);left:auto;max-width:min(33vw,calc(100vw - var(--s)*2 - var(--pad) - var(--hit)*2 - 32px))}
+ #hud.quiet.mirrored .actKey{left:calc(var(--s) + var(--hit)*2 + var(--gutter) + 15px);right:auto}
+ #game #hud:not(.quiet):not([hidden])~#toast,#game #hud.quiet:not([hidden])~#toast{bottom:var(--bottom);max-width:33vw;font-size:12px}
+ #game #hud.hasAction:not(.quiet):not([hidden])~#toast,#game #hud.hasAction.quiet:not([hidden])~#toast{display:none}
+ #hud #firstSteps{display:none}
+}
+@media(pointer:coarse){
+ #firstSteps kbd{display:none}
+}
+@media(min-width:721px) and (max-width:890px) and (min-height:561px){
+ #hud .actKey,#hud.mirrored .actKey{max-width:calc(100vw - var(--cluster) - var(--pad) - 83px)}
+ #hud .keyGuide{display:none}
+}
+@media(min-width:360px) and (max-width:1060px){
+ #hud:not(.hasBoss) .wideKey span{display:inline;white-space:nowrap}
+ #hud:not(.hasBoss) .fieldOptions .wideKey{padding-inline:8px;font-size:13px}
+}
+@media(max-width:720px){
+ #hud .wideKey i{width:17px;height:16px}
+}
+#hud .moveKey kbd{right:0;top:0}
+#hud .move0 kbd,#hud .liftKey kbd{top:0;right:0}
+@media(pointer:fine) and (min-width:911px) and (min-height:581px){
+ #hud .liftKey,#hud .move0{padding-top:14px}
+ #hud .liftKey i{width:37%}
+}
+body.panorama #sheet:is([data-page="swim"],[data-page="sled"],[data-page="contest"]){padding:5px}
+body.panorama .skiFoot,body.panorama .fkeys{display:none}
+@media(min-height:561px){
+ body.panorama .ski{width:min(100%,1180px,calc((100dvh - 265px)*2.065))}
+ body.panorama .fairBoard{width:min(100%,1180px,calc((100dvh - 250px)*2))}
+ body.panorama .starGame{width:min(100%,1100px,calc((100dvh - 140px)*1.95))}
+}

@@ -1,3 +1,4 @@
+import {screenButton} from './display'
 import {brush} from './pixels.js'
 import {newCanvas} from './terrain'
 import {artIcon,character} from './actors'
@@ -6,7 +7,7 @@ import {twilight} from './market'
 import {actors,markColors,stalls,lines,tokens,phraseAt,foes} from './folk'
 import {words} from './data'
 import {Expedition} from './game'
-import {playFX} from './storage'
+import {playFX,settings} from './storage'
 const saffron='#fd9850',ink='#241a35',light='#fff5c1',gold='#ffce56',mint='#70ffce'
 const el=(key:string)=>document.getElementById(key)!
 const set=(k:string,str:string)=>{if(el(k).textContent!==str)el(k).textContent=str}
@@ -75,14 +76,14 @@ export class Board{
   const button={jegi:'제기 차기',toss:'화살 던지기',cake:'떡 놓기',push:'밀기'}[m.mode]
   const key=(k:string,title:string,style='')=>`<button type="button" class="${style}" data-action="${k}">${title}</button>`
   return `<section class="fairBoard" aria-label="${a.title}">
-   <div class="ftop"><b>${this.replay?'다시 놀기':'임무 '+(m.i+41)} · ${a.title}</b><span id="tally"></span>${key('leaveFair','나가기')}</div>
+   <div class="ftop"><b>${this.replay?'다시 놀기':'임무 '+(m.i+41)} · ${a.title}</b><span id="tally"></span>${screenButton('miniWide')}${key('leaveFair','나가기')}</div>
    <div class="fstage"><canvas id="playmat" width="480" height="240" aria-label="${instructions}"></canvas>
     <div class="fline" id="line"></div><div class="fmsg" id="fmsg"></div>
    </div>
    <div class="fhelp">${instructions}</div>
    <div class="fwords" role="status"><b id="fword"></b><span id="fphrase"></span></div>
    <div class="fcontrols ${push?'versus':''}">${push?key('turn:-1','↶ 왼쪽'):''}${key('doFair',button,'gold actionFair')}${push?key('turn:1','오른쪽 ↷'):''}${key('fan','낱말 부채','windStart fan')}</div>
-   <div class="fkeys">줄 바꿈 · 띄어쓰기로 ${button}　${push?'← → 겨누기　↑ 바로 겨누기　':''}5 낱말 부채</div>
+   <div class="fkeys">${settings.classic?'줄 바꿈 · 띄어쓰기':'ㅁ · ㄴ · 띄어쓰기'}로 ${button}　${push?'← → 겨누기　↑ 바로 겨누기　':''}5 낱말 부채</div>
   </section>`
  }
  play(){

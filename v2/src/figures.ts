@@ -1,5 +1,5 @@
 // All poses share a 48 by 48 cell and the same point under the feet.
-// 0..3 walk, 4 blink, 5 flinch, 6..8 strike, 9 dodge, 10 cheer, 11 rest, 12 sneak, 13 guard.
+// 0..3 walk, 4 blink, 5 flinch, 6..8 strike, 9 dodge, 10 cheer, 11 rest, 12 sneak, 13 guard, 14 lift, 15 fall.
 type C=CanvasRenderingContext2D
 const ink='#201834',edge='#462745',gold='#ffb635',honey='#ed7a32',sun='#ffe978',light='#fff9db'
 const kit=['#93dcff','#9cf577','#69faff','#fba0ff','#ffce51']
@@ -34,16 +34,17 @@ export function drawHero(c:C,j:number,f:number,dir:number,gear:number[]){
  const [dark,base,bright,high,lo,mid,hi]=cloth[j]
  const side=dir===1||dir===3,back=dir===2,rank=gear[6]||0
  const stride=f===1?1:f===3?-1:0,rest=f===11,hit=f===5,prep=f===6,strike=f===7,follow=f===8,slide=f===9,joy=f===10
- const bend=slide?4:f===12?3:hit||prep?2:rest?1:stride||joy?-1:0
- const lean=(strike?2:slide?3:prep||hit?-2:0)+(side?1:0)
+ const rise=f===14,fall=f===15,air=rise||fall
+ const bend=rise?-1:slide?4:f===12?3:hit||prep?2:rest?1:stride||joy?-1:0
+ const lean=(strike?2:rise?1:fall?-1:slide?3:prep||hit?-2:0)+(side?1:0)
  const sash=['','#72fbd3','#ff9ebf','#ffdc5a'][gear[5]||0]||bright
  const stone=gear[1]>=0?kit[gear[1]%5]:sash
  const trim=gear[2]>10?kit[gear[2]%5]:j===0?hi:j===1?bright:light
  const glow=gear[0]>0?kit[gear[0]%5]:j===1?'#70efff':j===2?'#9eff99':'#a8f0ff'
- const hem=41+Math.min(bend,2),flick=stride||rest?2:0
+ const hem=41+Math.min(bend,2),flick=fall?5:stride||rest?2:0
  // Two separately lifted boots with a gilded band.
  for(const k of [-1,1]){
-  const x=24+k*(slide||strike?7:side?4+2*stride:4),y=46-(stride===k?3:0)-(joy?2:0)
+  const x=24+k*(air?7:slide||strike?7:side?4+2*stride:4),y=46-(stride===k?3:0)-(rise?(k<0?5:2):fall?(k<0?0:3):joy?2:0)
   r(x-3,y-8,7,8,ink);r(x-3,y-3,8,4,ink)
   r(x-2,y-6,5,6,edge);r(x-1,y-3,5,2,'#ae5050')
   r(x-2,y-5,5,2,gear[3]>=0?kit[gear[3]%5]:honey);r(x,y-3,3,1,'#ffb07b')
@@ -65,7 +66,7 @@ export function drawHero(c:C,j:number,f:number,dir:number,gear:number[]){
  r(x-7,hem-1,14,1,rank>=2?sun:gold)
  if(back){r(x-7,b,15,hem-b,base);r(x-4,b,6,hem-b-1,bright);star(x,hem-6,sun,3)}
  for(const k of [-1,1]){
-  const ax=x+k*8,ay=b+(joy?-4:2+k*stride)
+  const ax=x+k*(air?10:8),ay=b+(rise?-3+k*2:fall?0:joy?-4:2+k*stride)
   d(ax,ay,4,4,ink);d(ax,ay,3,3,j?base:mid);r(ax-2,ay-2,5,2,j?high:hi)
   d(ax+1,ay+3,3,3,ink);d(ax+1,ay+3,2,2,j?'#ffb675':hi)
  }

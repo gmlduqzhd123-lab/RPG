@@ -60,6 +60,7 @@ function questMark(c:C,x:number,y:number,t:number){
 }
 export class Painter{
  x=0;y=0;w=0;h=0;cx=0;cy=0;zoom=1
+ prompt?:{t:Target,key:string}
  lastZone=-1;flourish=false;ground:Can|null=null
  private weather=new Weather()
  map=newCanvas(150,100)
@@ -82,6 +83,7 @@ export class Painter{
   const width=c.canvas.width,height=c.canvas.height
   this.zoom=Math.max(1.4,Math.min(4,Math.max(Math.min(width/496,height/302),Math.min(width/224,height/357))))
   if(width/height>1.4)this.zoom=Math.max(1.3,Math.min(4,width/508,height/266))
+  if(document.body.classList.contains('panorama'))this.zoom*=.88
   const w=this.w=width/this.zoom,h=this.h=height/this.zoom
   const off=s.phase==='scene'?(height>width?.406:.368):height>width?0.52:0.544
   this.x=Math.round(clamp(s.x-w*.49,-25,Math.max(-25,W+25-w)))
@@ -315,6 +317,7 @@ export class Painter{
    if(matches(a))oval(c,x,y+2,18+Math.sin(t*5),7,'#fff498',true,1.7)
    add(y,()=>{
     const target=matches(a)
+    const prompt=!g.stopped&&this.prompt?.t.kind===kind&&this.prompt.t.n===n?this.prompt:undefined
     let top=28
     if(kind==='sled'){
      const i=n-50,foe=opponent(i),dy=y+Math.sin(t*3)*3
@@ -411,7 +414,8 @@ export class Painter{
     }else if(kind==='npc'){
      shadow(c,x,y,n?12:10)
      actor(c,'npc',n,x,y-(!quiet&&Math.sin(2*t+n)>0?1:0),n?1.39:1.63,quiet?0:!n?Math.floor(t*3)%4:(t+n)%4.7<.17?4:dist(s,p)<72&&t%2<.6?10:0)
-     label(c,names[n],x,y-(n?46:38),target?'#ffdf74':cream,9)
+     const phrase=prompt?prompt.key+names[n]+(n===3?' 상점':n===9?' 도감':' 말 걸기'):names[n]
+     label(c,phrase,x,y-(n?46:38),target||prompt?'#ffdf74':cream,9)
      top=n?67:59
     }else if(kind==='bread'||kind==='sheep'){
      shadow(c,x,y,10)
@@ -484,7 +488,10 @@ export class Painter{
      }
      c.restore()
     }
-    if(target)questMark(c,x,y-top,t)
+    if(prompt&&['bread','wood','chest','sheep'].includes(kind)){
+     const name=kind==='chest'?'열기':kind==='wood'?'줍기':kind==='bread'?'잡기':'데려가기'
+     label(c,prompt.key+name,x,y-top,'#fff5a4',10)
+    }else if(target)questMark(c,x,y-top,t)
    })
   }
   if(z===2&&s.q===4&&s.done.length===3)questMark(c,394,290,t)
@@ -562,20 +569,56 @@ export class Painter{
     if(g.goal()?.kind==='enemy'&&goal?.n===e.uid&&!boss)questMark(c,x,top-29,t)
    })
   }
+  const {x:bx,y:by,stone}=g.bud
+  if(seen(g.bud)){
+   if(stone)add(by,()=>{
+    shadow(c,bx,by,14)
+    // Mossy stone has a low, flat silhouette.
+    for(const [dy,w,col] of [[0,12,'#39394e'],[-2,12,'#797590'],[-4,11,'#9496ac'],[-6,10,'#bed0d7'],[-8,7,'#ebebda']] as const)
+     box(c,bx-w,by+dy,w*2,3,col)
+    box(c,bx-9,by-8,8,3,'#78b753');box(c,bx-6,by-9,7,2,'#c5ef73')
+    box(c,bx+5,by-5,3,4,'#626680');box(c,bx+8,by-7,2,3,'#fff1cb')
+   })
+   if(g.seedHere)add(by+1,()=>{
+    const y=by-30+(quiet?0:Math.sin(t*3)*2)
+    oval(c,bx,by,16,5,'#ffe386',true,1)
+    fire(c,bx,y,'#ffff70',21)
+    for(const side of [-1,1]){
+     box(c,bx+side*5-4,y-9,8,6,'#183b43');box(c,bx+side*5-3,y-8,6,4,'#65ec82')
+     box(c,bx+side*6-2,y-8,4,2,'#c0ff63');box(c,bx+side*2-2,y-5,4,3,'#369560')
+    }
+    oval(c,bx,y+2,7,7,'#713e37')
+    oval(c,bx,y+1,6,6,'#ffb437');oval(c,bx-1,y,5,5,'#ffe96a')
+    spark(c,bx-1,y,'#fffef1',3);spark(c,bx+10,y+3,'#fff9aa',quiet?2:Math.round(2+Math.sin(t*6)))
+    if(!g.stopped&&dist(s,g.bud)<59&&g.leap.high<6)label(c,dist(s,g.bud)<26?'뛰어 잡기':'말씨앗',bx,y-19,cream,10)
+   })
+  }
   if(s.pet>=0){
    const p=g.partner
    add(p.y,()=>{
-    shadow(c,p.x,p.y,9)
-    if(s.q-pets[s.pet].need>=5)spark(c,p.x-10,p.y-22+Math.sin(t*3)*2,'#fff79b',2)
-    actor(c,pets[s.pet].key,0,p.x,p.y-(s.pet===2||s.pet===4?9:1)-Math.abs(Math.sin(t*4))*2,1.32,quiet?0:Math.floor(t*(g.moving?8:4))%4,p.x>s.x?1:0)
+    const py=p.y-(quiet?0:g.leap.friend+Math.abs(Math.sin(g.petJoy*8))*6)
+    shadow(c,p.x,p.y,9-g.leap.friend*.13)
+    if(g.petJoy>0){
+     const y=py-30-(1.1-g.petJoy)*9,x=p.x-3
+     box(c,x,y,3,2,'#ff78a2');box(c,x+4,y,3,2,'#ff78a2')
+     box(c,x,y+2,7,2,'#ff4273');box(c,x+1,y+4,5,1,'#e82b68');box(c,x+2,y+5,3,1,'#ce2453')
+    }
+    if(s.q-pets[s.pet].need>=5)spark(c,p.x-10,py-22+Math.sin(t*3)*2,'#fff79b',2)
+    actor(c,pets[s.pet].key,0,p.x,py-(s.pet===2||s.pet===4?9:1)-Math.abs(Math.sin(t*4))*2,1.32,quiet?0:Math.floor(t*(g.moving?8:4))%4,p.x>s.x?1:0)
    })
   }
   for(let p of g.drops){
    c.drawImage(artIcon('coin'),p.x-6,p.y-12+Math.sin(t*6)*3,12,12)
    spark(c,p.x-7,p.y-15,cream)
   }
-  add(s.y,()=>{
-   shadow(c,s.x,s.y,17)
+  const lift=g.leap.high
+  add(s.y,()=>shadow(c,s.x,s.y,17-lift*.21))
+  add(s.y+(lift>2?22:0),()=>{
+   c.save()
+   c.translate(0,-Math.round(quiet?lift*.48:lift))
+   if(lift>9&&!quiet){
+    for(let i=-1;i<=1;i+=2)box(c,s.x+13*i,s.y+1,1,Math.min(11,lift*.32),'#ffffcbbf')
+   }
    if(s.boost===s.q+1)for(let j=0;j<3;j++)spark(c,s.x+Math.cos(t*2+j*2.09)*20,s.y-5+Math.sin(t*2+j*2.09)*6,cream,1)
    if(g.shield>0){oval(c,s.x,s.y-14,24,26,'#54efd644');oval(c,s.x,s.y-14,24,26,'#a1fff9',true,1.6);spark(c,s.x-18,s.y-30,'#fffbcc',3)}
    if(g.invuln>.7)oval(c,s.x,s.y-11,20,21,'#fff3aa9f',true)
@@ -593,9 +636,16 @@ export class Painter{
    if(g.block>0){oval(c,xx,yy-14,20,22,'#ffd97762');oval(c,xx,yy-14,20,22,'#fff29a',true,2)}
    if(!g.moving&&s.pet>=0&&t%15>13&&g.monsters.length===0)label(c,'함께 가자!',xx,yy-49,cream,9)
    const elapsed=s.attackCount&&g.attackAt>0&&s.phase==='field'?t-g.attackAt:10
-   const pose=g.shine>.08?5:g.cd[2]>3.22?9:elapsed<.07?6:elapsed<.17?7:elapsed<.28?8:g.block>0?13:
+   const pose=g.shine>.08?5:g.roll>0?9:elapsed<.07?6:elapsed<.17?7:elapsed<.28?8:g.leap.up?g.leap.age<.28?14:15:g.block>0?13:
     g.sneaking&&f%2===0?12:g.moving?f:quiet?0:t%4.9<.15?4:t%1.8<.9?11:0
+   c.save()
+   if(g.roll>0&&!quiet){
+    c.translate(xx,yy-17)
+    c.rotate((Math.cos(g.rollAngle)<0?-1:1)*tau*(1-g.roll/.26))
+    c.translate(-xx,17-yy)
+   }
    actor(c,'hero',s.job,xx,yy-(g.racing?11:0),1,pose,g.direction,[...s.gear,s.garden?.outfit||0,Math.floor(level(s)/10)])
+   c.restore()
    if(z>=20&&z<25&&badge(s.charm)>=0){
     const theme=markColors[badge(s.charm)]
     const x=xx+Math.sin(t*2)*20,y=yy-30+Math.cos(t*2)*6
@@ -616,6 +666,7 @@ export class Painter{
    }
    if(g.shine>0)fire(c,xx,yy-15,'#ff6331',27)
    if(g.sneaking)label(c,'사뿐사뿐',s.x,s.y-48,cream,10)
+   c.restore()
   })
   rows.sort((a,b)=>a.y-b.y).forEach(a=>a.fn())
   for(const b of g.balls){
@@ -687,6 +738,13 @@ export class Painter{
   for(let e of this.g.effects){
    const k=1-e.t/e.max,x=e.x,y=e.y,r=e.rad
    c.save();c.globalAlpha=Math.min(1,2*(1-k))
+   if(e.kind==='dust'&&!calm()){
+    oval(c,x,y,3+k*r,2+k*4,e.color,true,1.4)
+    for(let i=-3;i<=3;i++){
+     const a=x+i*r*.35*Math.sqrt(k),b=y-3-Math.sin(k*Math.PI)*(i%2?9:5)
+     box(c,a,b,3,2,e.color)
+    }
+   }
    if(e.kind==='arc'){
     c.translate(x,y);c.rotate(e.angle)
     c.beginPath();c.moveTo(0,0)

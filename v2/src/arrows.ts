@@ -37,8 +37,8 @@ export function watchFocus(root:HTMLElement){
   if(e.target instanceof HTMLButtonElement&&e.target.matches(clickable))highlight(e.target)
  })
 }
-export function chooseKey(root:HTMLElement,event:KeyboardEvent){
- const k=event.code
+export function chooseKey(root:HTMLElement,event:KeyboardEvent,react=true){
+ const k=react&&event.code==='KeyS'?'Enter':event.code
  if(root.hidden||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Space','Enter','NumpadEnter'].includes(k))return false
  if(event.target instanceof HTMLElement&&event.target.closest('input,textarea,select,[contenteditable]'))return true
  event.preventDefault()

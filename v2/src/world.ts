@@ -5,7 +5,7 @@ import {windSites} from './wind'
 import {tideSites,sail} from './tide'
 import {areas, tasks, mobs, npcNames} from './data'
 export type Point={x:number,y:number}
-export type Block=Point&{w:number,h:number}
+export type Block=Point&{w:number,h:number,low?:boolean}
 export type Prop=Point&{key:string,kind:string,n:number,name:string}
 export type Region={id:number,props:Prop[],blocks:Block[],spawns:{x:number,y:number,n:number}[]}
 export const W=960,H=640,unit=16
@@ -35,7 +35,7 @@ export function makeWorld(id:number){
  }
  function fence(x:number,y:number,n:number){
   for(let i=0;i<n;i++)place('fence',x+i*24,y)
-  block(x-12,y-6,n*24,11)
+  blocks.push({x:x-12,y:y-6,w:n*24,h:11,low:true})
  }
  const prev=id%5===0?id-5:id-1
  if(id>0)place('west',53,320,prev,areas[prev])
@@ -288,7 +288,7 @@ export function makeWorld(id:number){
  return {id,props,blocks,spawns}
 }
 export const worlds=areas.map((_,id)=>makeWorld(id))
-export function walkable(zone:number,x:number,y:number,q:number){
+export function walkable(zone:number,x:number,y:number,q:number,air=false){
  if(x<38||x>W-38||y<87||y>H-49)return false
  if(zone===2&&q<5&&x>405)return false
  if(zone===4&&q<9&&x>514)return false
@@ -297,7 +297,7 @@ export function walkable(zone:number,x:number,y:number,q:number){
  if(zone===9&&q<19&&x>520)return false
  if(zone>=10&&(y<143||y>477||(x<98||x>866)&&Math.abs(y-320)>46))return false
  if(zone===14&&q<29&&x>535)return false
- return !worlds[zone].blocks.some(b=>x>b.x-6&&x<b.x+b.w+6&&y>b.y-4&&y<b.y+b.h+4)
+ return !worlds[zone].blocks.some(b=>!(air&&b.low)&&x>b.x-6&&x<b.x+b.w+6&&y>b.y-4&&y<b.y+b.h+4)
 }
 export function route(zone:number,from:Point,to:Point,q:number){
  const grid=12,nx=W/grid,ny=Math.ceil(H/grid)
@@ -327,3 +327,15 @@ export function route(zone:number,from:Point,to:Point,q:number){
 }
 export const places=['마을 광장','들꽃 목장','나무다리','풍차 길','수정 제단']
 export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===25&&left?{x:204,y:324}:z===20&&left?{x:205,y:324}:z===15&&left?{x:213,y:339}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}
+
+// Keep ordinary paths and chapter gates intact. Each town has one low stepping stone.
+export const buds=worlds.map(({id,blocks,props})=>{
+ const q=Math.floor(id/5)*10+9
+ const options=id===0?[[406,358]]:id%5===0?[[269,361],[250,382],[155,275]]:[]
+ for(let x=167;x<822;x+=63)for(let y of [373,268,414,211])options.push([x,y])
+ const [x,y]=options.find(([x,y])=>[0,-26,26].every(a=>[0,-18,18].every(b=>walkable(id,x+a,y+b,q)))&&
+  props.every(p=>Math.hypot(x-p.x,y-p.y)>(p.name?42:23)))!
+ const stone=id%5===0
+ if(stone)blocks.push({x:x-10,y:y-5,w:20,h:9,low:true})
+ return {x,y,stone}
+})

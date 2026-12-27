@@ -1,7 +1,8 @@
 import {chooseKey,watchFocus} from './arrows'
 import Phaser from 'phaser'
 import {Client,$} from './ui'
-import {restore,storing} from './storage'
+import {binding,moveDirection} from './bindings'
+import {restore,storing,settings} from './storage'
 import {clamp} from './world'
 
 async function launch(){
@@ -47,7 +48,9 @@ async function launch(){
    center();stick=e.pointerId
    $('joy').setPointerCapture(stick);motion(e)
   }else if(target.closest('#skill0')){
-   attacking=e.pointerId;$('skill0').setPointerCapture(attacking);ui.g.held=true;ui.g.attack()
+   attacking=e.pointerId;$('skill0').setPointerCapture(attacking);ui.g.held=true;ui.handle('attack',0)
+  }else if(target.closest('#jumpKey')){
+   e.preventDefault();ui.handle('leap')
   }else if(target.closest('#field')){
    const p=ui.painter.hitPoint(e.clientX,e.clientY)
    ui.g.tap(p)
@@ -60,11 +63,22 @@ async function launch(){
  }
  document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);document.addEventListener('lostpointercapture',release)
  document.addEventListener('keydown',e=>{
-  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
-  // 접속 안내와 설치 안내 창, 첫 화면의 연결은 누름을 스스로 처리한다.
+  if(e.altKey||e.ctrlKey||e.metaKey)return
   if(document.querySelector('.yq-back,.ysi-back'))return
   if(/^(Enter|NumpadEnter|Space)$/.test(e.code)&&e.target instanceof Element&&e.target.closest('.share,.credit a'))return
-  const k=e.code.replace(/^Numpad([0-9])$/,'Digit$1')
+  const typing=e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable]')
+  if(typing){
+   if(e.code==='Escape'&&!e.isComposing){e.preventDefault();ui.close()}
+   return
+  }
+  const raw=e.code.replace(/^Numpad([0-9])$/,'Digit$1')
+  const classic=!!settings.classic
+  if(raw==='KeyG'||raw==='Escape'&&ui.wide){
+   e.preventDefault();if(!e.repeat)ui.handle('full')
+   return
+  }
+  const k=!classic&&['sled','swim','contest'].includes(ui.view)?
+   raw==='KeyE'?'Digit5':raw==='KeyA'?'Enter':raw==='KeyS'?(ui.view==='sled'?'ArrowDown':'Enter'):raw==='Space'&&ui.view==='sled'?'ArrowUp':raw:raw
   if(ui.view==='field'&&k==='Tab'){tabbed=true;return}
   if(ui.view==='field'&&tabbed&&['Space','Enter','NumpadEnter'].includes(k)&&e.target instanceof HTMLButtonElement){
    const step=e.target.dataset.dir
@@ -95,7 +109,7 @@ async function launch(){
    else ui.swims.splash()
    return
   }
-  if(ui.view!=='field'&&chooseKey($('sheet'),e))return
+  if(ui.view!=='field'&&chooseKey($('sheet'),e,!classic))return
   if(k==='Escape'){
    if(e.repeat)return
    if(ui.view==='field')ui.handle('menu')
@@ -107,32 +121,28 @@ async function launch(){
    if(ui.view==='quiz'&&!e.repeat&&/^Digit[123]$/.test(k))ui.handle('answer',Number(k.slice(-1))-1)
    return
   }
-  if(/^Digit[6789]$/.test(k)){
-   e.preventDefault()
-   if(!e.repeat){
-    if(k==='Digit8')ui.handle('map')
-    else if(k==='Digit9')ui.handle('menu')
-    else document.querySelectorAll<HTMLButtonElement>('.fieldNav button')[k==='Digit6'?0:1]?.click()
-   }
+  const dir=moveDirection(k,classic),act=binding(k,classic)
+  if(dir<0&&!act)return
+  e.preventDefault()
+  if(e.repeat||keys.has(k))return
+  keys.add(k)
+  if(dir>=0){
+   document.querySelectorAll('.stepKey')[dir]?.classList.add('held')
    return
   }
-  if(k==='Digit0'){e.preventDefault();if(!e.repeat)ui.handle('guide');return}
-  if(!/^(Arrow|Key[WASDQEMNB]|Space|Enter|NumpadEnter|Digit[12345])/.test(k))return
-  e.preventDefault()
-  if(e.repeat)return
-  keys.add(k)
-  if(k==='Space')ui.g.attack()
-  if(k==='KeyE'||k==='Enter'||k==='NumpadEnter')ui.handle('act')
-  if(k==='KeyM')ui.handle('map')
-  if(k==='KeyN')ui.handle('book')
-  if(k==='KeyB')ui.handle('bag')
-  if(k==='KeyQ')ui.handle('attack',4)
-  if(k==='Digit5')ui.handle(ui.s.q>=40?'breeze':ui.s.q>=30?'surge':ui.s.q>=20?'kite':ui.s.q>=10?'letter':'power')
-  else if(k.startsWith('Digit'))ui.handle('attack',Number(k.slice(-1)))
+  ui.press(act)
+  if(act==='leftPick'||act==='rightPick'){
+   document.querySelectorAll<HTMLButtonElement>('.fieldNav button')[act==='leftPick'?0:1]?.click()
+  }else if(act==='word')ui.handle(ui.s.q>=40?'breeze':ui.s.q>=30?'surge':ui.s.q>=20?'kite':ui.s.q>=10?'letter':'power')
+  else if(act.startsWith('attack:'))ui.handle('attack',Number(act.at(-1)))
+  else ui.handle(act)
  })
  document.addEventListener('keyup',e=>{
-  keys.delete(e.code)
-  if(['Space','Enter','NumpadEnter'].includes(e.code)){
+  const code=e.code.replace(/^Numpad([0-9])$/,'Digit$1')
+  keys.delete(code)
+  const dir=moveDirection(code,settings.classic)
+  if(dir>=0&&pad<0)document.querySelectorAll('.stepKey')[dir]?.classList.remove('held')
+  if(tabbed&&['Space','Enter','NumpadEnter'].includes(e.code)){
    for(const b of Array.from(document.querySelectorAll<HTMLElement>('.stepKey.held'))){
     if(pad>=0)break
     keys.delete(['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'][Number(b.dataset.dir)])
@@ -165,9 +175,9 @@ async function launch(){
   }
   update(time:number,delta:number){
    if(ui.view!=='field'||document.hidden)return
-   const dx=x||down('KeyD')-down('KeyA')+down('ArrowRight')-down('ArrowLeft')
-   const dy=y||down('KeyS')-down('KeyW')+down('ArrowDown')-down('ArrowUp')
-   ui.g.held=attacking!==-1||keys.has('Space')
+   const dx=x||(settings.classic?down('KeyD')-down('KeyA'):0)+down('ArrowRight')-down('ArrowLeft')
+   const dy=y||(settings.classic?down('KeyS')-down('KeyW'):0)+down('ArrowDown')-down('ArrowUp')
+   ui.g.held=attacking!==-1||keys.has(settings.classic?'Space':'KeyA')
    ui.g.tick(clamp(delta/1000,0,.045),dx,dy)
    if(!ui.g.stopped&&time>=ui.refreshAt){
     ui.drawHUD()

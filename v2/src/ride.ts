@@ -1,3 +1,4 @@
+import {screenButton} from './display'
 import {brush} from './pixels.js'
 import {character} from './actors'
 import {newCanvas} from './terrain'
@@ -6,7 +7,7 @@ import {rider,ground,Coast,Move,Track} from './coast'
 import {winterWords,sceneIndex,tales,rivals} from './winter'
 import {Expedition} from './game'
 import {words} from './data'
-import {playFX} from './storage'
+import {playFX,settings} from './storage'
 
 const el=(id:string)=>document.getElementById(id)!
 const update=(id:string,line:string)=>{if(el(id).textContent!==line)el(id).textContent=line}
@@ -53,14 +54,14 @@ export class Ride{
  html(){
   const m=this.m
   return `<section class="ski" aria-label="${m.stage.title}">
-  <div class="snowTop"><b>${this.replay?'다시 타기':'임무 '+(51+m.i)} · ${m.stage.title}</b><span id="skiTally"></span><button data-action="restRide">잠깐 쉬기</button></div>
+  <div class="snowTop"><b>${this.replay?'다시 타기':'임무 '+(51+m.i)} · ${m.stage.title}</b><span id="skiTally"></span>${screenButton('miniWide')}<button data-action="restRide">잠깐 쉬기</button></div>
   <div class="snowFrame"><canvas id="skiPath" aria-label="${m.stage.tip}"></canvas><div id="skiCue"></div><div id="skiHint"></div></div>
   <div class="snowTip">${m.stage.tip}</div>
   <div class="winterLine" role="status"><b id="skiWord"></b><span id="skiLine"></span></div>
   <div class="snowKeys">
-   <button class="jump" data-action="jump">뛰기<small>↑</small></button><button data-action="duck">숙이기<small>↓</small></button><button class="gold" data-action="throw">던지기<small>띄어쓰기</small></button>
+   <button class="jump" data-action="jump">뛰기<small>${settings.hideKeys?'':settings.classic?'↑':'띄어쓰기'}</small></button><button data-action="duck">숙이기<small>${settings.hideKeys?'':settings.classic?'↓':'↓ · ㄴ'}</small></button><button class="gold" data-action="throw">던지기<small>${settings.hideKeys?'':settings.classic?'띄어쓰기':'ㅁ'}</small></button>
    <button class="heat" id="warmUp" data-action="heat">낱말 불씨</button>
-  </div><div class="skiFoot">위로 두 번까지 뛰기　·　줄 바꿈으로도 던지기　·　5 낱말 불씨　·　← 잠깐 쉬기</div></section>`
+  </div><div class="skiFoot">두 번까지 뛰기　·　줄 바꿈으로도 던지기　·　5 낱말 불씨　·　← 잠깐 쉬기</div></section>`
  }
  stop(){cancelAnimationFrame(this.frame)}
  action(k:string){
