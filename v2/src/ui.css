@@ -362,3 +362,98 @@ h3{color:var(--gold);text-align:center;font-size:22px}
  .panorama{min-height:160px;height:29vh}
  .selection{gap:12px;padding:12px 0}
 }
+
+/* Wind islands */
+.windStart{background:linear-gradient(#73ead5 0 13%,#3ddbc2 13% 54%,#21bda8 54%);color:#102b40;border-color:#abffdc;box-shadow:0 4px #157679,0 0 0 3px #10162d,0 6px 0 2px #10162d;text-shadow:0 1px #a6f6cf}
+.kitePower{background:#164657;border-color:#79e5cc;color:#a9ffe7}
+.startRow{grid-template-columns:repeat(3,minmax(0,1fr));width:min(90%,922px);gap:14px}
+.startRow .start{font-size:clamp(16px,1.9vw,23px);padding:10px 3px;letter-spacing:-.025em}
+.startRow .start:before,.startRow .start:after{display:none}
+.loom{width:min(720px,97%);background:linear-gradient(145deg,#193555fa,#101837fc);gap:10px;padding:14px 17px 18px;border-color:#73dad7;min-height:0}
+.threadTop{display:grid;align-items:center;gap:12px;grid-template-columns:60px 1fr auto}
+.threadTop .face{width:60px;height:60px;background:#30496d;border-radius:8px;border:2px solid #667cab}
+.threadTop b{font-size:14px;color:#83f3d7}.threadTop p{font-size:18px;line-height:1.4;margin:2px 0 0}
+.threadHelp,.replay{color:#ffdf8f;font-size:14px;min-height:34px;gap:2px;padding:5px 7px}
+.threadTip{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d2e1fb;font-size:15px;border-top:1px solid #526183;padding-top:8px}
+.threadTip b{color:#ffdd84;white-space:nowrap}.threadTip.oops{color:#ffce98}.threadTip strong{color:#91ffdd;margin-left:6px}
+.loomButtons,.pebbles,.airGaps,.ribbonWords,.mirrorView div,.echoRow div,.fiveThreads{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.loomButtons>button,.ties button[data-action^=stitch],.pebbles>button{flex:1 auto;font-size:18px;min-height:49px;color:#302040;background:linear-gradient(#ffedbf,#ffce66);border-color:#fff0bd;box-shadow:0 3px #935027;padding:6px 11px;font-weight:800}
+.loomButtons .tied:disabled,.ties .tied:disabled{opacity:1;background:#195558;border-color:#2e8b8e;color:#9cf8d9;box-shadow:none}
+.ribbonWords{min-height:44px;position:relative;padding:4px;border-radius:9px;background:repeating-linear-gradient(0deg,#28476c 0 1px,#213857 1px 5px)}
+.ribbonWords i,.ribbonWords b{font-size:17px;text-align:center;min-width:36px;font-style:normal;color:#a9c5de;padding:3px 6px;border:1px dashed #9cc1e0;border-radius:6px}
+.ribbonWords b{color:#9affdd;background:#17495b;border:1px solid #5fc6bc}
+.ties{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:stretch}
+.ties>div{display:grid;gap:8px;grid-template-rows:repeat(3,1fr)}
+.ties button{position:relative;min-height:40px;padding:6px 9px}
+.ties .linking{background:#23536b;border-color:#86f7ee;color:#9efdf4}
+.ties .linking:after{content:"➜";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:#83f3d7;font-size:18px}
+.airPhrase{text-align:center;background:#23395b;padding:5px;font-size:18px;color:#8dffec;border-radius:6px}
+.airGaps{gap:5px;flex-wrap:nowrap}
+.airGaps b{font-size:23px}
+.airGaps button{padding:0;width:36px;font-size:20px;min-height:40px}
+.airGaps .splitHere{color:#052d36;background:#68e5ba;border-color:#c6ffec}
+.gapDone{justify-self:center;min-width:57%;min-height:42px}
+.echoRow,.mirrorView{display:flex;gap:10px;align-items:center;justify-content:center}
+.echoRow div,.mirrorView div{gap:5px}
+.echoRow span,.mirrorView span{padding:5px 9px;color:#bcc8e1;border:1px solid #526e99;background:#273a5f;border-radius:6px;font-size:16px}
+.loom .past{color:#98ffda;background:#164957;border-color:#459c9f}
+.loom .present{color:#fff9b8;border:2px solid #ffbe4d;background:#7a4c38}
+.mirrorView .present{font-size:22px;background:#8d375d;border-color:#ff8a98;animation:incoming .42s ease-out}
+@keyframes incoming{from{transform:translateY(-6px) scale(.8)}to{transform:none}}
+.pebbles{position:relative;margin-top:32px;flex-wrap:nowrap}
+.pebbles .stone,.reflect button{position:relative;flex:1 1 0;background:linear-gradient(#455e92,#273757);color:#fffad3;border:2px solid #769cd8;box-shadow:0 4px #101932;border-radius:50px 50px 14px 14px}
+.reflect button{background:linear-gradient(#35758d,#233d6b);border-color:#79d7e8;border-radius:8px}
+.pebbles .glint,.pebbles .lastStep{border-color:#fffab1;box-shadow:0 0 17px #65fff4;animation:stepFlash .71s ease-out;background:#12777b}
+@keyframes stepFlash{0%,64%{background:#ffe07f;color:#131c36;transform:translateY(-4px)}}
+.hopper{position:absolute;left:50%;width:54px;top:-46px;margin-left:-27px;height:49px;pointer-events:none;transition:left .23s ease,opacity .15s;opacity:0}
+.hopper .standing{bottom:0;position:static;width:100%;height:100%}
+.abilities{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0}
+.abilities button{flex-direction:column;gap:8px;line-height:1.4;padding:15px 10px}
+.abilities button small{color:inherit;font-size:14px;word-break:keep-all}
+.abilities img{width:30px;height:30px}
+.fiveThreads b{color:#2d1934;border-radius:6px;background:#ff97a1;padding:7px}
+.fiveThreads b:nth-child(2){background:#ffd95b}.fiveThreads b:nth-child(3){background:#8ce7c9}.fiveThreads b:nth-child(4){background:#cca0fd}.fiveThreads b:nth-child(5){background:#fff0cb}
+@media(max-width:740px) and (orientation:portrait){
+ .startRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px;width:96%}
+ .startRow .start{font-size:clamp(13px,4vw,17px);min-height:49px;padding:5px 1px;letter-spacing:-.035em}
+ .startRow .windStart{grid-column:1/3;flex-direction:row;gap:12px}
+ .selection{gap:15px;padding:16px 0}
+ .cap{font-size:12px}
+ .panorama{height:clamp(155px,30vh,260px);min-height:145px}
+}
+@media(max-width:362px) and (orientation:portrait){
+ .selection{gap:11px;padding:11px 0}.startRow .start{font-size:12.5px;min-height:42px}.startRow small{font-size:10px}
+ .panorama{height:26vh}.startRow{margin-top:3px}.trait{font-size:10px}.role strong{font-size:18px;margin:4px 0 2px}
+ .role{padding-bottom:3px}.ribbon{font-size:14px}
+}
+@media(max-width:740px){
+ .loom{width:100%;padding:11px 10px 14px;gap:9px}
+ .threadTop{grid-template-columns:42px 1fr auto;gap:6px}
+ .threadTop .face{height:40px;width:40px;grid-row:1/3}
+ .threadTop>div{display:contents}.threadTop p{grid-column:2/4;grid-row:2;margin:0;font-size:15px}.threadTop b{grid-column:2;font-size:13px}
+ .threadHelp,.replay{min-height:32px;font-size:12px;padding:3px 5px}.threadHelp .sprite{width:15px;height:15px}
+ .threadTip{font-size:13px;padding-top:7px}
+ .loomButtons,.pebbles,.ribbonWords{gap:6px}
+ .loomButtons>button,.pebbles>button,.ties button[data-action^=stitch],.ties button{min-height:44px;font-size:15px;padding:6px 5px;word-break:keep-all;letter-spacing:-.035em}
+ .ties button:first-child{line-height:1.23}.ties>div:first-child button{font-size:14px}.ties{grid-template-columns:1.16fr 1fr}
+ .airGaps{gap:2px}.airGaps b{font-size:18px}.airGaps button{width:clamp(21px,7vw,33px);font-size:16px}
+ .ribbonWords i,.ribbonWords b{min-width:27px;font-size:15px;padding:3px 4px}
+ .echoRow,.mirrorView{gap:5px}.echoRow div,.mirrorView div{gap:3px}.echoRow span,.mirrorView span{font-size:13px;padding:4px}.mirrorView .present{font-size:17px}
+ .pebbles .stone{font-size:clamp(13px,4vw,16px);padding:5px 0}.pebbles{margin-top:28px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .startRow{width:96%;gap:7px}.startRow .start{font-size:clamp(11px,1.55vw,16px);min-height:46px;padding:4px 0;letter-spacing:-.035em}.startRow small{font-size:10px}
+ .loom{padding:7px 10px 9px;gap:6px;width:min(94%,690px)}
+ .threadTop{grid-template-columns:36px 1fr auto;gap:7px}.threadTop .face{height:34px;width:34px;grid-row:auto}
+ .threadTop>div{display:block}.threadTop b,.threadTop p{font-size:14px;margin:0;display:inline}.threadTop b{margin-right:8px}
+ .threadTip{padding-top:4px;font-size:13px}.threadHelp{min-height:30px;font-size:12px}
+ .ties>div{gap:5px}.ties button,.ties button[data-action^=stitch],.pebbles .stone,.loomButtons>button,.gapDone,.airGaps button{min-height:32px;font-size:14px;padding:3px 5px}
+ .airGaps b{font-size:17px}.airPhrase{display:none}.ribbonWords{min-height:30px;padding:2px}.pebbles{margin-top:16px}
+ .ribbonWords b,.ribbonWords i,.echoRow span,.mirrorView span{padding:2px;font-size:13px}
+ .hopper{top:-31px;height:33px}
+}
+@media(prefers-reduced-motion:reduce){.pebbles .stone,.mirrorView .present{animation:none}.hopper{transition:none}}
+
+.fiveThreads b.faint{background:#243452;color:#a6bad4;box-shadow:inset 0 0 0 1px #506581}
+.fiveThreads b{font-size:15px}
+@media(max-width:410px){.fiveThreads b{font-size:13px;padding:6px}.fiveThreads{gap:5px}}

@@ -1,9 +1,11 @@
 import {brush} from './pixels.js'
+import {highland} from './air'
 import {W,H,rand} from './world'
 export type Can=HTMLCanvasElement
 export const newCanvas=(w:number,h:number)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a}
 export function terrain(z:number,festival=false){
  const out=newCanvas(W,H)
+ if(z>=10)return highland(out,z,festival)
  const {c,rect:R,disk:D,plus:P}=brush(out,W,H)
  const random=rand(384+z),rn=(n:number)=>Math.floor(random()*n)
  const [base,shade,mid,lit,grass,deep]=[
@@ -233,8 +235,72 @@ export function scenery(kind:string,n:number,z:number,active=false){
  ['#102c47','#153e55','#215d68','#298b85','#57c9a3'],
  ['#1e2752','#363669','#5b4780','#96588b','#ed999d'],
  ['#152952','#214674','#315e97','#4785b0','#63bcce']]
- const leaves=z>=5?night[(n+z)%3]:z===3?['#793e3f','#aa4c36','#db7435','#f4a237','#ffdb60']:active?['#853851','#c04a64','#eb7586','#ffa59e','#ffe2b6']:greens[n%3]
- if(kind==='tree'||kind==='shrine'){
+ const flora=[
+ ['#943955','#c84f72','#ed6c84','#ff9e9c','#ffe1be'],
+ ['#2f5771','#397982','#43a894','#65d3a8','#b3efac'],
+ ['#ad5e4d','#e38357','#efac62','#ffce71','#fff6a8']]
+ const leaves=z>=10?flora[(z+n)%3]:z>=5?night[(n+z)%3]:z===3?['#793e3f','#aa4c36','#db7435','#f4a237','#ffdb60']:active?['#853851','#c04a64','#eb7586','#ffa59e','#ffe2b6']:greens[n%3]
+ if(kind==='swallow'){
+  shadow(12,3)
+  for(const s of [-1,1])for(let i=0;i<16;i++){
+   const y=-21-i+Math.round(4*Math.sin(i*.35))
+   r(s*(i+3),y,1,13-Math.floor(i*.74),ink)
+   if(i<11)r(s*(i+3),y+1,1,6-Math.floor(i*.47),'#556291')
+  }
+  d(0,-18,7,9,ink);d(0,-16,5,6,'#fff4d5')
+  d(-1,-25,7,6,ink);r(-6,-27,3,3,'#fff6d3');r(-5,-26,2,2,ink);r(-10,-24,4,2,gold);r(-6,-22,8,3,'#ff7669')
+  for(let i=0;i<10;i++)for(let s of [-1,1])r(s*Math.round(i*.53),-11+i,2,1,ink)
+ }else if(kind==='pennant'||kind==='kite'||kind==='windgate'){
+  const tall=kind==='pennant',gate=kind==='windgate'
+  shadow(13,4)
+  if(tall)beam(-2,-51,5,51)
+  const tint=['#ff5173','#32bed1','#ba71ff'][n%3],cy=tall?-40:gate?-32:-23
+  const w=tall?11:gate?20:13
+  for(let j=0;j<15;j++){
+   const x=Math.sin(j*.44)*3
+   r(x,cy+w+j,1,2,wood);if(j%5===2)r(x-3,cy+w+j,7,2,tint)
+  }
+  for(let j=-w;j<=w;j++){
+   const b=Math.round((w-Math.abs(j))*.88)
+   r(-b,cy+j,b*2+1,1,ink)
+   if(b>0){r(-b+1,cy+j,2*b-1,1,j<0?tint:gold);r(0,cy+j,b,1,j<0?gold:tint)}
+  }
+  d(0,cy,4,4,sun);p(0,cy,2,active?'#288eb4':'#ea5043')
+ }else if(kind==='wheel'){
+  shadow(14,3);beam(-2,-25,5,25)
+  for(let i=0;i<4;i++){
+   c.save();c.translate(0,-23);c.rotate(Math.PI*.5*i)
+   for(let j=0;j<14;j++)r(-j*.86,-j,Math.max(1,j),1,['#f93862','#fcbe2d','#40bbd9','#8255bc'][i])
+   c.restore()
+  }
+  d(0,-23,4,4,ink);d(0,-23,3,3,sun)
+ }else if(kind==='loom'||kind==='reel'){
+  const large=kind==='loom',w=large?49:13,h=large?78:30
+  shadow(w+6,5);beam(-w,-h,w*2,6);beam(-w,-6,w*2,6)
+  if(large){beam(-w,-h,6,h);beam(w-6,-h,6,h)}
+  for(let j=-w+4;j<w-3;j+=3){
+   r(j,-h+6,3,h-12,['#ff5767',gold,'#6cdaba','#b490ff',sun][Math.floor((j+w)/(w*.4))])
+  }
+  for(let j=8;j<h-10;j+=5)r(-w+4,-j,w*2-8,1,'#703f5240')
+  if(large){beam(-w-4,-37,w*2+8,6);p(0,-56,9,sun);p(0,-56,5,wood)}
+ }else if(kind==='flowerBud'||kind==='cloudGem'||kind==='nest'||kind==='drum'||kind==='skyMirror'){
+  shadow(14,4);d(0,-5,15,5,ink);d(0,-7,14,4,kind==='drum'?'#bc4559':warm)
+  if(kind==='flowerBud'){
+   r(-1,-19,3,13,'#338067');d(4,-10,5,3,'#7ce977')
+   for(let a=0;a<6;a++)d(Math.cos(a*1.05)*7,-20+Math.sin(a*1.05)*7,5,5,active?sun:'#ff7797')
+   d(0,-20,5,5,wood);d(0,-21,4,4,gold)
+  }else if(kind==='skyMirror'){
+   d(0,-20,13,17,ink);d(0,-20,12,16,gold);d(0,-20,10,14,'#5796df');d(-2,-23,7,9,'#a1eaff');p(-5,-26,3,sun)
+  }else if(kind==='drum'){
+   r(-15,-22,30,17,ink);r(-13,-21,26,14,'#cf3657');r(-8,-21,16,14,'#fa6a62')
+   d(0,-21,15,6,wood);d(0,-22,14,5,sun);p(0,-22,3,warm)
+   for(let j=-12;j<=12;j+=4)r(j,-13,2,2,gold)
+  }else{
+   if(kind==='nest'){d(0,-12,16,7,wood);d(0,-14,15,5,gold);d(0,-15,13,4,wood)}
+   for(let i=-1;i<=1;i++)d(i*8,-17-(i===0?4:0),5,7,i===0?'#fffcdf':'#afe9ff')
+   p(0,-27,3,sun)
+  }
+ }else if(kind==='tree'||kind==='shrine'){
   shadow(29,9)
   const big=kind==='shrine'
   if(big)c.scale(1.35,1.35)

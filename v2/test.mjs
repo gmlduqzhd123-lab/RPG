@@ -1,22 +1,22 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {worlds,home,dist,route,walkable,valid,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // Guard the Korean vocabulary of both chapters, including wrong answers, titles and hints.
-const retired=/게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
+const retired=/라운드 수|아이디|콤보|마법사 스태프|타이머|던전|리듬|리플레이|플레이어|퀴즈|보너스|캐릭터|게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
 for(const name of ['screen.html',...readdirSync('src').map(f=>'src/'+f)]){
  const m=readFileSync(name,'utf8').match(retired)
  assert(!m,name+' '+m?.[0])
 }
-assert.equal(new Set(story.flat()).size,51)
+assert.equal(new Set(story.flat()).size,118)
 for(let i=1;i<=5;i++)assert.equal(words.filter(w=>w.vol===i).length,200)
 assert.equal(new Set(words.map(w=>w.topic)).size,topics.length)
 assert.equal(letters.length,topics.length)
 for(const [sender,request] of letters)assert(npcNames[sender]&&request.length>8)
-assert.equal(items.length,40);assert.equal(mobs.length,17);assert.equal(tasks.length,20);assert.equal(pets.length,4)
-assert.equal(new Set(worlds.flatMap(w=>w.props.filter(p=>p.kind==='npc').map(p=>p.n))).size,16)
+assert.equal(items.length,50);assert.equal(mobs.length,24);assert.equal(tasks.length,30);assert.equal(pets.length,5)
+assert.equal(new Set(worlds.flatMap(w=>w.props.filter(p=>p.kind==='npc').map(p=>p.n))).size,22)
 assert.equal(new Set(words.map(w=>w.id)).size,words.length)
 for(const w of words){
  assert(w.example&&w.word&&w.meaning&&w.page&&w.answer&&w.wrong.length)
@@ -26,7 +26,7 @@ for(const w of words){
 }
 for(const w of worlds){
  for(const p of w.props.filter(p=>p.name)){
-  let a=route(w.id,w.id?{x:100,y:320}:home,p,20)
+  let a=route(w.id,w.id?{x:100,y:320}:home,p,30)
   assert(a.length&&dist(a.at(-1),p)<29,'Unreachable '+w.id+' '+p.name)
  }
 }
@@ -66,7 +66,7 @@ learn(a,281,false);assert(a.mastered.includes('283'));assert(!a.mastered.include
 // An old save keeps its 30 items, word progress and place in the first chapter.
 const old=createSave(2)
 old.inventory.length=30;old.q=10;old.xp=900;learn(old,33,true)
-assert.equal(upgrade(old,2).inventory.length,40);assert.equal(old.mastered[0],'34')
+assert.equal(upgrade(old,2).inventory.length,50);assert.equal(old.mastered[0],'34')
 const g0=new Expedition(old,()=>{})
 assert.equal(g0.goal().kind,'passage')
 g0.guide();for(let k=0;k<180;k++)g0.tick(1/30)
@@ -85,7 +85,7 @@ assert.notEqual(routeMail.letter(),230)
 for(const [i,t] of tasks.entries())if(i>=10){
  const scenes=sail(i);assert.equal(scenes.length,t.count)
  for(const step of scenes){
-  assert(words[step.no-1]);assert.equal(new Set(step.choices).size,3)
+  assert(words[step.no-1]);if(i<20)assert.equal(new Set(step.choices).size,3)
   assert(step.clue&&step.result&&step.line)
   assert.doesNotMatch([step.name,step.line,step.clue,...step.choices,step.result].join(' '),/[a-zA-Z\p{Script=Han}]/u)
  }
@@ -114,7 +114,88 @@ for(let job=0;job<3;job++)for(const easy of [false,true]){
  }
  assert.equal(s.phase,'ending');assert.equal(s.q,20);assert.equal(level(s),20)
  assert.equal(s.zone,5);assert.equal(answers,31);assert.equal(s.mastered.length,31)
- assert(s.seen.includes(16));assert.equal(s.gear[4],39);assert.equal(s.inventory.length,40)
+ assert(s.seen.includes(16));assert.equal(s.gear[4],39);assert.equal(s.inventory.length,50)
  console.log('Moon river',job,'easy',easy,'complete',answers,'words; revivals',falls)
+}
+for(let no=1;no<=1000;no++){
+ const k=kite(no),attempt=new Weaving(k,0)
+ assert(k.choices.length>=2&&k.choices.length<=5, String(no))
+ for(const [i,c] of k.choices.entries()){
+  assert(c&&c.trim(),String(no))
+  assert.equal(attempt.choose('stitch',i),i===k.choices.length-1?1:0,String(no))
+ }
+ assert(attempt.complete)
+}
+assert.equal(windWords.length,67)
+assert.equal(threads.flat().length,31)
+assert.equal(new Set(threads.flat().map(s=>s.mode)).size,5)
+for(const t of threads.flat()){
+ const answers=t.ids.map(n=>words[n-1].word)
+ const loom=new Weaving(t,2)
+ if(t.mode==='space'){
+  assert(loom.choose('finish',0)<0)
+  for(const g of t.sequence)loom.choose('gap',g)
+  assert.equal(loom.choose('finish',0),1)
+ }else{
+  const seq=['join','weave'].includes(t.mode)?t.choices.map((_,i)=>i):t.sequence
+  const bad=t.choices.findIndex(v=>v!==t.choices[seq[0]])
+  assert(loom.choose('stitch',bad)<0)
+  assert.equal(loom.path.picks.length,0)
+  assert.equal(loom.choose('stitch',seq[0]),0)
+  const saved=new Weaving(t,2,structuredClone(loom.path))
+  for(let j=1;j<seq.length;j++)assert.equal(saved.choose('stitch',seq[j]),j===seq.length-1?1:0)
+  assert(saved.complete)
+ }
+ if(t.mode==='weave')assert.equal(answers[0].replaceAll(' ',''),t.choices.join('').replaceAll(' ',''))
+ else if(t.mode==='space')assert.equal(answers[0],t.labels.join(' '))
+ else {
+  assert.deepEqual(t.choices,answers)
+  assert.equal(new Set(t.sequence).size,t.ids.length)
+  for(const n of t.sequence)assert(n>=0&&n<t.ids.length)
+ }
+}
+assert(!threatened('ring',0,0,76));assert(threatened('ring',49,0,76))
+assert(!threatened('lane',50,0,32));assert(threatened('lane',0,127,32))
+assert(threatened('cross',108,8,24));assert(!threatened('cross',48,48,24))
+const withKite=newFlight(0)
+const field=new Expedition(withKite,()=>{})
+withKite.hp=10
+field.cast(true);assert.equal(field.shield,8);assert(withKite.hp>10)
+const health=withKite.hp;field.invuln=0;field.hurt(1000);assert.equal(withKite.hp,health)
+const cloud=field.spawn(21,withKite.x+12,withKite.y)
+field.cast(false);assert(cloud.hp<mobs[21].hp&&field.hush>3)
+const oldMoon=newVoyage(1)
+oldMoon.q=20;oldMoon.xp=1900;oldMoon.inventory.length=40
+assert.equal(upgrade(oldMoon,1).inventory.length,50)
+const ship=new Expedition(oldMoon,()=>{})
+assert.equal(ship.goal().n,10);ship.guide()
+for(let t=0;t<180;t++)ship.tick(1/30)
+assert.equal(oldMoon.zone,10);assert.equal(ship.step.no,481)
+for(let job=0;job<3;job++)for(const easy of [false,true]){
+ const s=newFlight(job);s.easy=easy
+ let falls=0,answers=0
+ const onEvent=e=>{if(e==='rest')falls++}
+ let g=new Expedition(s,onEvent)
+ for(let q=20;q<30;q++){
+  let ticks=0
+  while(s.q===q&&ticks<2600){
+   if(s.phase==='scene'){
+    assert(valid(s,job))
+    g=new Expedition(s,onEvent)
+    for(const no of g.step.ids)learn(s,no-1,true)
+    g.resolve();answers++;continue
+   }
+   if(!g.following&&!g.walk.length&&ticks%9===0)g.guide()
+   if(g.nearest(95)&&ticks%12===0){g.attack(1);g.attack(3)}
+   if(s.hp<g.a.hp*.38&&ticks%40===0)g.eat()
+   g.tick(1/30);ticks++
+  }
+  assert.equal(s.phase,'prize',JSON.stringify({q,job,easy,zone:s.zone,x:s.x,y:s.y,aim:g.goal(),hp:g.boss?.hp,done:s.done,falls}))
+  g.next();assert(valid(s,job))
+ }
+ assert.equal(s.phase,'ending');assert.equal(s.q,30);assert.equal(level(s),30)
+ assert.equal(s.zone,10);assert.equal(answers,31);assert.equal(s.mastered.length,67)
+ assert(s.seen.includes(20));assert.equal(s.gear[4],49);assert.equal(s.inventory.length,50)
+ console.log('Wind islands',job,'easy',easy,'complete',answers,'scenes; revivals',falls)
 }
 console.log('All checks passed')

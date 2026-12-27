@@ -1,3 +1,4 @@
+import {windSites} from './wind'
 import {tideSites,sail} from './tide'
 import {areas, tasks, mobs, npcNames} from './data'
 export type Point={x:number,y:number}
@@ -33,8 +34,47 @@ export function makeWorld(id:number){
   for(let i=0;i<n;i++)place('fence',x+i*24,y)
   block(x-12,y-6,n*24,11)
  }
- if(id>0)place('west',53,320,id===5?0:id-1,areas[id===5?0:id-1])
- if(id<4||id>=5&&id<9)place('east',907,320,id+1,areas[id+1])
+ const prev=id%5===0?id-5:id-1
+ if(id>0)place('west',53,320,prev,areas[prev])
+ if(id%5<4)place('east',907,320,id+1,areas[id+1])
+ if(id>=10){
+  for(const q of windSites(id))sail(q).forEach((a,i)=>place('point',a.x,a.y,q*10+i,a.name))
+  const structure=(kind:string,x:number,y:number,n=0)=>{
+   place(kind,x,y,n);block(x-43,y-57,86,60)
+  }
+  const m=id-10
+  grove(122,193,id,4);grove(333,158,id+1,5);grove(783,186,id+1,4)
+  grove(90,459,id,3);grove(508,484,id,4);grove(777,463,id+1,3)
+  for(const x of [152,358,590,844])place('pennant',x,204+rng()*13,id%3)
+  place('lesson',145,379,m,'우리말 '+(m+1)+'권')
+  place('chest',m%2?678:427,m%2?230:444,m+11,'구름 보물함')
+  place('kite',384,415,id%3)
+  if(id===10){
+   structure('pavilion',270,236);structure('mill',606,218);structure('market',775,405)
+   npc(310,287,16);npc(678,340,17);npc(736,412,3);npc(178,260,9)
+   place('cart',478,225);place('flowerBud',660,430)
+  }else{
+   const n=([21,22,23,23])[m-1]
+   npc(263,380,16+m+1)
+   enemy(n,293,201);enemy(n,m===1?397:468,412);enemy(n,777,423);enemy(16+m,715,325)
+   if(id===11){
+    structure('pavilion',211,242)
+    block(415,0,95,289);block(415,355,95,H-355)
+    place('drum',601,239);place('drum',797,242)
+   }else if(id===12){
+    for(let j=0;j<6;j++)place('flowerBud',327+j*75,195+Math.sin(j)*10)
+    structure('mill',692,227)
+   }else if(id===13){
+    structure('pavilion',652,219);structure('pavilion',800,210)
+    for(const x of [198,397,545,870])place('skyMirror',x,400)
+   }else{
+    structure('loom',720,230)
+    place('reel',590,229);place('reel',848,236)
+    for(const x of [154,330,497,673,844])place('pennant',x,427,(x+1)%3)
+   }
+  }
+  return {id,props,blocks,spawns}
+ }
  if(id>=5){
   const groveMoon=(x:number,y:number,len:number)=>{
    for(let i=0;i<len;i++){
@@ -56,7 +96,7 @@ export function makeWorld(id:number){
    sail(q).forEach((step,i)=>place('point',step.x,step.y,q*10+i,step.name))
   }
   if(id===5){
-   pavilion(244,242,0);pavilion(594,213,1);pavilion(806,392,2)
+   place('passage',334,376,10,'바람꽃 나루');pavilion(244,242,0);pavilion(594,213,1);pavilion(806,392,2)
    groveMoon(344,169,5);groveMoon(710,161,5);groveMoon(85,454,3)
    npc(327,293,10);npc(656,364,11);npc(771,412,3);npc(202,224,9)
    place('chest',457,142,6,'나루 보물함')
@@ -164,6 +204,8 @@ export function walkable(zone:number,x:number,y:number,q:number){
  if(zone===5&&y>431&&!(x>=368&&x<=487&&y<506))return false
  if((zone===6||zone===8)&&y>500)return false
  if(zone===9&&q<19&&x>520)return false
+ if(zone>=10&&(y<143||y>477||(x<98||x>866)&&Math.abs(y-320)>46))return false
+ if(zone===14&&q<29&&x>535)return false
  return !worlds[zone].blocks.some(b=>x>b.x-6&&x<b.x+b.w+6&&y>b.y-4&&y<b.y+b.h+4)
 }
 export function route(zone:number,from:Point,to:Point,q:number){
@@ -193,4 +235,4 @@ export function route(zone:number,from:Point,to:Point,q:number){
  return res.reverse()
 }
 export const places=['마을 광장','들꽃 목장','나무다리','풍차 길','수정 제단']
-export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:{x:left?100:860,y:320}
+export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}

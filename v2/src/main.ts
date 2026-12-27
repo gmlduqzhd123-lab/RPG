@@ -54,7 +54,7 @@ async function launch(){
    return
   }
   if(ui.view!=='field'){
-   if(ui.view==='scene'&&!e.repeat&&/^Digit[123]$/.test(k))ui.handle('choose',Number(k.slice(-1))-1)
+   if((ui.view==='scene'||ui.view==='kite')&&!e.repeat&&/^Digit[12345]$/.test(k))ui.handle('choose',Number(k.slice(-1))-1)
    if(ui.view==='quiz'&&!e.repeat&&/^Digit[123]$/.test(k))ui.handle('answer',Number(k.slice(-1))-1)
    return
   }
@@ -68,7 +68,7 @@ async function launch(){
   if(k==='KeyN')ui.handle('book')
   if(k==='KeyB')ui.handle('bag')
   if(k==='KeyQ')ui.handle('attack',4)
-  if(k==='Digit5')ui.handle(ui.s.q>=10?'letter':'power')
+  if(k==='Digit5')ui.handle(ui.s.q>=20?'kite':ui.s.q>=10?'letter':'power')
   else if(k.startsWith('Digit'))ui.handle('attack',Number(k.slice(-1)))
  })
  document.addEventListener('keyup',e=>keys.delete(e.code))

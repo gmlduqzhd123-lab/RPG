@@ -1,9 +1,10 @@
+import {isKeeper} from './wind'
 import {keepers,sail} from './tide'
 import {areas,minQuest,items,mobs,tasks,words,jobs,pets,kinds} from './data'
 import {walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='scene'|'field'|'word'|'prize'|'ending'
 export type Adventure={
- shore?:boolean,rivalHP?:number,mail?:number,lastMail?:number,
+ sky?:boolean,thread?:{step:number,picks:number[],errors:number[],gaps:number[],show:boolean},shore?:boolean,rivalHP?:number,mail?:number,lastMail?:number,
  job:number,zone:number,x:number,y:number,hp:number,xp:number,gold:number,
  inventory:number[],gear:number[],pet:number,q:number,done:number[],opened:number[],visited:number[],
  phase:Phase,auto:boolean,easy:boolean,rewarded:string[],wordLog:Record<string,number>,mistakes:string[],mastered:string[],
@@ -21,8 +22,15 @@ export function newVoyage(job:number){
  best(s);s.hp=attributes(s).hp
  return s
 }
+export function newFlight(job:number){
+ const s=createSave(job)
+ Object.assign(s,{sky:true,...entry(10),zone:10,q:20,visited:[0,5,10],xp:1900,gold:198,pet:3})
+ for(const n of [35,36,37,38,39,27,28,29])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
 export function upgrade(data:any,job:number):Adventure|null{
- if(data?.inventory?.length===30&&Array.isArray(data.inventory))data.inventory=data.inventory.concat(Array(items.length-30).fill(0))
+ if(Array.isArray(data?.inventory)&&[30,40].includes(data.inventory.length))data.inventory=data.inventory.concat(Array(items.length-data.inventory.length).fill(0))
  if(!valid(data,job))return null
  return data
 }
@@ -32,12 +40,13 @@ export function valid(s:any,job:number):s is Adventure{
  ['field','word','prize','ending','scene'].includes(s.phase)&&
  (s.phase!=='scene'||!!sail(s.q)?.[s.done?.length])&&(s.phase!=='word'||s.q<10)&&Array.isArray(s.rewarded)&&Array.isArray(s.done)&&Array.isArray(s.seen)&&Array.isArray(s.mastered)&&Array.isArray(s.mistakes)&&Array.isArray(s.found)&&Array.isArray(s.visited)&&Array.isArray(s.opened)&&s.wordLog!=null
 }
-export const level=(s:Adventure)=>Math.min(s.q<10?10:20,1+Math.floor(s.xp/100))
+export const limit=(s:Adventure)=>s.q<10?10:s.q<20?20:30
+export const level=(s:Adventure)=>Math.min(limit(s),1+Math.floor(s.xp/100))
 export function attributes(s:Adventure){
  const [a,h,d,feet,bonus]=s.gear.map(id=>items[id]?.value||0),lv=level(s)-1,j=jobs[s.job]
  return {hp:j.hp+lv*10+h,atk:j.atk+lv*2+a+(s.boost===s.q+1?6:0),def:d,speed:99+feet+(s.boost===s.q+1?20:0)+(s.pet===1?25:0),special:1+bonus*.01}
 }
-export function experience(s:Adventure,n:number){const lv=level(s);s.xp=Math.min(s.q<10?900:1900,s.xp+n);if(level(s)>lv)s.hp=attributes(s).hp}
+export function experience(s:Adventure,n:number){const lv=level(s);s.xp=Math.min((limit(s)-1)*100,s.xp+n);if(level(s)>lv)s.hp=attributes(s).hp}
 export function acquire(s:Adventure,id:number,amount=1){
  if(items[id].slot<5&&s.inventory[id]){s.gold+=Math.floor(items[id].cost/2);return}
  s.inventory[id]+=amount
@@ -84,6 +93,7 @@ export function earn(s:Adventure){
  experience(s,100);s.hp=attributes(s).hp;s.q++
  if(s.q===1)s.pet=0
  if(s.q===13)s.pet=3
+ if(s.q===22)s.pet=4
  s.rivalHP=undefined
  s.phase='prize';s.done=[];s.loss=0
 }
@@ -97,6 +107,13 @@ export const alive=(e:Enemy)=>e.hp>0
 export const hname=(e:Enemy)=>mobs[e.n].name
 const near=(p:Point,arr:Target[])=>arr.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0]
 const enemyMark=(e:Enemy):Target=>({kind:'enemy',name:hname(e),n:e.uid,x:e.x,y:e.y})
+export const danger=(n:number,phase:number)=>n===20?['ring','lane','cross','ring'][phase%4]:n===17?'ring':n===18?'lane':n===19?'cross':'spot'
+export function threatened(shape:string,x:number,y:number,r:number){
+ if(shape==='lane')return Math.abs(x)<r&&Math.abs(y)<138
+ if(shape==='cross')return Math.abs(x)<r&&Math.abs(y)<118||Math.abs(y)<r&&Math.abs(x)<118
+ const d=Math.hypot(x,y)
+ return d<r&&(shape!=='ring'||d>r*.47)
+}
 export class Expedition {
  s:Adventure
  notify:Notice
@@ -129,7 +146,7 @@ export class Expedition {
   this.initZone()
  }
  get world(){return worlds[this.s.zone]}
- get boss(){return this.monsters.find(e=>(e.n===8||e.n>=13)&&alive(e))}
+ get boss(){return this.monsters.find(e=>(e.n===8||isKeeper(e.n))&&alive(e))}
  get step(){return sail(this.s.q)?.[this.s.done.length]}
  get duel(){return this.zone>=5&&this.zone===this.task?.zone&&keepers[this.s.q]!==undefined}
  hush=0
@@ -150,9 +167,9 @@ export class Expedition {
   this.seq=0;this.lastTarget=undefined;this.held=false;this.shine=0;this.sneaking=false
   for(const a of this.world.spawns){
    if(a.n===8&&(s.q!==9||s.phase==='word'))continue
-   if(a.n>=13&&a.n!==keepers[s.q])continue
+   if(isKeeper(a.n)&&a.n!==keepers[s.q])continue
    const foe=this.spawn(a.n,a.x,a.y)
-   if(a.n>=13){
+   if(isKeeper(a.n)){
     foe.hp=s.rivalHP||foe.hp;foe.phase=s.done.length
     if(s.phase==='scene'){foe.x=s.x+(s.x>720?-48:48);foe.y=s.y-12}
    }
@@ -164,10 +181,10 @@ export class Expedition {
   if(z<0||z>=areas.length)return
   if(s.q<minQuest[z]){this.msg('지금 임무를 마치면 '+areas[z]+'에 갈 수 있어요.');return}
   if(fast&&!s.visited.includes(z))return
-  const next=entry(z,fast||z>this.zone||!z&&this.zone===5)
+  const next=entry(z,fast||z>this.zone||z===this.zone-5)
   s.x=next.x;s.y=next.y;s.zone=z
   if(!s.visited.includes(z))s.visited.push(z)
-  if(!z||z===5)s.hp=this.a.hp
+  if(z%5===0)s.hp=this.a.hp
   this.initZone()
   this.notify('zone',areas[z]);this.mark()
  }
@@ -181,7 +198,7 @@ export class Expedition {
  visible(p:Prop){
   const s=this.s
   switch(p.kind){
-   case 'passage':return s.q>=10
+   case 'passage':return s.q>=minQuest[p.n]
    case 'point':return s.q===Math.floor(p.n/10)
    case 'sheep':case 'bread':case 'wood':case 'fairy':
     return s.q==={sheep:2,bread:1,wood:4,fairy:5}[p.kind]&&!s.done.includes(p.n)
@@ -210,7 +227,7 @@ export class Expedition {
   const s=this.s,q=this.task
   if(!q||s.phase!=='field')return
   const list=this.interactables()
-  if(q.zone>=5&&this.zone<5)return list.find(p=>p.kind===(this.zone===0?'passage':'west'))
+  if(Math.floor(q.zone/5)>Math.floor(this.zone/5))return list.find(p=>p.kind===(this.zone%5===0?'passage':'west'))
   if(q.zone!==this.zone)return list.find(p=>p.kind===(this.zone<q.zone?'east':'west'))
   if(s.q>=10){
    if(this.duel)return this.boss?enemyMark(this.boss):undefined
@@ -234,7 +251,7 @@ export class Expedition {
   if(this.following){this.cancel();return}
   const t=this.goal()
   if(t)this.headFor(t,true)
-  else if(this.s.q===tasks.length)this.travel(5,true)
+  else if(this.s.q===tasks.length)this.travel(10,true)
   else this.msg('잠시 뒤 새 괴물이 나타나요.')
  }
  headFor(t:Target,following=false){
@@ -257,7 +274,7 @@ export class Expedition {
  next(){
   const s=this.s
   if(s.phase!=='prize')return
-  if(s.q===10||s.q===tasks.length){s.phase='ending';this.travel(s.q===10?0:5,true);this.notify('ending')}
+  if(s.q%10===0){s.phase='ending';this.travel(s.q/2-5,true);this.notify('ending')}
   else{
    s.phase='field'
    if(s.q===9&&this.zone===4&&!this.boss)this.spawn(8,711,329)
@@ -282,11 +299,16 @@ export class Expedition {
   if(s.phase!=='scene'||!step)return
   const e=this.duel?this.boss:null
   const p=e??step
+  s.thread=undefined
   s.done.push(step.no)
+  if(s.q>=20&&e){
+   this.effect('bolt',s.x,s.y-19,'#fff8aa','',dist(e,s),.32,Math.atan2(e.y-s.y,e.x-s.x))
+   this.effect('ring',s.x,s.y-9,'#83ffff','',60,.35)
+  }
   this.effect('ring',p.x,p.y-14,'#73ffef','',56,.83)
   this.effect('burst',p.x,p.y-14,'#ffe981','',42,1.2)
   this.float(p,words[step.no-1].word,'#fff2a1')
-  this.invuln=2.1;this.hush=1.25
+  this.invuln=Math.max(this.invuln,2.1);this.hush=Math.max(1.25,this.hush)
   this.heal(Math.round(this.a.hp*(s.pet===3?.25:.11)))
   if(e){
    e.phase=s.done.length;e.wind=0;e.wait=1.5;e.flash=.3
@@ -316,6 +338,29 @@ export class Expedition {
   s.mail=due.length?pick(due):pool.length?pick(pool.map(w=>w.no-1)):pickAll()
   this.mark()
   return s.mail
+ }
+ kiteTime=0
+ shield=0
+ cast(guard:boolean){
+  const s=this.s
+  s.lastMail=s.mail;s.mail=undefined
+  this.kiteTime=9
+  if(guard){
+   this.shield=8;this.heal(Math.ceil(this.a.hp*.55))
+   this.effect('ring',s.x,s.y-10,'#afffec','',50,.8)
+   this.float(s,'바람 방패!','#aeffde')
+  }else{
+   this.hush=3.5;this.invuln=Math.max(this.invuln,3.5)
+   this.effect('ring',s.x,s.y,'#ffca7b','',205,.63)
+   this.float(s,'벼락 되치기!','#ffea90')
+   for(const m of this.monsters.filter(e=>alive(e)&&dist(e,s)<235)){
+    m.wind=0
+    this.effect('meteor',m.x,m.y,'#fff694','',50,.52)
+    this.hit(m,Math.ceil(this.a.atk*3.9))
+    if(this.stopped||s.phase!=='field')break
+   }
+  }
+  this.mark()
  }
  light(){
   const s=this.s
@@ -350,7 +395,7 @@ export class Expedition {
   if(kind==='chest'){
    if(s.opened.includes(n))return
    s.opened.push(n);s.gold+=18
-   const gift=[5,15,20,12,17,23,28,29,29,28,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
+   const gift=[5,15,20,12,17,23,28,29,29,28,29,28,29,29,29,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
   }
   if(!q||s.phase!=='field')return
   if(kind==='bridge'){
@@ -476,7 +521,7 @@ export class Expedition {
   const s=this.s
   if(!alive(m)||s.phase!=='field')return
   if(s.easy)dmg=Math.ceil(dmg*1.25)
-  if(m.n>=13){
+  if(isKeeper(m.n)){
    const gate=Math.ceil(mobs[m.n].hp*(this.task.count-s.done.length-.62)/this.task.count)
    if(m.hp-dmg<=gate){
     this.float(m,'말의 힘!', '#c1ffff')
@@ -514,7 +559,7 @@ export class Expedition {
  }
  collectAll(){for(let i=0;i<this.drops.length;i++){const d=this.drops[i];this.s.gold+=d.amount;if(d.item>=0)acquire(this.s,d.item)}this.drops=[]}
  hurt(n:number){
-  if(this.invuln>0||this.s.phase!=='field')return
+  if(this.invuln>0||this.shield>0||this.s.phase!=='field')return
   const s=this.s
   const v=Math.max(1,Math.round(n*(s.easy?.44:1)*(s.loss>=2?.6:1))-this.a.def)
   s.hp=Math.max(0,s.hp-v);this.invuln=.64;this.shine=.25
@@ -529,14 +574,14 @@ export class Expedition {
   const s=this.s
   if(!alive(m)){
    m.dead-=dt
-   if(m.dead<=0&&!m.summoned&&m.n!==8&&m.n<13&&dist(m.origin,s)>70){
+   if(m.dead<=0&&!m.summoned&&m.n!==8&&!isKeeper(m.n)&&dist(m.origin,s)>70){
     m.hp=mobs[m.n].hp;m.x=m.origin.x;m.y=m.origin.y;m.wait=1
    }
    return
   }
   m.wait-=dt;m.flash-=dt
   if(this.hush>0)return
-  const info=mobs[m.n],isBoss=m.n===8||m.n>=13
+  const info=mobs[m.n],isBoss=m.n===8||isKeeper(m.n)
   if(m.wind>0){
    m.wind-=dt
    if(m.wind<=0){
@@ -545,7 +590,7 @@ export class Expedition {
     }
     if(m.n>=14)this.effect('bolt',m.x,m.y-26,'#ef8bc1','',dist(m,m.target),.36,Math.atan2(m.target.y-m.y,m.target.x-m.x))
     this.effect('ring',m.target.x,m.target.y,'#ff8269','',m.radius,.32)
-    if(dist(s,m.target)<m.radius)this.hurt(info.atk)
+    if(threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius))this.hurt(info.atk)
     m.wait=isBoss?(m.phase===3?.48:1.2):1.29
    }
    return
@@ -554,7 +599,11 @@ export class Expedition {
   const following=distance<(isBoss?221:125)||m.hp<info.hp||m.summoned
   if(following&&m.wait<=0&&distance<info.reach+(isBoss?75:0)){
    m.wind=isBoss?(m.phase===3?.75:1.1):.8;m.radius=isBoss?(m.phase>=2?65:47):info.reach*.69
-   m.target={x:s.x,y:s.y};return
+   const pattern=danger(m.n,m.phase)
+   if(pattern!=='spot'){
+    m.wind=s.easy?2.15:1.57;m.radius=pattern==='ring'?76:pattern==='lane'?32:24
+   }
+   m.target={x:s.x+(pattern==='ring'?(s.x>m.x?-50:50):0),y:s.y};return
   }
   const goal=following?s:{x:m.origin.x+Math.cos(this.clock*.75+m.hue)*18,y:m.origin.y+Math.sin(this.clock*.9+m.hue)*11}
   const delta=dist(goal,m)
@@ -564,11 +613,13 @@ export class Expedition {
  tick(dt:number,vx=0,vy=0){
   if(this.stopped||this.s.phase!=='field')return
   const s=this.s
+  this.shield=Math.max(0,this.shield-dt);this.kiteTime=Math.max(0,this.kiteTime-dt)
   this.hush=Math.max(0,this.hush-dt);this.mailTime=Math.max(0,this.mailTime-dt);this.clock+=dt;this.invuln-=dt;this.shine-=dt;this.petTimer-=dt
   for(let i=0;i<5;i++)this.cd[i]=Math.max(0,this.cd[i]-dt)
   this.effects=this.effects.filter(e=>(e.t-=dt)>0)
   this.navigate(dt,vx,vy)
   if(this.stopped||s.phase!=='field')return
+  if(s.pet===4&&this.petTimer<=0){this.shield=Math.max(this.shield,1.7);this.petTimer=7}
   if(s.pet===2&&this.petTimer<=0){this.heal(Math.ceil(this.a.hp*.05));this.petTimer=5}
   const follow=this.trail[6]??{x:s.x-21,y:s.y+7}
   this.partner.x+=(follow.x-this.partner.x)*dt*5;this.partner.y+=(follow.y-this.partner.y)*dt*5

@@ -1,3 +1,4 @@
+import {threads} from './wind'
 
 /** Each decision is linked to the stable, one-based number in the reading collection.
  * Players choose an action in the right inflection, not necessarily the dictionary form.
@@ -9,7 +10,7 @@ function at(no:number,x:number,y:number,art:string,name:string,line:string,a:str
 function seal(no:number,name:string,line:string,a:string,b:string,c:string,hint:string,result:string){
  return at(no,0,0,'seal',name,line,a,b,c,hint,result)
 }
-export const voyage:Step[][]=[
+export const moon:Step[][]=[
  [
   at(36,279,353,'bundle','나루의 봇짐','두 손으로 노를 저어야 해. 봇짐을 어깨에 걸치려면 어떻게 말할까?','어깨에 메자','어깨에 매자','물에 띄우자','어깨에 걸치는 말과 끈을 묶는 말은 달라요.','봇짐을 메니 두 손이 비었어!'),
   at(37,417,397,'stake','풀린 밧줄','배가 떠내려가! 말뚝에 밧줄을 단단히 __ 줘.','매','메','풀어','신발 끈을 묶을 때와 같은 말이에요.','밧줄을 매니 배가 멈췄어.'),
@@ -62,7 +63,8 @@ export const voyage:Step[][]=[
   seal(396,'달빛 약속','“둥지에서 멀리 떨어진 곳에서 종을 칠게.” 약속한 대로 종을 옮겼어. 어떤 말이 어울릴까?','언행일치','동문서답','작심삼일','말로 한 것과 행동이 서로 같아야 해요.','약속을 지키자 새가 달빛을 돌려줬어!')
  ]
 ]
-export const keepers:Record<number,number>={13:13,15:14,17:15,19:16}
+export const voyage:Step[][]=moon.concat(threads)
+export const keepers:Record<number,number>={13:13,15:14,17:15,19:16,23:17,25:18,27:19,29:20}
 export const guards=['가시 집게','종이 날개','돌거북','먹구름새']
 export const sail=(q:number)=>voyage[q-10]
 export const tideSites=(zone:number)=>[10,11,12,14,16,18].filter(q=>Math.floor(q/2)===zone)

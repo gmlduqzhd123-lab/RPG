@@ -2,6 +2,114 @@ import {brush,hero,colors,glyphs,heads,bodies,weapons} from './pixels.js'
 import {newCanvas,Can} from './terrain'
 import {mobs} from './data'
 const shapes:Record<string,string>={
+ squirrel:`
+ ...........kkkkk....
+ ..kk....kk.kytookk..
+ ..khkkkkhkkoyffftk..
+ .kkoyyyookoyfkfftkk.
+ .ktyoyyyotkytkffftk.
+ .kykfyffkkyyykffftk.
+ .kfkffjfkffkotfffok.
+ .kxffhhffxxkoffftk..
+ ..kfffffffkooottkk..
+ .kkokyyykookkkk.....
+ kffkoofookffk.......
+ .kkkkfffkkkk........
+ ...kofffok..........
+ ...kkkhkkk..........
+ `,
+ puff:`
+ .....kkkk......
+ ...kkaaaakk....
+ .kkaaaaaaaakk..
+ kaaccaaaaaaabk.
+ kaackaaakaabbk.
+ .kbwkaawkaabk..
+ kabbaabbbaabbk.
+ .kkababbbabkk..
+ ...kkk..kkk....
+ `,
+ drumlord:`
+ .....kk......kk.....
+ ...kkyyk....kyykk...
+ ..kyyyykkkkkkyyyyk..
+ .kkyykkccyycckkyykk.
+ .kkaakaakkkaakaakk.
+ .kkkaaaaaaaaaakkk..
+ kyykkbwwbbwwbkkyyk.
+ kyakwkkwwwwkkwkayk.
+ .kkkwwkwwwwkwwkkk..
+ ..kkwwwwccwwwwkk...
+ .kakwwccyyccwwkak..
+ kakakwwccccwwkakak.
+ .kkakwwwwwwwwkakk..
+ ..kbkkwwwwwwkkbk...
+ ...kkakkkkkkakk....
+ ....kbbaaaabbk.....
+ ...kkkkk..kkkkk....
+ `,
+ frost:`
+ kk...................kk
+ kakk......k.k......kkak
+ kaackk....k.k....kkcaak
+ .kaccckk.kyyyk.kkcccak.
+ .kkceeeakkyyykkaeeecakk
+ .kaaeewwekakakewweeaak.
+ ..kabeccbakckabcecbbk..
+ ...kbbcaakwwwkaacbbk...
+ ....kkbbakxkxkabbkk....
+ ...kaccbakwwwkabccak...
+ .kkbecyybakckabyycebk..
+ kaccwwaeekkykkeeawwccak
+ .kaebbbaakkakkaabbbeak.
+ .kbbkkk...kkk...kkkbbk.
+ ..kk...............kk..
+ `,
+ knight:`
+ ........kk.........
+ .......kyyk........
+ ......kcyyck.......
+ ..kkkkaaaaaakkkk...
+ .kcaabbbccbbbaack..
+ ..kkkaayyyaakkk....
+ ...kbbbacabbbk...k.
+ ...kbbkkkkkbbk..kwk
+ ...kckxkkkxkck..kwk
+ .kkkbkkkkkkkbkk.kck
+ kyykaabbbbbaakykkck
+ kakkbcbyyybcbkkakck
+ kbkbakkccckkabkkkyk
+ .kkkbbbaabbbkk..kak
+ ...kaaakakaaak..kkk
+ ..kaabbbbbbaak.....
+ .kkkkkkkkkkkkkk....
+ ...kbbbk.kbbbk.....
+ ...kkkkk.kkkkk.....
+ `,
+ dragon:`
+ ....kk.................kk....
+ ...kyk....k.......k....kyk...
+ ...kyykk.kyk.....kyk.kkyyk...
+ ....kyyykkykkkkkkkykkyyyk....
+ ..kkkcccaacaaaaaaacaaccckkk..
+ .kcccaacccaaaaaaacccaacccck.
+ ..kkaaaayyaaaaaaaaayyaaaakk..
+ ...kbbakkyykkkkkyykkabbak....
+ .kkabkkwkkcaaaaackkwkkbakkk..
+ .kcaakwwkkkaaaaakkkwwkaackk..
+ ..kkakxxwwkfffffkwwxxkakk...
+ .kkacaawfffffffffffwaacakk...
+ kcaaakfffkkfffffkkfffkaaack..
+ .kkkakfffffffffffffffkakkk...
+ ...kbkkwfbbbbbbbfwkkbk......
+ .kkbakkkwwwwwwwwwkkkabakk...
+ .kcaabbbkkfffffkkbbbaaack....
+ ..kkcbaakkyyyyykkaabckk......
+ ...kbaakwwfffffwwkaabk.......
+ ..kkaakkkfyyyyyfkkkaakk......
+ ..kyyyk.kwwfffwwk.kyyyk......
+ ..kkkkk.kkkkkkkkk.kkkkk......
+ `,
  otter:`
  ...kk......kk....
  ..kbbkkkkkkbbk...
@@ -302,9 +410,9 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   c.drawImage(temp,0,30,20,6,4,41-(frame===1?2:0),20,6)
   c.drawImage(temp,20,30,20,6,24,41-(frame===3?2:0),20,6)
  }else if(key==='npc'&&n!==0){
-  const hair=['h','b','y','m','h','V','n','u','s','b','n','w','h','m','V','s'][n]
-  const shade=['h','o','t','z','b','P','m','r','n','h','z','m','b','V','z','z'][n]
-  const cloth=['G','w','R','B','m','P','q','s','o','G','c','B','y','p','q','P'][n]
+  const hair=['h','b','y','m','h','V','n','u','s','b','n','w','h','m','V','s','y','V','h','r','n','w'][n]
+  const shade=['h','o','t','z','b','P','m','r','n','h','z','m','b','V','z','z','o','z','u','u','m','s'][n]
+  const cloth=['G','w','R','B','m','P','q','s','o','G','c','B','y','p','q','P','R','q','B','p','P','G'][n]
   Object.assign(pal,{H:pal[hair],A:pal[shade],C:pal[cloth]})
   draw(`
  ....kkkkkkkk....
@@ -333,7 +441,7 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
    for(let y=0;y<4;y++)r(22-y,22-y,4+2*y,1,pal.H)
    r(19,21,11,2,n===15?'#ffec93':'#f3a186')
    r(18,22,3,4,'#de516c');r(28,20,2,5,'#ffde73')
-   if(n===11||n===14){
+   if(n===11||n===14||n===16||n===20){
     for(let y=0;y<6;y++){r(22-y*2,19+y,5+4*y,1,'#48304e');r(23-y*2,19+y,3+4*y,1,y%2?'#df994b':'#f8c774')}
     r(11,25,26,2,'#392642')
    }
@@ -345,6 +453,7 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   if(n===7)draw('....kkkkkk.... ..kmnssssnmk.. .kmsswyywssmk. .kmnnnllnnnmk. kmmnnnnnnnnmmk kssssssssssssk',17,24)
   if(n===4||n===8)draw('k.fwwwwwwf.k kffffhhffffk .kfwwwwwwfk. ..kffwwffk.. ...kffffk... ....kkkk....',18,35)
   if(n===9)draw('.kkk.kkk. kgkgkgkgk .kkk.kkk.',21,32)
+  if(n>=16){d(17,27,3,3,pal.C);d(17,26,1,1,'#fff9ac');r(16,39,4,4,pal.C);r(25,42,4,3,'#fff3a3')}
   if(n===5)draw('.p.p. ppylp .pRp.',16,27)
  }else{
   const mob=key==='mob'?mobs[n]:null
@@ -352,10 +461,12 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   if(mob){
    const tint=[['#68c848','#359558','#c5f151'],['#ea5347','#a62c49','#ff9067'],['#f36741','#bb3950','#ffb14e'],['#3fbfe2','#4056bd','#8bf9ff'],['#8e63bc','#433d8e','#d4a7ef'],['#e18442','#853e42','#ffc05c'],['#b04d93','#5a3369','#ff7bd5'],['#7059af','#413887','#80ecfc'],['#9e63ec','#5934a7','#e6a2ff'],
    ['#75b755','#307158','#ffed8e'],['#8371be','#523479','#d8b1ef'],['#45ab95','#326069','#9aec97'],['#43619d','#323867','#eea0cc'],
-   ['#d5495d','#843650','#ffd364'],['#cef7ed','#5079a8','#ffceda'],['#6284a7','#384b73','#cce3ad'],['#505199','#342456','#79e6ed']][n]
+   ['#d5495d','#843650','#ffd364'],['#cef7ed','#5079a8','#ffceda'],['#6284a7','#384b73','#cce3ad'],['#505199','#342456','#79e6ed'],
+   ['#dc494d','#85334a','#ffea8b'],['#6b9ee3','#69448d','#b3f2ff'],['#8d71b5','#3b3568','#f7738b'],['#25cfc3','#206f92','#effdfa'],['#fff6d9','#8fbbef','#bfe9ff'],['#e478b5','#85438d','#fff4c8'],['#8e78ae','#453762','#dab2f5']][n]
    pal.a=tint[0];pal.b=tint[1];pal.c=tint[2]
   }
   const x=24-Math.floor(Math.max(...rows.map(x=>x.length))/2),y=47-rows.length-frame%2
+  if(type==='frost'&&frame%2){c.translate(24,0);c.scale(.65,1);c.translate(-24,0)}
   if(type==='heron'){
    for(let j=0;j<rows.length;j++){
     const arr=rows[j].split('')

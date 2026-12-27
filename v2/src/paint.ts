@@ -2,7 +2,8 @@ import {sail} from './tide'
 import {artIcon,character} from './actors'
 import {terrain,scenery,Can,newCanvas} from './terrain'
 import {pets,mobs,npcNames,areas,tasks} from './data'
-import {Expedition,alive,level,Target} from './game'
+import {isKeeper} from './wind'
+import {Expedition,danger,alive,level,Target} from './game'
 import {clamp,W,H,Prop,Point,dist} from './world'
 type C=CanvasRenderingContext2D
 const tau=Math.PI*2
@@ -13,7 +14,7 @@ function sprite(k:string,n:number,z:number,active:boolean){
  if(!p){p=scenery(k,n,z,active);art.set(id,p)}
  return p
 }
-const names=['모리','보리','솔아','상점','단비','별이','바람','새봄','돌돌','낱말 도감','여울','바다','이슬','나래','샘','보름']
+const names=['모리','보리','솔아','상점','단비','별이','바람','새봄','돌돌','낱말 도감','여울','바다','이슬','나래','샘','보름','새하','다래','우람','봄이','누리','하늬']
 const cream='#fff5c2',ink='#141c36',yellow='#ffcf4c'
 function box(c:C,x:number,y:number,w:number,h:number,col:string){
  c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
@@ -59,7 +60,7 @@ export class Painter{
  hitPoint(clientX:number,clientY:number):Point{return {x:clientX/this.zoom+this.x,y:clientY/this.zoom+this.y}}
  prepare(c:C){
   const g=this.g,s=g.s
-  const bloom=g.zone<5?s.q>=10:s.q>=20
+  const bloom=s.q>=(Math.floor(g.zone/5)+1)*10
   if(!this.ground||g.zone!==this.lastZone||this.flourish!==bloom){
    this.lastZone=g.zone;this.flourish=bloom;this.ground=terrain(s.zone,this.flourish)
    const m=this.map.getContext('2d')!
@@ -77,11 +78,13 @@ export class Painter{
   const off=s.phase==='scene'?(height>width?.406:.368):height>width?0.52:0.544
   this.x=Math.round(clamp(s.x-w*.49,-25,Math.max(-25,W+25-w)))
   this.y=Math.round(clamp(s.y-h*off,-h*.13,Math.max(-h*.13,H+Math.max(32,h*.21)-h)))
+  if(g.zone>=10){this.x=clamp(this.x,0,Math.max(W-w,0));this.y=clamp(this.y,0,Math.max(H-h,0))}
   this.cx=s.x-this.x;this.cy=s.y-this.y
   c.imageSmoothingEnabled=false
   c.save();c.scale(this.zoom,this.zoom);c.translate(-this.x,-this.y)
-  box(c,this.x,this.y,w+1,h+1,g.zone===4?'#191832':'#28624d')
+  box(c,this.x,this.y,w+1,h+1,g.zone>=10?'#91cef9':g.zone===4?'#191832':'#28624d')
   c.drawImage(this.ground,0,0)
+  if(g.zone>=10)return
   // Extend the forest beyond the playable edge.
   const border=g.zone===4?'crystal':'tree'
   if(this.y<50||this.y+h>H-50){
@@ -146,7 +149,40 @@ export class Painter{
    }
    if(blooms===100)for(let i=0;i<12;i++)spark(c,417+i*8,240+16*Math.sin(t+i*13),sunshine,2)
   }
-  if(z>=5){
+  if(z>=10){
+   for(let j=0;j<60;j++){
+    const x=(j*61+t*(11+j%8))%W,y=65+j*83%490+6*Math.sin(t+j)
+    if(y<114||y>483)box(c,x,y,9+j%13,1,'#fff9f6bc')
+    else{box(c,x,y,3,2,j%2?'#fffbd7':'#ff8692');box(c,x+1,y+1,2,1,'#fdcaae')}
+   }
+   if(z===11){
+    const count=s.q>22?11:s.q===22?Math.min(11,s.done.length*6):0
+    for(let j=0;j<11;j++){
+     const x=409+j*10
+     if(j<count){
+      box(c,x,286,10,72,ink);box(c,x+1,288,8,68,'#b37350');box(c,x+1,289,5,66,'#ffce81')
+      for(const y of [292,348])box(c,x+3,y,4,4,'#75444b')
+     }else if(j%2===0){
+      oval(c,x+3,320+Math.sin(j+t)*5,10,6,'#e9fff292');spark(c,x+3,315+Math.sin(j+t)*5,cream,2)
+     }
+    }
+   }
+   if(z===12&&s.q>=24)for(let j=0;j<30;j++){
+    const x=162+j*21,y=235+Math.sin(j*6.7)*31
+    const awake=s.q>24||j<10*s.done.length
+    if(awake){for(let a=0;a<5;a++)oval(c,x+5*Math.cos(a*1.26),y+5*Math.sin(a*1.26),4,4,j%2?'#ff7ea2':'#ffe392');oval(c,x,y,3,3,'#fffcc5')}
+    else spark(c,x,y,'#cbffff',4)
+   }
+   if(z===10&&s.q===30){
+    for(let j=0;j<5;j++)for(let x=0;x<480;x+=3)box(c,x,204+Math.sin(x*.014+1.1)*38+j*4,4,5,['#ff8499','#ffe263','#99edb5','#b6aaff','#ffffea'][j])
+    const dx=153+Math.sin(t*.62)*73,dy=231+Math.sin(t*1.3)*12
+    fire(c,dx,dy-18,'#fff2b5',32);actor(c,'mob',20,dx,dy,1.65)
+   }
+   if(z===14&&s.q<29)for(let j=152;j<479;j+=13){
+    box(c,538,j,3,14,'#fff59883');spark(c,540,j+Math.sin(t+j)*4,'#fff6c0',2)
+   }
+  }
+  if(z>=5&&z<10){
    const bank=z===5?449:519
    if(z!==7&&z!==9){
     for(let j=0;j<120;j++){
@@ -157,7 +193,7 @@ export class Painter{
      if(j%12===0)spark(c,x,y,'#f5fff3',2)
     }
    }
-   if(z===5&&s.q===20){
+   if(z===5&&s.q>=20){
     fire(c,562,493,'#fff7aa',76)
     for(let j=0;j<49;j++){
      const x=Math.round(Math.sqrt(25**2-(j-24)**2)),u=Math.sin(j*2.7+t*3)*3
@@ -198,7 +234,17 @@ export class Painter{
      if(ready&&['paper','bundle'].includes(step.art))return
      const up=step.art==='light'||step.art==='tablet'
      if(target||ready&&up)fire(c,x,y-16,ready?'#6cfffb':'#ffc657',ready?36:25)
-     c.drawImage(sprite(step.art,n,z,ready),Math.round(x)-80,Math.round(y)-132)
+     if(step.art==='wheel'&&ready){
+      box(c,x-2,y-23,5,23,'#884234');c.save();c.translate(x,y-23);c.rotate(t*2.2)
+      for(const a of ['#f93862','#fcbe2d','#40bbd9','#8255bc']){
+       c.rotate(Math.PI*.5)
+       for(let j=0;j<14;j++)box(c,-j*.85,-j,Math.max(1,j),1,a)
+      }
+      c.restore();oval(c,x,y-23,3,3,cream)
+     }else{
+      const offset=step.art==='swallow'?Math.sin(t*4)*4:step.art==='kite'&&ready?-26+Math.sin(t*3)*7:0
+      c.drawImage(sprite(step.art,n,z,ready),Math.round(x)-80,Math.round(y+offset)-132)
+     }
      if(ready){spark(c,x,y-26,'#aaffce',3);return}
      if(target){
       label(c,step.name,x,y-(up?57:41),yellow,10)
@@ -237,8 +283,8 @@ export class Painter{
      label(c,ready?'완료':kind==='switch'?String(n+1):a.name,x,y-42,color,11)
      top=63
     }else{
-     const active=kind==='chest'?s.opened.includes(n):kind==='gate'?s.q>=19:kind==='lantern'||(z<5?s.q>=10:s.q>=20)
-     const pic=sprite(kind,n,z,active)
+     const active=kind==='chest'?s.opened.includes(n):kind==='gate'?s.q>=19:kind==='lantern'||s.q>=(Math.floor(z/5)+1)*10
+     const pic=sprite(kind==='passage'&&n===10?'windgate':kind,n,z,active)
      c.save()
      if(['tree','shrine','house','mill','crystal','pavilion','gate'].includes(kind)&&s.y<y&&s.y>y-90&&Math.abs(s.x-x)<(['house','pavilion','gate'].includes(kind)?62:38))c.globalAlpha=.53
      c.drawImage(pic,Math.round(x)-80,Math.round(y)-132+(kind==='ferry'?Math.round(Math.sin(t*2+n)*2):0))
@@ -247,8 +293,8 @@ export class Painter{
       fire(c,x-48,y-38,'#ffa747',23);fire(c,x+48,y-38,'#ffa747',23)
      }
      if(kind==='passage'){
-      label(c,'달여울 나루',x,y-48,'#90ffe6',10)
-      fire(c,x,y-15,'#75ecff',22);top=66
+      label(c,a.name,x,y-(n===10?67:48),'#90ffe6',10)
+      fire(c,x,y-15,'#75ecff',22);top=n===10?86:66
      }
      if(kind==='mill'){
       c.save();c.translate(x,y-68)
@@ -286,21 +332,38 @@ export class Painter{
   for(const e of g.monsters.filter(alive)){
    const {x,y,n}=e
    if(!seen(e))continue
-   const m=mobs[n],boss=n===8||n>=13,scl=n===8?3.7:n===13?3.45:n===16?3.22:boss?2.65:1.54
+   const m=mobs[n],boss=n===8||isKeeper(n),scl=n===20?3.1:n===8?3.7:n===13?3.45:n===16?3.22:boss?2.65:1.54
    if(e.wind>0){
-    oval(c,e.target.x,e.target.y,e.radius,e.radius,'#ff433988')
-    oval(c,e.target.x,e.target.y,e.radius,e.radius,'#ff5749',true,2)
-    oval(c,e.target.x,e.target.y,e.radius*Math.min(e.wind,1),e.radius*Math.min(e.wind,1),'#ffe09a',true,1.4)
+    const shape=danger(n,e.phase),tx=e.target.x,ty=e.target.y,r=e.radius
+    if(shape==='ring'){
+     oval(c,tx,ty,r*.735,r*.735,'#ff4339a1',true,r*.53)
+     oval(c,tx,ty,r*.47,r*.47,'#fff698',true,2)
+     oval(c,tx,ty,r,r,'#ff564e',true,2)
+     oval(c,tx,ty,r*(.47+.53*Math.min(1,e.wind/1.57)),r*(.47+.53*Math.min(1,e.wind/1.57)),'#ffeca8',true,1.4)
+    }else if(shape==='cross'||shape==='lane'){
+     const h=shape==='cross'?118:138
+     c.save();c.translate(tx,ty)
+     for(let d=0;d<(shape==='cross'?2:1);d++){
+      box(c,-r,-h,r*2,h*2,'#ff3d5299')
+      for(const dir of [-1,1]){box(c,r*dir,-h,2,h*2,'#ff4540');box(c,dir*r*Math.min(1,e.wind/1.57),-h,1,h*2,'#ffeab3')}
+      c.rotate(Math.PI*.5)
+     }
+     c.restore()
+    }else{
+     oval(c,tx,ty,r,r,'#ff433988')
+     oval(c,tx,ty,r,r,'#ff5749',true,2)
+     oval(c,tx,ty,r*Math.min(e.wind,1),r*Math.min(e.wind,1),'#ffe09a',true,1.4)
+    }
     label(c,'!',e.target.x,e.target.y,'#fff2a6',16,false)
    }
    add(y,()=>{
     shadow(c,x,y,11*scl)
-    const fly=['bat','slime','heron','owl'].includes(m.shape)
+    const fly=['bat','slime','heron','owl','dragon','frost','puff'].includes(m.shape)
     const jump=boss&&e.wind>0?18*Math.sin(e.wind*Math.PI/1.1):0
     const yy=y-(fly?Math.abs(Math.sin(t*4+e.hue))*5:0)-jump
     c.save()
-    if(n>=13){
-     const radius=n===16?51:39
+    if(isKeeper(n)){
+     const radius=n===16||n===20?51:39
      fire(c,x,yy-23,'#919bff',radius+15)
      for(let h=0;h<g.task.count-e.phase;h++){
       const a=t*1.4+h*Math.PI*2/(g.task.count-e.phase),sx=x+Math.cos(a)*radius,sy=yy-23+Math.sin(a)*24
@@ -308,10 +371,10 @@ export class Painter{
       spark(c,sx,sy,'#fef0a7',3)
      }
     }
-    if(e.flash>0)c.globalAlpha=.53
+    if(e.flash>0&&s.phase==='field')c.globalAlpha=.53
     actor(c,'mob',n,x,yy,scl,Math.floor(t*4)%2)
     c.restore()
-    const top=yy-(n===8?88:n===16?82:boss?70:35),w=boss?72:30
+    const top=yy-(n===8?88:n===16||n===20?85:boss?70:35),w=boss?72:30
     if(!boss&&(g.lastTarget===e||matches({x,y,n:e.uid,kind:'enemy',name:''})))label(c,m.name,x,top-9,'#ffe7cc',9)
     box(c,x-w/2-1,top,w+2,5,ink);box(c,x-w/2,top+1,w*e.hp/m.hp,3,boss?'#cf7bfa':'#fb675e')
     if(g.goal()?.kind==='enemy'&&goal?.n===e.uid&&!boss)questMark(c,x,top-29,t)
@@ -321,7 +384,7 @@ export class Painter{
    const p=g.partner
    add(p.y,()=>{
     shadow(c,p.x,p.y,9)
-    actor(c,pets[s.pet].key,0,p.x,p.y-(s.pet===2?9:1)-Math.abs(Math.sin(t*4))*2,1.14,Math.floor(t*4)%4)
+    actor(c,pets[s.pet].key,0,p.x,p.y-(s.pet===2||s.pet===4?9:1)-Math.abs(Math.sin(t*4))*2,1.14,Math.floor(t*4)%4)
    })
   }
   for(let p of g.drops){
@@ -331,9 +394,10 @@ export class Painter{
   add(s.y,()=>{
    shadow(c,s.x,s.y,17)
    if(s.boost===s.q+1)for(let j=0;j<3;j++)spark(c,s.x+Math.cos(t*2+j*2.09)*20,s.y-5+Math.sin(t*2+j*2.09)*6,cream,1)
+   if(g.shield>0){oval(c,s.x,s.y-14,24,26,'#54efd644');oval(c,s.x,s.y-14,24,26,'#a1fff9',true,1.6);spark(c,s.x-18,s.y-30,'#fffbcc',3)}
    if(g.invuln>.7)oval(c,s.x,s.y-11,20,21,'#fff3aa9f',true)
    const f=g.moving?Math.floor(t*(g.sneaking?6:10))%4:0
-   const l=t-g.attackAt<.18&&s.attackCount?Math.sin((t-g.attackAt)*17)*4:0
+   const l=s.phase==='field'&&t-g.attackAt<.18&&s.attackCount?Math.sin((t-g.attackAt)*17)*4:0
    const xx=s.x+Math.cos(g.attackAngle)*l,yy=s.y+Math.sin(g.attackAngle)*l
    actor(c,'hero',s.job,xx,yy-(g.moving?0:Math.floor(Math.sin(t*3))),1.04,f,g.direction,s.gear)
    if(g.shine>0)fire(c,xx,yy-15,'#ff6331',27)
@@ -343,11 +407,12 @@ export class Painter{
   for(const b of g.balls){
    fire(c,b.x,b.y,b.col,11);oval(c,b.x,b.y,5,5,b.col);spark(c,b.x,b.y,cream,3)
   }
-  this.fx(c)
+  if(s.phase!=='scene')this.fx(c)
   // Drifting petal pixels and cave lights.
   for(let i=0;i<44;i++){
    const x=this.x+(i*137+t*7)%(this.w+25),y=this.y+(i*63+t*4+Math.sin(t+i)*4)%(this.h+20)
-   if(z>=4||s.q>=10){
+   if(z>=10){box(c,x,y,3,1,i%2?'#fff3ad':'#ff9cac');box(c,x+1,y-1,3,1,'#ffeccd')}
+   else if(z>=4||s.q>=10){
     if(Math.sin(t*2+i)>0){if(z>=5)fire(c,x,y,'#9affe9',5);spark(c,x,y,z===4?'#b2aeff':'#fff0b6',1)}
    }else box(c,x,y,2,1,i%3?'#fff4b698':'#ffb587dc')
   }
