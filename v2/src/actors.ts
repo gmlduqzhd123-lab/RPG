@@ -696,6 +696,20 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   }
   if(equip[3]>=0){body.fillStyle=kit[equip[3]%5];body.fillRect(13,30,5,2);body.fillRect(22,30,5,2)}
   if(equip[4]>=0){body.fillStyle=kit[equip[4]%5];body.fillRect(12,25,3,3)}
+  const tint=['','#75f1c5','#ffb3c7','#ffda68'][equip[5]||0]
+  if(tint){
+   body.fillStyle=tint
+   for(let i=0;i<8;i++){
+    body.fillRect(14-i*.56,21+i,3,1);body.fillRect(23+i*.56,21+i,3,1)
+   }
+   body.fillRect(14,19,12,2);body.fillStyle='#fffad9';body.fillRect(19,19,2,3)
+   body.fillRect(18,3,1,6);body.fillRect(16,5,5,1)
+  }
+  if((frame===4||frame===5)&&!dir){
+   body.fillStyle=frame===5?'#ff8384':n===0?'#292940':'#fbc793'
+   body.fillRect(15,14,10,3);body.fillStyle='#2b1d38';body.fillRect(15,16,3,1);body.fillRect(22,16,3,1)
+   if(frame===5){body.fillRect(16,15,1,1);body.fillRect(23,15,1,1)}
+  }
   const y=11-(frame%2)
   c.drawImage(temp,0,0,40,30,4,y,40,30)
   c.drawImage(temp,0,30,20,6,4,41-(frame===1?2:0),20,6)

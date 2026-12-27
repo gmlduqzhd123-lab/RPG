@@ -533,6 +533,7 @@ export class Painter{
    const p=g.partner
    add(p.y,()=>{
     shadow(c,p.x,p.y,9)
+    if(s.q-pets[s.pet].need>=5)spark(c,p.x-10,p.y-22+Math.sin(t*3)*2,'#fff79b',2)
     actor(c,pets[s.pet].key,0,p.x,p.y-(s.pet===2||s.pet===4?9:1)-Math.abs(Math.sin(t*4))*2,1.14,Math.floor(t*4)%4)
    })
   }
@@ -556,7 +557,9 @@ export class Painter{
     const xx=s.x+Math.sin(t*2)*28
     fire(c,xx,s.y-11,'#fff6a4',60);oval(c,xx,s.y-11,7,4,yellow);box(c,xx+6,s.y-14,4,6,'#ff8067')
    }
-   actor(c,'hero',s.job,xx,yy-(g.racing?11:0)-(g.moving?0:Math.floor(Math.sin(t*3))),1.04,f,g.direction,s.gear)
+   if(g.block>0){oval(c,xx,yy-14,20,22,'#ffd97762');oval(c,xx,yy-14,20,22,'#fff29a',true,2)}
+   if(!g.moving&&s.pet>=0&&t%15>13&&g.monsters.length===0)label(c,'함께 가자!',xx,yy-49,cream,9)
+   actor(c,'hero',s.job,xx,yy-(g.racing?11:0)-(g.moving?0:Math.floor(Math.sin(t*3))),1.04,g.shine>.08?5:!g.moving&&t%4.9<.16?4:f,g.direction,[...s.gear,s.garden?.outfit||0])
    if(z>=20&&z<25&&badge(s.charm)>=0){
     const theme=markColors[badge(s.charm)]
     const x=xx+Math.sin(t*2)*20,y=yy-30+Math.cos(t*2)*6
@@ -609,6 +612,22 @@ export class Painter{
   const dx=p.x-this.g.s.x,dy=p.y-this.g.s.y,l=Math.hypot(dx,dy)
   if(l<73)return
   const a=Math.atan2(dy,dx),r=37
+  // Leave paired golden footprints along the routed path, including turns.
+  if(this.g.following){
+   c.save();c.scale(this.zoom,this.zoom);c.translate(-this.x,-this.y)
+   let x=this.g.s.x,y=this.g.s.y,offset=14,i=0
+   for(const to of this.g.walk){
+    const dx=to.x-x,dy=to.y-y,l=Math.hypot(dx,dy),b=Math.atan2(dy,dx)
+    for(;offset<l;offset+=13){
+     const side=++i%2?3:-3
+     const u=x+Math.cos(b)*offset-Math.sin(b)*side,v=y+Math.sin(b)*offset+Math.cos(b)*side
+     oval(c,u,v,2,3,'#795036');oval(c,u,v-1,1.6,2.4,'#ffef75')
+     if(i%4===Math.floor(this.g.clock*5)%4)spark(c,u,v-2,'#fffbe1')
+    }
+    offset-=l;x=to.x;y=to.y
+   }
+   c.restore()
+  }
   c.save();c.scale(this.zoom,this.zoom)
   c.translate(this.cx+Math.cos(a)*r,this.cy-10+Math.sin(a)*r)
   c.rotate(a)
@@ -620,6 +639,12 @@ export class Painter{
   for(let e of this.g.effects){
    const k=1-e.t/e.max,x=e.x,y=e.y,r=e.rad
    c.save();c.globalAlpha=Math.min(1,2*(1-k))
+   if(e.kind==='arc'){
+    c.translate(x,y);c.rotate(e.angle)
+    c.beginPath();c.moveTo(0,0)
+    for(let i=1;i<9;i++)c.lineTo(i*r/9,Math.sin(i*31+k*15)*6)
+    c.lineTo(r,0);c.lineWidth=5;c.strokeStyle='#a071f5';c.stroke();c.lineWidth=1.8;c.strokeStyle='white';c.stroke()
+   }
    if(e.kind==='text')label(c,e.str,x,y-18*k,e.color,13,false)
    if(e.kind==='ring'){oval(c,x,y,r*(.35+.65*k),r*(.35+.65*k),e.color,true,3*(1-k)+.4)}
    if(e.kind==='slash'){

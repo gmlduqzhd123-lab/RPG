@@ -1,3 +1,4 @@
+import {Plot,garden,meet} from './bloom'
 import {Track,newTrack,validTrack} from './coast'
 import {winterWords,slopes,sceneIndex} from './winter'
 import {stalls,tokens,phraseAt,badge} from './folk'
@@ -5,10 +6,11 @@ import {FairRecord,fresh} from './match'
 import {deep,seaBoss,swimRace,raceTime,volley} from './deep'
 import {isKeeper} from './wind'
 import {keepers,sail} from './tide'
-import {areas,minQuest,items,mobs,tasks,words,jobs,pets,kinds} from './data'
+import {areas,minQuest,items,mobs,tasks,story,words,jobs,pets,kinds} from './data'
 import {walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure={
+ garden?:Plot,unread?:number[]
  winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
  highScore?:number,sea?:boolean,short?:boolean,met?:number[],rush?:number,trophies?:number[],returns?:number,
@@ -88,7 +90,7 @@ export function experience(s:Adventure,n:number){const lv=level(s);s.xp=Math.min
 export function acquire(s:Adventure,id:number,amount=1){
  if(items[id].slot!==5&&s.inventory[id]){s.gold+=Math.floor(items[id].cost/2);return}
  s.inventory[id]+=amount
- if(!s.found.includes(id))s.found.push(id)
+ if(!s.found.includes(id)){s.found.push(id);(s.unread??=[]).push(id)}
 }
 export function wear(s:Adventure,id:number){
  if(!s.inventory[id]||items[id].slot===5)return
@@ -110,6 +112,7 @@ export function buy(s:Adventure,id:number){
 }
 export const taskOf=(s:Adventure)=>tasks[s.q]
 export function learn(s:Adventure,id:number,ok:boolean){
+ meet(s,id+1,2)
  const w=words[id].id
  if(!ok){
   if(!s.mistakes.includes(w))s.mistakes.push(w)
@@ -126,6 +129,7 @@ export function learn(s:Adventure,id:number,ok:boolean){
 export function earn(s:Adventure){
  if(s.phase!=='word'||!taskOf(s))return
  const q=taskOf(s)
+ for(const i of story[s.q])meet(s,i+1,0,q.zone)
  acquire(s,q.reward);s.gold+=24+2*s.q
  const item=items[q.reward]
  if(item.slot<5&&q.reward>s.gear[item.slot])wear(s,q.reward)
@@ -170,6 +174,10 @@ export class Expedition {
  balls:Ball[]=[]
  drops:Drop[]=[]
  effects:Effect[]=[]
+ chain=0
+ lastBlow=-3
+ slow=0
+ block=0
  clock=0
  seq=0
  cd=[0,0,0,0,0]
@@ -191,7 +199,7 @@ export class Expedition {
  stopped=false
  held=false
  constructor(s:Adventure,notify:Notice){
-  this.s=s;this.notify=notify
+  this.s=s;this.notify=notify;garden(s)
   this.initZone()
  }
  get world(){return worlds[this.s.zone]}
@@ -368,6 +376,7 @@ export class Expedition {
   const e=this.duel?this.boss:null
   const p=e??step
   s.thread=undefined
+  meet(s,step.no)
   s.done.push(step.no)
   if(s.q>=20&&e){
    this.effect('bolt',s.x,s.y-19,'#fff8aa','',dist(e,s),.32,Math.atan2(e.y-s.y,e.x-s.x))
@@ -410,6 +419,7 @@ export class Expedition {
   return s.mail
  }
  snowWord(no:number){
+  meet(this.s,no,this.s.track?.word===no?1:0)
   const a=this.s.flakes??=[]
   if(!a.includes(no))a.push(no)
  }
@@ -444,6 +454,7 @@ export class Expedition {
   return true
  }
  remember(n:number){
+  meet(this.s,n,this.s.booth?.cheer===n-1?1:0)
   const list=this.s.stamps??=[]
   if(!list.includes(n))list.push(n)
  }
@@ -486,6 +497,7 @@ export class Expedition {
   return true
  }
  record(id:number){
+  meet(this.s,id,this.beat?.id===id?0:1)
   const met=this.s.met??=[]
   if(!met.includes(id))met.push(id)
  }
@@ -756,6 +768,9 @@ export class Expedition {
    return
   }
   if(index===2){
+   if(this.monsters.some(m=>alive(m)&&m.wind>0&&m.wind<.46&&threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius))){
+    this.float(s,'아슬아슬!','#ffef8d');this.slow=.26;this.effect('ring',s.x,s.y,'#bbffff','',46,.48)
+   }
    const dir=this.moving?[Math.PI/2,Math.PI,-Math.PI/2,0][this.direction]:target?theta+Math.PI:theta
    this.cancel()
    for(let i=0;i<19;i++){this.move(s,Math.cos(dir)*4,Math.sin(dir)*4);if(i%4===0)this.effect('burst',s.x,s.y-5,'#acf3ff','',12,.35)}
@@ -763,12 +778,25 @@ export class Expedition {
   }
   let radius=index===3?171:s.job===0?94:s.job===1?84:122
   const center=index===1&&s.job===1&&target?target:s
-  if(index===1&&s.job===0)this.invuln=2
+  if(index===1&&s.job===0){this.invuln=2;this.block=2}
+  if(index===1&&s.job===2&&s.pet>=0){
+   this.effect('ring',this.partner.x,this.partner.y-5,'#a9ff92','',62,.45)
+   this.float(this.partner,'함께!','#ffec99')
+   if(target)this.balls.push({...this.partner,enemy:target,damage:a.atk,col:'#fff2a6',ttl:1.3,skill:true})
+  }
   if(index===1&&s.job===2)this.heal(Math.round(a.hp*.35))
   if(index===3){this.invuln=1.4;this.heal(Math.round(a.hp*.16))}
   const color=index===3?'#ffe170':j.hex
   this.effect('ring',center.x,center.y-8,color,'',radius,.56)
   this.effect('burst',center.x,center.y-8,color,'',radius,.52)
+  if(index===1&&s.job===1){
+   let prev=center
+   for(const m of this.monsters.filter(e=>alive(e)&&dist(center,e)<radius+40).slice(0,4)){
+    this.effect('arc',prev.x,prev.y-10,'#dbbdff','',dist(prev,m),.34,Math.atan2(m.y-prev.y,m.x-prev.x))
+    if(dist(center,m)>radius)this.hit(m,a.atk)
+    prev=m
+   }
+  }
   if(s.job===1)this.effect('meteor',center.x,center.y-8,color,'',radius,.48)
   if(s.job===0)this.effect('slash',s.x,s.y-9,'#fff8b7','',radius,.32,theta+Math.PI)
   for(let m of this.monsters.slice())if(alive(m)&&dist(center,m)<=radius)this.hit(m,Math.ceil(a.atk*a.special*(index===3?3.6:[2.3,2.9,1.9][s.job])))
@@ -805,7 +833,10 @@ export class Expedition {
    s.rivalHP=m.hp-dmg
   }
   m.hp=Math.max(0,m.hp-dmg);m.flash=.12;this.lastTarget=m
-  this.float(m,'−'+dmg);this.effect('burst',m.x,m.y-12,'#fff5c2','',16,.21)
+  this.chain=this.clock-this.lastBlow<1.65?this.chain+1:1;this.lastBlow=this.clock
+  if(this.chain>=3&&this.chain%3===0)this.float(s,this.chain+'번 연속!','#ffdf62')
+  if(dmg>this.a.atk*1.5)this.effect('burst',m.x,m.y-18,'#ffd24c','',36,.46)
+  this.float(m,'−'+dmg,dmg>this.a.atk*1.5?'#ffe36e':'#fff8cf');this.effect('burst',m.x,m.y-12,'#fff5c2','',16,.21)
   if(s.job===2)this.heal(2)
   if(m.n===8&&alive(m)){
    if(m.phase===0&&m.hp<mobs[8].hp*.75){
@@ -816,6 +847,10 @@ export class Expedition {
    if(m.phase===2&&m.hp<mobs[8].hp*.25){m.phase=3;this.msg('마지막 힘! 더 빠르게 뛰어올라요.')}
   }
   if(m.hp>0)return
+  if(m.n===8||isKeeper(m.n)||seaBoss[s.q]===m.n){
+   this.effect('burst',m.x,m.y-20,'#fff6ba','',96,.92)
+   this.effect('ring',m.x,m.y-15,'#ffc944','',85,.84)
+  }
   m.dead=10;m.wind=0;this.notify('ping')
   if(!s.seen.includes(m.n))s.seen.push(m.n)
   if(seaBoss[s.q]===m.n){this.collectAll();this.shorePrize();return}
@@ -865,7 +900,10 @@ export class Expedition {
     }
     if(m.n>=14)this.effect('bolt',m.x,m.y-26,'#ef8bc1','',dist(m,m.target),.36,Math.atan2(m.target.y-m.y,m.target.x-m.x))
     this.effect('ring',m.target.x,m.target.y,'#ff8269','',m.radius,.32)
-    if(threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius))this.hurt(info.atk)
+    if(threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius)){
+     if(this.block>0){this.block=0;this.float(s,'되받기!','#ffef94');this.hit(m,this.a.atk)}
+     else this.hurt(info.atk)
+    }
     m.wait=isBoss?(m.phase===3?.48:1.2):1.29
    }
    return
@@ -892,6 +930,8 @@ export class Expedition {
   this.bounce=Math.max(0,this.bounce-dt)
   if(this.racing&&s.rush!=null)s.rush+=dt
   this.shield=Math.max(0,this.shield-dt);this.kiteTime=Math.max(0,this.kiteTime-dt)
+  if(this.slow>0){this.slow-=dt;dt*=.52}
+  this.block=Math.max(0,this.block-dt)
   this.hush=Math.max(0,this.hush-dt);this.mailTime=Math.max(0,this.mailTime-dt);this.clock+=dt;this.invuln-=dt;this.shine-=dt;this.petTimer-=dt
   for(let i=0;i<5;i++)this.cd[i]=Math.max(0,this.cd[i]-dt)
   this.effects=this.effects.filter(e=>(e.t-=dt)>0)

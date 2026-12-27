@@ -1,11 +1,11 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {seed:discover,plant,list,garden,meet,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // Guard the Korean vocabulary of all chapters, including wrong answers, titles and hints.
-const retired=/슬라이드|스키장|썰매 레이스|드래곤|스노우|스노볼|대시보드|부스터|아이템|콤보|체크포인트|매직|플레이|랭킹|이벤트|챌린지|가이드|코인|스타트|리턴|체크|트로피|포인트|레이스|카운트|리더|액션|보너스|미니게임|랭킹|라운드 수|아이디|콤보|마법사 스태프|타이머|던전|리듬|리플레이|플레이어|퀴즈|보너스|캐릭터|게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
+const retired=/갤러리|아바타|인벤토리|애니메이션|오로라|타이틀|스타일|캐슬|월드맵|꾸미기 샵|프로필|인터페이스|디자인|시스템|메인 화면|이펙트|슬라이드|스키장|썰매 레이스|드래곤|스노우|스노볼|대시보드|부스터|아이템|콤보|체크포인트|매직|플레이|랭킹|이벤트|챌린지|가이드|코인|스타트|리턴|체크|트로피|포인트|레이스|카운트|리더|액션|보너스|미니게임|랭킹|라운드 수|아이디|콤보|마법사 스태프|타이머|던전|리듬|리플레이|플레이어|퀴즈|보너스|캐릭터|게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
 for(const name of ['screen.html',...readdirSync('src').map(f=>'src/'+f)]){
  const m=readFileSync(name,'utf8').match(retired)
  assert(!m,name+' '+m?.[0])
@@ -413,4 +413,39 @@ for(let n=0;n<60;n++){
 assert.deepEqual(prompts,[5,10,10,0,0,0])
 assert.equal(tour.mastered.length,0)
 console.log('Short path',prompts)
+assert.equal(honours(tour).length,6)
+assert(story.flat().every(i=>garden(tour).first[i+1]))
+const oldSnow=newWinter(2)
+oldSnow.flakes=[65,66]
+delete oldSnow.garden
+const from25=upgrade(structuredClone(oldSnow),2)
+assert.equal(count(from25),2)
+assert.equal(oldSnow.garden,undefined)
+assert.equal(cleared(from25,4),0)
+assert.equal(from25.mastered.length,0)
+const bouquet=createSave(2)
+for(let i=0;i<1000;i++)assert(discover(bouquet)>0)
+assert.equal(discover(bouquet),0)
+assert.equal(list(bouquet).length,1000)
+assert.equal(bouquet.mastered.length,0)
+plant(bouquet,875);plant(bouquet,875)
+assert.equal(list(bouquet)[0],875)
+assert.equal(new Set(list(bouquet)).size,1000)
+const seed=createSave(1)
+for(const w of words){
+ meet(seed,w.no,1)
+ meet(seed,w.no,1)
+}
+assert.equal(count(seed),1000)
+assert.equal(garden(seed).again.length,0)
+assert.equal(seed.mastered.length+seed.rewarded.length,0)
+meet(seed,65,3,-1,-1)
+meet(seed,65,3,-1,-1)
+assert.deepEqual(garden(seed).again,[65])
+const oldGold=seed.gold
+learn(seed,64,true);learn(seed,64,true)
+assert.equal(seed.gold,oldGold+2)
+assert.equal(seed.mastered.length,1)
+assert.equal(seed.rewarded.length,1)
+assert.equal(count(upgrade(JSON.parse(JSON.stringify(seed)),1)),1000)
 console.log('All checks passed')

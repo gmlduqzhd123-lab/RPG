@@ -19,7 +19,7 @@ export function populate(root:HTMLElement,html:string,view:string){
  const options=buttons(root)
  const chosen=old&&options.find(b=>b.dataset.action===old)
  const first=(selector:string)=>options.find(b=>b.matches(selector))
- const defaultButton=first('.answers button,.say button,button[data-action^="stitch:"],button[data-action^="gap:"],.abilities button')||
+ const defaultButton=first('.primary,.atlas .here,.archives button')||first('.answers button,.say button,button[data-action^="stitch:"],button[data-action^="gap:"],.abilities button')||
   first('.role[aria-pressed="true"],.menuGrid button,.content .gold,.content button.chosen')||
   first('.content button')||options[0]
  highlight(chosen||defaultButton,!!keepFocus||!!root.querySelector('[role="dialog"],.answers'))

@@ -1,0 +1,940 @@
+import {Track,newTrack,validTrack} from './coast'
+import {winterWords,slopes,sceneIndex} from './winter'
+import {stalls,tokens,phraseAt,badge} from './folk'
+import {FairRecord,fresh} from './match'
+import {deep,seaBoss,swimRace,raceTime,volley} from './deep'
+import {isKeeper} from './wind'
+import {keepers,sail} from './tide'
+import {areas,minQuest,items,mobs,tasks,words,jobs,pets,kinds} from './data'
+import {walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
+export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
+export type Adventure={
+ winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
+ festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
+ highScore?:number,sea?:boolean,short?:boolean,met?:number[],rush?:number,trophies?:number[],returns?:number,
+ sky?:boolean,thread?:{step:number,picks:number[],errors:number[],gaps:number[],show:boolean},shore?:boolean,rivalHP?:number,mail?:number,lastMail?:number,
+ job:number,zone:number,x:number,y:number,hp:number,xp:number,gold:number,
+ inventory:number[],gear:number[],pet:number,q:number,done:number[],opened:number[],visited:number[],
+ phase:Phase,auto:boolean,easy:boolean,rewarded:string[],wordLog:Record<string,number>,mistakes:string[],mastered:string[],
+ seen:number[],boost:number,lastSaved:number,loss:number,found:number[],attackCount:number
+}
+export function createSave(job:number):Adventure{
+ const inventory=new Array(items.length).fill(0)
+ inventory[0]=1;inventory[10]=1;inventory[25]=5;inventory[26]=2
+ return {short:true,job,zone:0,...home,hp:jobs[job].hp,xp:0,gold:35,inventory,gear:[0,-1,10,-1,-1],pet:-1,q:0,done:[],opened:[],visited:[0],phase:'field',auto:true,easy:false,rewarded:[],wordLog:{},mistakes:[],mastered:[],seen:[],boost:0,lastSaved:0,loss:0,found:[0,10,25,26],attackCount:0}
+}
+export function newVoyage(job:number){
+ const s=createSave(job)
+ Object.assign(s,{shore:true,...entry(5),zone:5,q:10,visited:[0,5],xp:900,gold:98,pet:0})
+ for(const n of [4,7,13,16,21,27])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
+export function newFlight(job:number){
+ const s=createSave(job)
+ Object.assign(s,{sky:true,...entry(10),zone:10,q:20,visited:[0,5,10],xp:1900,gold:198,pet:3})
+ for(const n of [35,36,37,38,39,27,28,29])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
+export function newDive(job:number){
+ const s=createSave(job)
+ Object.assign(s,{sea:true,...entry(15),zone:15,q:30,visited:[0,5,10,15],xp:2900,gold:288,pet:4})
+ for(const n of [45,46,47,48,49,27,28,29])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
+export function newFestival(job:number){
+ const s=createSave(job)
+ Object.assign(s,{festival:true,...entry(20),zone:20,q:40,visited:[0,5,10,15,20],xp:3900,gold:380,pet:5})
+ for(const n of [55,56,57,58,59,27,28,29])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
+export function newWinter(job:number){
+ const s=createSave(job)
+ Object.assign(s,{winter:true,...entry(25),zone:25,q:50,visited:[0,5,10,15,20,25],xp:4900,gold:510,pet:6})
+ for(const n of [65,66,67,68,69,27,28,29])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
+export function upgrade(data:any,job:number):Adventure|null{
+ if(Array.isArray(data?.inventory)&&[30,40,50,60].includes(data.inventory.length))data.inventory=data.inventory.concat(Array(items.length-data.inventory.length).fill(0))
+ if(data?.phase==='sled'&&slopes[data.q-50]&&(!validTrack(data.track,data.q-50)||data.track.won!==data.done?.length)){
+  const d=newTrack(data.q-50)
+  d.won=Math.min(Array.isArray(data.done)?data.done.length:0,slopes[d.i].count-1)
+  data.done=[]
+  for(let n=0;n<d.won;n++)data.done.push(winterWords[d.i][sceneIndex(d.i,n)])
+  data.track=d;data.phase='field'
+ }
+ if(!valid(data,job))return null
+ return data
+}
+export function valid(s:any,job:number):s is Adventure{
+ return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
+ s.inventory?.length===items.length&&s.gear?.length===5&&s.gear.every((id:number,i:number)=>id===-1||items[id]?.slot===i)&&
+ ['field','word','prize','ending','scene','fair','sled'].includes(s.phase)&&
+  (s.phase!=='sled'||s.q>=50&&s.q<60&&validTrack(s.track,s.q-50)&&s.done?.length===s.track.won)&&
+ (s.phase!=='fair'||s.q>=40&&s.q<50&&s.booth?.stage===s.q-40&&s.booth.wins>=0&&s.booth.wins<=stalls[s.q-40].count)&&
+ (s.phase!=='scene'||!!sail(s.q)?.[s.done?.length])&&(s.phase!=='word'||s.q<10)&&Array.isArray(s.rewarded)&&Array.isArray(s.done)&&Array.isArray(s.seen)&&Array.isArray(s.mastered)&&Array.isArray(s.mistakes)&&Array.isArray(s.found)&&Array.isArray(s.visited)&&Array.isArray(s.opened)&&s.wordLog!=null
+}
+export const limit=(s:Adventure)=>s.q<10?10:s.q<20?20:s.q<30?30:s.q<40?40:s.q<50?50:60
+export const level=(s:Adventure)=>Math.min(limit(s),1+Math.floor(s.xp/100))
+export function attributes(s:Adventure){
+ const [a,h,d,feet,bonus]=s.gear.map(id=>items[id]?.value||0),lv=level(s)-1,j=jobs[s.job]
+ return {hp:j.hp+lv*10+h,atk:j.atk+lv*2+a+(s.boost===s.q+1?6:0),def:d,speed:99+feet+(s.boost===s.q+1?20:0)+(s.pet===1?25:0),special:1+bonus*.01}
+}
+export function experience(s:Adventure,n:number){const lv=level(s);s.xp=Math.min((limit(s)-1)*100,s.xp+n);if(level(s)>lv)s.hp=attributes(s).hp}
+export function acquire(s:Adventure,id:number,amount=1){
+ if(items[id].slot!==5&&s.inventory[id]){s.gold+=Math.floor(items[id].cost/2);return}
+ s.inventory[id]+=amount
+ if(!s.found.includes(id))s.found.push(id)
+}
+export function wear(s:Adventure,id:number){
+ if(!s.inventory[id]||items[id].slot===5)return
+ if(items[id].slot===6){s.charm=s.charm===id?undefined:id;return}
+ const k=items[id].slot
+ s.gear[k]=s.gear[k]===id?-1:id
+ s.hp=Math.min(s.hp,attributes(s).hp)
+}
+export function best(s:Adventure){
+ for(let k=0;k<5;k++){
+  const it=items.filter(i=>i.slot===k&&s.inventory[i.id]).at(-1)
+  if(it&&s.gear[k]!==it.id)wear(s,it.id)
+ }
+}
+export function buy(s:Adventure,id:number){
+ const it=items[id]
+ if(!it||it.slot===6||s.gold<it.cost||items[id].slot<5&&s.inventory[id])return false
+ s.gold-=it.cost;acquire(s,id);return true
+}
+export const taskOf=(s:Adventure)=>tasks[s.q]
+export function learn(s:Adventure,id:number,ok:boolean){
+ const w=words[id].id
+ if(!ok){
+  if(!s.mistakes.includes(w))s.mistakes.push(w)
+  s.wordLog[w]=0;s.mastered=s.mastered.filter(v=>v!==w);return
+ }
+ if(!s.rewarded.includes(w)){
+  s.rewarded.push(w);s.gold+=2
+  if(s.rewarded.length%10===0){acquire(s,27);s.hp=attributes(s).hp}
+ }
+ s.wordLog[w]=(s.wordLog[w]||0)+1
+ if(!s.mastered.includes(w))s.mastered.push(w)
+ s.mistakes=s.mistakes.filter(v=>v!==w)
+}
+export function earn(s:Adventure){
+ if(s.phase!=='word'||!taskOf(s))return
+ const q=taskOf(s)
+ acquire(s,q.reward);s.gold+=24+2*s.q
+ const item=items[q.reward]
+ if(item.slot<5&&q.reward>s.gear[item.slot])wear(s,q.reward)
+ experience(s,100);s.hp=attributes(s).hp;s.q++
+ if(s.q===1)s.pet=0
+ if(s.q===13)s.pet=3
+ if(s.q===22)s.pet=4
+ if(s.q===33)s.pet=5
+ if(s.q===48)s.pet=6
+ if(s.q===52)s.pet=7
+ s.rush=undefined
+ s.rivalHP=undefined
+ s.phase='prize';s.done=[];s.loss=0
+}
+type Enemy=Point&{origin:Point,uid:number,n:number,hp:number,wind:number,wait:number,target:Point,radius:number,dead:number,flash:number,phase:number,hue:number,summoned:boolean}
+type Foam=Point&{source:Enemy,angle:number,speed:number,bend:number,delay:number,life:number,back:boolean}
+type Ball=Point&{enemy:Enemy,damage:number,col:string,ttl:number,skill:boolean}
+type Drop=Point&{amount:number,item:number,ttl:number}
+export type Target=Point&{kind:string,n:number,name:string}
+type Effect=Point&{kind:string,color:string,str:string,t:number,max:number,rad:number,angle:number}
+export type Notice=(type:string,msg?:string,n?:number)=>void
+export const alive=(e:Enemy)=>e.hp>0
+export const hname=(e:Enemy)=>mobs[e.n].name
+const near=(p:Point,arr:Target[])=>arr.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0]
+const enemyMark=(e:Enemy):Target=>({kind:'enemy',name:hname(e),n:e.uid,x:e.x,y:e.y})
+export const danger=(n:number,phase:number)=>n===20?['ring','lane','cross','ring'][phase%4]:n===17?'ring':n===18?'lane':n===19?'cross':'spot'
+export function threatened(shape:string,x:number,y:number,r:number){
+ if(shape==='lane')return Math.abs(x)<r&&Math.abs(y)<138
+ if(shape==='cross')return Math.abs(x)<r&&Math.abs(y)<118||Math.abs(y)<r&&Math.abs(x)<118
+ const d=Math.hypot(x,y)
+ return d<r&&(shape!=='ring'||d>r*.47)
+}
+export class Expedition {
+ s:Adventure
+ notify:Notice
+ monsters:Enemy[]=[]
+ foam:Foam[]=[]
+ wave=0
+ bounce=0
+ surgeTime=0
+ surgeWait=0
+ balls:Ball[]=[]
+ drops:Drop[]=[]
+ effects:Effect[]=[]
+ clock=0
+ seq=0
+ cd=[0,0,0,0,0]
+ walk:Point[]=[]
+ tracking:Target|undefined
+ following=false
+ partner:Point={...home}
+ invuln=0
+ shine=0
+ petTimer=0
+ moving=false
+ direction=0
+ attackAt=0
+ attackAngle=0
+ trail:Point[]=[]
+ startled=0
+ sneaking=false
+ lastTarget:Enemy|undefined
+ stopped=false
+ held=false
+ constructor(s:Adventure,notify:Notice){
+  this.s=s;this.notify=notify
+  this.initZone()
+ }
+ get world(){return worlds[this.s.zone]}
+ get boss(){return this.monsters.find(e=>(e.n===8||isKeeper(e.n))&&alive(e))}
+ get inSea(){return this.zone>=15&&this.zone<20&&this.task?.zone===this.zone}
+ get beat(){return deep[this.s.q-30]?.[this.s.done.length]}
+ get racing(){return this.inSea&&swimRace(this.s.q)}
+ get step(){return sail(this.s.q)?.[this.s.done.length]}
+ get duel(){return this.zone>=5&&this.zone===this.task?.zone&&keepers[this.s.q]!==undefined}
+ hush=0
+ mailTime=0
+ get a(){return attributes(this.s)}
+ get job(){return jobs[this.s.job]}
+ get zone(){return this.s.zone}
+ get fight(){return [3,7,9].includes(this.s.q)&&taskOf(this.s).zone===this.zone}
+ get task(){return taskOf(this.s)}
+ spawn(n:number,x:number,y:number,summoned=false){
+  const e:Enemy={n,x,y,uid:++this.seq,origin:{x,y},hp:mobs[n].hp,dead:0,wind:0,wait:.8,target:{x,y},radius:0,phase:0,hue:Math.random()*10,flash:0,summoned}
+  this.monsters.push(e);return e
+ }
+ cancel(){this.walk=[];this.tracking=undefined;this.following=false}
+ initZone(){
+  const s=this.s
+  this.cancel();this.drops=[];this.effects=[];this.balls=[];this.monsters=[]
+  this.foam=[];this.wave=0;this.bounce=0
+  this.seq=0;this.lastTarget=undefined;this.held=false;this.shine=0;this.sneaking=false
+  for(const a of this.world.spawns){
+   if(a.n===8&&(s.q!==9||s.phase==='word'))continue
+   if(isKeeper(a.n)&&a.n!==keepers[s.q])continue
+   const foe=this.spawn(a.n,a.x,a.y)
+   if(isKeeper(a.n)){
+    foe.hp=s.rivalHP||foe.hp;foe.phase=s.done.length
+    if(s.phase==='scene'){foe.x=s.x+(s.x>720?-48:48);foe.y=s.y-12}
+   }
+  }
+  this.partner={x:s.x-19,y:s.y+7};this.invuln=1.2;this.trail=[]
+ }
+ travel(z:number,fast=false){
+  const s=this.s
+  if(z<0||z>=areas.length)return
+  if(s.q<minQuest[z]){this.msg('지금 임무를 마치면 '+areas[z]+'에 갈 수 있어요.');return}
+  if(fast&&!s.visited.includes(z))return
+  const next=entry(z,fast||z>this.zone||z===this.zone-5)
+  s.x=next.x;s.y=next.y;s.zone=z
+  if(!s.visited.includes(z))s.visited.push(z)
+  if(z%5===0)s.hp=this.a.hp
+  this.initZone()
+  this.notify('zone',areas[z]);this.mark()
+ }
+ mark(){this.notify('save')}
+ msg(m:string){this.notify('message',m)}
+ effect(kind:string,x:number,y:number,color:string,str='',rad=20,duration=.55,angle=0){
+  this.effects.push({kind,x,y,color,str,rad,t:duration,max:duration,angle})
+ }
+ float(p:Point,str:string,color='#fff4b8'){this.effect('text',p.x,p.y-26,color,str,0,.8)}
+ // Targets are resolved from the same geometry used for collision and guide paths.
+ visible(p:Prop){
+  const s=this.s
+  switch(p.kind){
+   case 'passage':return s.q>=minQuest[p.n]
+   case 'sled':case 'stall':return p.n===s.q
+   case 'dive':return s.q===Math.floor(p.n/10)&&(p.n%10>=s.done.length||s.q===36&&p.n%10%2===1)
+   case 'boulder':return s.q===34&&s.done.length<=p.n
+   case 'point':return s.q===Math.floor(p.n/10)
+   case 'sheep':case 'bread':case 'wood':case 'fairy':
+    return s.q==={sheep:2,bread:1,wood:4,fairy:5}[p.kind]&&!s.done.includes(p.n)
+   case 'npc':return !(p.n===7&&s.zone===0&&s.q>1)&&!(p.n===0&&s.pet===0)
+   default:return true
+  }
+ }
+ pointOf(p:Prop):Target{
+  let {x,y,kind,n,name}=p
+  if(kind==='dive'&&[30,36,38].includes(this.s.q)&&(this.s.q!==36||n%2===0)){
+   x+=Math.cos(this.clock*2+n)*6;y+=Math.sin(this.clock*1.7+n)*8
+  }
+  if(kind==='bread'||kind==='sheep'){
+   const t=this.clock*(kind==='bread'?1.6:.69)+n*1.44
+   x+=Math.sin(t)*(kind==='bread'?17:7);y+=Math.cos(t)*9
+  }
+  if(kind==='bridge'){x=394;y=320;name='다리 고치기'}
+  return {x,y,kind,n,name}
+ }
+ interactables(){
+  const s=this.s
+  return this.world.props.filter(p=>this.visible(p)&&p.name&&
+  (p.kind!=='dive'||p.n%10===s.done.length)&&
+  (p.kind!=='bridge'||s.q===4)&&
+  (p.kind!=='switch'||s.q===6)&&(p.kind!=='echo'||s.q===8)&&
+  (p.kind!=='point'||p.n%10>=s.done.length)&&
+  (p.kind!=='chest'||!s.opened.includes(p.n))).map(p=>this.pointOf(p))
+ }
+ goal():Target|undefined{
+  const s=this.s,q=this.task
+  if(!q||s.phase!=='field')return
+  const list=this.interactables()
+  if(Math.floor(q.zone/5)>Math.floor(this.zone/5))return list.find(p=>p.kind===(this.zone%5===0?'passage':'west'))
+  if(q.zone!==this.zone)return list.find(p=>p.kind===(this.zone<q.zone?'east':'west'))
+  if(s.q>=50)return list.find(p=>p.kind==='sled')
+  if(s.q>=40)return list.find(p=>p.kind==='stall')
+  if(s.q>=10){
+   if(this.duel)return this.boss?enemyMark(this.boss):undefined
+   return list.find(p=>p.kind===(s.q>=30?'dive':'point')&&p.n===s.q*10+s.done.length)
+  }
+  if(this.fight){
+   const enemy=this.monsters.filter(m=>alive(m)&&(s.q!==9||m.n===8)).map(enemyMark)
+   return near(s,enemy)
+  }
+  const kind=['npc','bread','sheep','enemy','wood','fairy','switch','enemy','echo','enemy'][s.q]
+  if(s.q===2&&s.done.length>=q.count)return list.find(p=>p.kind==='npc'&&p.n===2)
+  if(s.q===4&&s.done.length>=q.count)return list.find(p=>p.kind==='bridge')
+  return near(s,list.filter(p=>p.kind===kind&&(s.q!==0||p.n===0)&&(!['echo','switch'].includes(kind)||p.n===s.done.length)))
+ }
+ adjacent(){
+  const t=this.goal(),s=this.s
+  if(t&&t.kind!=='enemy'&&dist(s,t)<40)return t
+  return near(s,this.interactables().filter(p=>dist(p,s)<40))
+ }
+ guide(){
+  if(this.following){this.cancel();return}
+  const t=this.goal()
+  if(t)this.headFor(t,true)
+  else if(this.s.q===tasks.length)this.travel(25,true)
+  else this.msg('잠시 뒤 새 괴물이 나타나요.')
+ }
+ headFor(t:Target,following=false){
+  this.walk=route(this.zone,this.s,t,this.s.q)
+  this.tracking=t;this.following=following
+  if(this.s.q===0&&t.kind==='npc'&&t.n===0)this.sneaking=true
+ }
+ tap(p:Point){
+  const list=this.interactables(),m=near(p,this.monsters.filter(alive).map(enemyMark))
+  const hit=list.filter(o=>Math.abs(o.x-p.x)<23&&p.y>o.y-39&&p.y<o.y+13).sort((a,b)=>dist(a,p)-dist(b,p))[0]
+  this.cancel()
+  if(hit)this.headFor(hit)
+  else if(m&&Math.abs(m.x-p.x)<24&&p.y>=m.y-48&&p.y<=m.y+12)this.headFor(m)
+  else{
+   this.walk=route(this.zone,this.s,p,this.s.q)
+   const a=this.walk.at(-1)
+   if(a)this.effect('ring',a.x,a.y,'#fff8b2','',12,.45)
+  }
+ }
+ next(){
+  const s=this.s
+  if(s.phase!=='prize')return
+  if(s.q%10===0){s.phase='ending';this.travel(s.q/2-5,true);this.notify('ending')}
+  else{
+   s.phase='field'
+   if(s.q===9&&this.zone===4&&!this.boss)this.spawn(8,711,329)
+   if(this.duel&&!this.boss){
+    const a=this.world.spawns.find(m=>m.n===keepers[s.q])!
+    this.spawn(a.n,a.x,a.y)
+   }
+   this.notify('field');this.mark()
+  }
+ }
+ complete(){
+  if(!this.task||this.s.phase!=='field')return
+  this.cancel();this.sneaking=false;this.s.phase='word'
+  if(this.s.short&&this.s.q%2){earn(this.s);this.notify('prize')}
+  else this.notify('word')
+  this.mark()
+ }
+ // Field encounters use the same persisted word numbers as the book.
+ encounter(){
+  if(!this.step||this.s.phase!=='field')return
+  this.cancel();this.s.phase='scene'
+  if(this.s.short&&this.s.done.length+1<this.task.count)this.resolve()
+  else this.notify('scene')
+  this.mark()
+ }
+ resolve(){
+  const s=this.s,step=this.step
+  if(s.phase!=='scene'||!step)return
+  const e=this.duel?this.boss:null
+  const p=e??step
+  s.thread=undefined
+  s.done.push(step.no)
+  if(s.q>=20&&e){
+   this.effect('bolt',s.x,s.y-19,'#fff8aa','',dist(e,s),.32,Math.atan2(e.y-s.y,e.x-s.x))
+   this.effect('ring',s.x,s.y-9,'#83ffff','',60,.35)
+  }
+  this.effect('ring',p.x,p.y-14,'#73ffef','',56,.83)
+  this.effect('burst',p.x,p.y-14,'#ffe981','',42,1.2)
+  this.float(p,words[step.no-1].word,'#fff2a1')
+  this.invuln=Math.max(this.invuln,2.1);this.hush=Math.max(1.25,this.hush)
+  this.heal(Math.round(this.a.hp*(s.pet===3?.25:.11)))
+  if(e){
+   e.phase=s.done.length;e.wind=0;e.wait=1.5;e.flash=.3
+   e.hp=Math.ceil(mobs[e.n].hp*(1-s.done.length/this.task.count))
+   s.rivalHP=e.hp
+   if(!e.hp){
+    if(!s.seen.includes(e.n))s.seen.push(e.n)
+    this.collectAll()
+   }
+  }
+  if(s.done.length===this.task.count){
+   s.phase='word';earn(s);this.notify('prize')
+  }else{
+   s.phase='field';this.notify('continue',step.result)
+  }
+  this.mark()
+ }
+ letter(){
+  const s=this.s
+  if(s.mail!=null&&words[s.mail])return s.mail
+  const due=s.mistakes.map(k=>Number(k)-1).filter(i=>i!==s.lastMail&&words[i])
+  const fresh=words.filter(w=>!s.mastered.includes(w.id)&&w.no-1!==s.lastMail)
+  const pick=(from:number[])=>from[Math.floor(Math.random()*from.length)]
+  const yet=s.q>=30?fresh.filter(w=>!s.met?.includes(w.no)&&!s.stamps?.includes(w.no)&&!s.flakes?.includes(w.no)):[]
+  const unseen=yet.length?yet:fresh
+  const local=unseen.filter(w=>w.vol===s.zone%5+1)
+  const pool=local.length&&Math.random()<.65?local:unseen
+  const pickAll=()=>Math.floor(Math.random()*words.length)
+  s.mail=due.length?pick(due):pool.length?pick(pool.map(w=>w.no-1)):pickAll()
+  this.mark()
+  return s.mail
+ }
+ snowWord(no:number){
+  const a=this.s.flakes??=[]
+  if(!a.includes(no))a.push(no)
+ }
+ spark(t?:Track){
+  const s=this.s,i=this.letter()
+  s.lastMail=i;s.mail=undefined
+  if(t)t.word=i+1
+  this.snowWord(i+1);this.mark()
+  return words[i]
+ }
+ trailPoint(){
+  const s=this.s,d=s.track
+  if(s.phase!=='sled'||!d||s.q!==50+d.i||s.done.length>=d.won)return
+  const ids=winterWords[d.i]
+  s.done.push(ids[sceneIndex(d.i,d.won-1)])
+  this.snowWord(ids[sceneIndex(d.i,d.won)])
+  this.mark()
+ }
+ land(d:Track,replay=false){
+  const s=this.s,i=d.i
+  if(!validTrack(d,i)||d.won!==slopes[i].count)return false
+  if(replay){
+   if(s.phase!=='field'||s.q<=50+i)return false
+  }else if(s.phase!=='sled'||s.track!==d||s.q!==50+i)return false
+  const a=s.records??=Array(10).fill(0)
+  a[i]=Math.max(a[i],d.points)
+  if(replay){this.mark();return true}
+  s.runPoints=d.points;s.runGold=3*d.peak;s.gold+=s.runGold
+  s.lastHeat=d.word;s.track=undefined
+  winterWords[i].forEach(n=>this.snowWord(n))
+  this.shorePrize()
+  return true
+ }
+ remember(n:number){
+  const list=this.s.stamps??=[]
+  if(!list.includes(n))list.push(n)
+ }
+ fan(round?:FairRecord){
+  const s=this.s,i=this.letter()
+  s.lastMail=i;s.mail=undefined
+  if(round)round.cheer=i
+  this.remember(i+1);this.mark()
+  return words[i]
+ }
+ breeze(){
+  if(this.s.q<40||this.surgeWait>0||this.stopped)return
+  const w=this.s.q>=50?this.spark():this.fan()
+  this.surgeWait=8;this.surgeTime=5;this.shield=Math.max(5,this.shield)
+  this.effect('burst',this.s.x,this.s.y-12,'#ffac66','',60,1)
+  this.notify('wave',w.word+'　·　'+w.meaning)
+ }
+ fairPoint(){
+  const s=this.s,d=s.booth
+  if(s.phase!=='fair'||!d||d.stage!==s.q-40||d.wins<=s.done.length)return
+  const n=tokens[d.stage][phraseAt(d.stage,d.wins)]
+  this.remember(n);s.done.push(n);this.mark()
+ }
+ finishFair(d:FairRecord,replay=false){
+  const s=this.s,i=d.stage
+  if(!stalls[i]||d.wins!==stalls[i].count)return false
+  if(replay){
+   if(s.phase!=='field'||i+40>=s.q)return false
+  }else if(s.phase!=='fair'||s.booth!==d||i!==s.q-40)return false
+  const scores=s.scores??=Array(10).fill(0)
+  scores[i]=Math.max(scores[i],d.points)
+  s.bonus=(badge(s.charm)===1?12:0)+Math.min(18,Math.floor(d.points/60))
+  s.gold+=s.bonus
+  if(!replay){
+   tokens[i].forEach((id,j)=>{this.remember(id);acquire(s,70+i*5+j)})
+   if(i===0&&s.charm==null)s.charm=70
+   s.take=d.points;s.cheer=d.cheer;s.booth=undefined
+   this.shorePrize()
+  }else this.mark()
+  return true
+ }
+ record(id:number){
+  const met=this.s.met??=[]
+  if(!met.includes(id))met.push(id)
+ }
+ seaLine(){
+  const a=this.beat
+  if(!a)return
+  this.record(a.id);this.s.done.push(a.id)
+  this.float(this.s,words[a.id-1].word,'#aefffa')
+  this.msg(a.line)
+ }
+ shorePrize(){
+  this.cancel()
+  this.foam=[];this.balls=[]
+  this.s.phase='word';earn(this.s);this.notify('prize');this.mark()
+ }
+ diveStep(t:Target){
+  const s=this.s,a=this.beat
+  if(!this.inSea||s.phase!=='field'||!a?.kind||t.n!==s.q*10+s.done.length)return
+  if(this.tracking?.kind==='dive')this.cancel()
+  if(this.racing&&s.rush===undefined)s.rush=0
+  if(a.kind==='net')this.effect('slash',t.x,t.y-8,'#fff1a1','',44,.33,-.6)
+  if(a.kind==='spout'){
+   for(const rock of this.world.props.filter(o=>o.kind==='boulder'&&o.n===s.done.length)){
+    this.effect('bolt',t.x,t.y-12,'#97fffe','',dist(t,rock),.48,Math.atan2(rock.y-t.y,rock.x-t.x))
+    this.effect('burst',rock.x,rock.y-12,'#ffcd88','',52,.75)
+    for(const foe of this.monsters)if(alive(foe)&&dist(foe,rock)<128)this.hit(foe,980)
+   }
+  }
+  this.effect('burst',t.x,t.y-14,'#78fff2','',36,.63)
+  this.effect('ring',t.x,t.y-12,'#ffdf8f','',53,.6)
+  this.heal(35);this.invuln=1.6;this.seaLine();this.notify('ping')
+  if(s.done.length===this.task.count){
+   if(this.racing&&(s.rush??Infinity)<=raceTime(s.q)){
+    const medals=s.trophies??=[]
+    if(!medals.includes(s.q)){medals.push(s.q);s.gold+=15}
+   }
+   this.shorePrize()
+  }else{
+    this.mark()
+  }
+ }
+ surge(){
+  const s=this.s
+  if(s.q<30||this.surgeWait>0||this.stopped||s.phase!=='field')return
+  const i=this.letter(),w=words[i]
+  s.lastMail=i;s.mail=undefined
+  this.record(w.no)
+  this.surgeWait=11;this.surgeTime=6;this.shield=Math.max(this.shield,6)
+  this.heal(Math.round(this.a.hp*.32))
+  this.effect('ring',s.x,s.y-12,'#6affec','',156,.55)
+  this.effect('burst',s.x,s.y-12,'#ffda91','',53,.8)
+  this.notify('ping')
+  this.notify('wave',w.word+'　·　'+w.meaning,i);this.mark()
+ }
+ bubbles(dt:number){
+  const s=this.s
+  if(!this.foam.length)return
+  const flying:Foam[]=[]
+  for(const p of this.foam){
+   const m=p.source
+   if(!alive(m)||(p.life-=dt)<=0||(p.delay-=dt)>0){
+    if(alive(m)&&p.life>0)flying.push(p)
+    continue
+   }
+   if(!p.back&&dist(p,s)<76&&(this.bounce>0||this.surgeTime>0||this.held)){
+    p.back=true;p.speed=328;p.life=1.9
+    s.returns=(s.returns||0)+1
+    this.effect('burst',p.x,p.y-8,'#feff90','',25,.32)
+    this.float(s,'되치기!','#fff994');this.notify('ping')
+   }
+   if(p.back)p.angle=Math.atan2(m.y-p.y,m.x-p.x)
+   else p.angle+=dt*p.bend
+   p.x+=Math.cos(p.angle)*dt*p.speed;p.y+=Math.sin(p.angle)*dt*p.speed
+   if(p.back&&dist(p,m)<24){
+    this.hit(m,Math.ceil(mobs[m.n].hp*.095))
+    if(s.phase!=='field')return
+   }else if(!p.back&&dist(p,s)<15){
+    this.effect('burst',p.x,p.y-8,'#ff969d','',19,.27);this.hurt(mobs[m.n].atk)
+    if(this.stopped||!this.boss)return
+   }else flying.push(p)
+  }
+  this.foam=flying
+ }
+ seaTurn(m:Enemy,dt:number){
+  const s=this.s,d=dist(m,s),a=Math.atan2(s.y-m.y,s.x-m.x)
+  if(d>243&&m.hp===mobs[m.n].hp)return
+  if(d>94){
+   const speed=mobs[m.n].speed*dt
+   this.move(m,Math.cos(a)*speed,Math.sin(a)*speed)
+  }
+  if(m.wait>0||d>250)return
+  m.wait=(s.easy?3.1:2.25)-m.phase*.12
+  for(const ray of volley(m.n,this.wave++)){
+   this.foam.push({...ray,x:m.x,y:m.y,angle:a+ray.angle,source:m,life:3.95,back:false,speed:ray.speed*(s.easy?.76:1)})
+  }
+  this.effect('ring',m.x,m.y-12,'#ff97bc','',35,.38)
+ }
+ kiteTime=0
+ shield=0
+ cast(guard:boolean){
+  const s=this.s
+  s.lastMail=s.mail;s.mail=undefined
+  this.kiteTime=9
+  if(guard){
+   this.shield=8;this.heal(Math.ceil(this.a.hp*.55))
+   this.effect('ring',s.x,s.y-10,'#afffec','',50,.8)
+   this.float(s,'바람 방패!','#aeffde')
+  }else{
+   this.hush=3.5;this.invuln=Math.max(this.invuln,3.5)
+   this.effect('ring',s.x,s.y,'#ffca7b','',205,.63)
+   this.float(s,'벼락 되치기!','#ffea90')
+   for(const m of this.monsters.filter(e=>alive(e)&&dist(e,s)<235)){
+    m.wind=0
+    this.effect('meteor',m.x,m.y,'#fff694','',50,.52)
+    this.hit(m,Math.ceil(this.a.atk*3.9))
+    if(this.stopped||s.phase!=='field')break
+   }
+  }
+  this.mark()
+ }
+ light(){
+  const s=this.s
+  s.lastMail=s.mail;s.mail=undefined
+  s.boost=s.q+1;this.hush=4;this.invuln=4;this.mailTime=10
+  this.heal(Math.round(this.a.hp*(s.pet===3?.75:.50)))
+  for(const m of this.monsters)if(alive(m)){m.wind=0;m.wait=1}
+  this.effect('ring',s.x,s.y-10,'#fff593','',180,1.15)
+  this.effect('burst',s.x,s.y-14,'#91fdff','',98,1.2)
+  this.float(s,'달빛의 힘!','#c0fdff');this.mark()
+ }
+ interact(t=this.adjacent()){
+  const s=this.s,q=this.task
+  if(!t){this.msg('가까이 가서 말을 걸어 보세요.');return}
+  if(dist(s,t)>44){this.headFor(t);return}
+  this.cancel()
+  const {kind,n}=t
+  if(kind==='east'||kind==='west'||kind==='passage'){this.travel(n);return}
+  if(kind==='sled'&&s.q===n&&s.phase==='field'){
+   const i=n-50
+   if(!s.track||!validTrack(s.track,i)){s.track=newTrack(i);s.done=[]}
+   s.phase='sled'
+   this.snowWord(winterWords[i][sceneIndex(i,s.track.won)])
+   this.notify('sled');this.mark();return
+  }
+  if(kind==='stall'&&s.q===n&&s.phase==='field'){
+   s.phase='fair'
+   if(s.booth?.stage!==n-40)s.booth=fresh(n-40,s.charm)
+   this.remember(tokens[n-40][0])
+   this.notify('fair');this.mark();return
+  }
+  if(kind==='dive'){
+   if(s.q===32)this.attackAt=this.clock
+   this.diveStep(t);return
+  }
+  if(kind==='point'){
+   if(t.n%10!==s.done.length){this.msg('먼저 '+this.step.name+' 쪽으로 가 봐요.');return}
+   this.encounter();return
+  }
+  if(kind==='npc'){
+   if(s.q===0&&n===0){
+    if(!this.sneaking){this.notify('sneak');return}
+    this.complete();return
+   }
+   if(s.q===2&&n===2&&s.done.length>=3){this.complete();return}
+   this.notify(n===3?'shop':n===9?'book':'talk',undefined,n);return
+  }
+  if(kind==='lesson'){this.notify('lesson',undefined,n);return}
+  if(kind==='chest'){
+   if(s.opened.includes(n))return
+   s.opened.push(n);s.gold+=18
+   const gift=[5,15,20,12,17,23,28,29,29,28,29,28,29,29,29,29,28,29,27,28,29,28,27,29,28,29,26,28,27,29,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
+  }
+  if(!q||s.phase!=='field')return
+  if(kind==='bridge'){
+   if(s.done.length<3)this.msg('강가에서 널빤지 세 개를 먼저 찾아요.')
+   else this.complete()
+   return
+  }
+  if(kind==='echo'||kind==='switch'){
+   if(n!==s.done.length){
+    this.msg((kind==='echo'?'해 → 달 → 별':'1 → 2 → 3')+' 순서예요. 켠 곳은 그대로예요.');return
+   }
+  }
+  if(['bread','sheep','wood','fairy','echo','switch'].includes(kind)&&!s.done.includes(n)){
+   s.done.push(n)
+   this.effect('burst',t.x,t.y-13,'#ffeb7d','',20);this.notify('ping')
+   if(s.done.length>=q.count){
+    if(kind==='sheep')this.msg('이제 양치기 솔아에게 데려가요!')
+    else if(kind==='wood')this.msg('널빤지 세 개를 모았어요. 다리로 가요!')
+    else this.complete()
+   }else this.msg(t.name+' · '+s.done.length+' / '+q.count)
+   this.mark()
+  }
+ }
+ move(p:Point,dx:number,dy:number){
+  if(walkable(this.zone,p.x+dx,p.y,this.s.q))p.x+=dx
+  if(walkable(this.zone,p.x,p.y+dy,this.s.q))p.y+=dy
+ }
+ navigate(dt:number,vx:number,vy:number){
+  const s=this.s
+  if(vx||vy)this.cancel()
+  let focus=this.tracking
+  if(focus){
+   const m=focus.kind==='enemy'?this.monsters.find(e=>e.uid===focus!.n&&alive(e)):null
+   const obj=m?enemyMark(m):this.interactables().find(p=>p.kind===focus!.kind&&p.n===focus!.n)
+   if(!obj){this.cancel();return}
+   const range=m?this.job.reach*.78:28
+   if(dist(s,obj)<range){
+    const crossing=this.following&&['east','west','passage'].includes(obj.kind)
+    const from=this.zone
+    this.cancel();this.moving=false
+    if(m)this.attack(0,m)
+    else this.interact(obj)
+    if(crossing&&this.zone!==from)this.guide()
+    return
+   }
+   if(!this.walk.length||dist(obj,focus)>14){
+    this.walk=route(this.zone,s,obj,s.q);this.tracking=obj
+    if(!this.walk.length){this.cancel();return}
+   }
+  }
+  while(this.walk.length&&dist(this.walk[0],s)<3)this.walk.shift()
+  const next=this.walk[0]
+  if(next){vx=next.x-s.x;vy=next.y-s.y}
+  let len=Math.hypot(vx,vy)
+  this.moving=len>.05
+  if(!this.moving)return
+  const speed=Math.min(next?len:1e3,dt*this.a.speed*(this.sneaking?.51:this.racing?1.26+.09*s.done.length:this.surgeTime>0?1.53:1))
+  const before={x:s.x,y:s.y}
+  this.direction=Math.abs(vx)>Math.abs(vy)?vx<0?1:3:vy<0?2:0
+  this.move(s,vx/len*speed,vy/len*speed)
+  if(next&&dist(s,before)<.01){
+   this.cancel();this.msg('조금 옆으로 움직인 뒤 다시 길을 찾아요.')
+  }
+  if(!this.trail.length||dist(this.trail[0],s)>4){this.trail.unshift(before);if(this.trail.length>42)this.trail.pop()}
+  if(this.sneaking&&!this.tracking&&this.s.q!==0)this.sneaking=false
+ }
+ nearest(range:number){
+  return this.monsters.filter(e=>alive(e)&&dist(this.s,e)<=range).sort((a,b)=>dist(this.s,a)-dist(this.s,b))[0]
+ }
+ attack(index=0,aim?:Enemy){
+  const s=this.s,j=this.job
+  if(s.phase!=='field'||this.stopped)return
+  if(!index&&this.inSea){
+   if(!aim||this.held)this.bounce=.42
+   if(s.q===32){
+    const t=this.goal()
+    if(t&&dist(s,t)<58){this.diveStep(t);return}
+   }
+  }
+  if(this.cd[index]>0)return
+  if(index===4){this.eat();return}
+  if(index>0&&level(s)<[0,3,5,7][index])return
+  const target=aim??this.nearest(index?211:j.reach+7)
+  const theta=target?Math.atan2(target.y-s.y,target.x-s.x):[Math.PI/2,Math.PI,-Math.PI/2,0][this.direction]
+  const a=this.a
+  this.attackAt=this.clock;this.attackAngle=theta;s.attackCount++
+  if(target){this.lastTarget=target;this.direction=Math.cos(theta)<0?1:3}
+  this.cd[index]=index===0?j.cool*(s.pet===1?.84:1):[0,4,3.5,9][index]
+  this.notify('swing')
+  if(index===0){
+   if(s.job===0){
+    this.effect('slash',s.x,s.y-9,'#fff1a1','',55,.22,theta)
+    for(const m of this.monsters.slice())if(alive(m)&&dist(s,m)<j.reach+7&&Math.cos(Math.atan2(m.y-s.y,m.x-s.x)-theta)>-.38)this.hit(m,a.atk)
+   }else if(target){
+    this.balls.push({x:s.x,y:s.y-12,enemy:target,damage:a.atk,col:s.job===1?'#db97ff':'#9bffb1',ttl:1.4,skill:false})
+   }else this.effect('bolt',s.x,s.y-15,j.hex,'',j.reach,.38,theta)
+   return
+  }
+  if(index===2){
+   const dir=this.moving?[Math.PI/2,Math.PI,-Math.PI/2,0][this.direction]:target?theta+Math.PI:theta
+   this.cancel()
+   for(let i=0;i<19;i++){this.move(s,Math.cos(dir)*4,Math.sin(dir)*4);if(i%4===0)this.effect('burst',s.x,s.y-5,'#acf3ff','',12,.35)}
+   this.invuln=1;return
+  }
+  let radius=index===3?171:s.job===0?94:s.job===1?84:122
+  const center=index===1&&s.job===1&&target?target:s
+  if(index===1&&s.job===0)this.invuln=2
+  if(index===1&&s.job===2)this.heal(Math.round(a.hp*.35))
+  if(index===3){this.invuln=1.4;this.heal(Math.round(a.hp*.16))}
+  const color=index===3?'#ffe170':j.hex
+  this.effect('ring',center.x,center.y-8,color,'',radius,.56)
+  this.effect('burst',center.x,center.y-8,color,'',radius,.52)
+  if(s.job===1)this.effect('meteor',center.x,center.y-8,color,'',radius,.48)
+  if(s.job===0)this.effect('slash',s.x,s.y-9,'#fff8b7','',radius,.32,theta+Math.PI)
+  for(let m of this.monsters.slice())if(alive(m)&&dist(center,m)<=radius)this.hit(m,Math.ceil(a.atk*a.special*(index===3?3.6:[2.3,2.9,1.9][s.job])))
+ }
+ eat(id=-1){
+  const s=this.s
+  if(this.cd[4]>0){this.msg('간식은 잠시 뒤에 먹을 수 있어요.');return false}
+  if(s.hp>=this.a.hp){this.msg('체력이 가득 찼어요.');return false}
+  if(id<0)id=items.find(it=>it.slot===5&&s.inventory[it.id])?.id??-1
+  if(items[id]?.slot!==5||!s.inventory[id]){this.msg('봇짐에 간식이 없어요. 마을 상점을 찾아가요.');return false}
+  s.inventory[id]--;this.heal(items[id].value);this.cd[4]=1.5;this.mark();return true
+ }
+ heal(n:number){
+  const s=this.s,gain=Math.min(this.a.hp-s.hp,n)
+  if(gain<=0)return
+  s.hp+=gain;this.float(s,'+'+gain,'#adff9b')
+ }
+ hit(m:Enemy,dmg:number){
+  const s=this.s
+  if(!alive(m)||s.phase!=='field')return
+  if(s.easy)dmg=Math.ceil(dmg*1.25)
+  if(seaBoss[s.q]===m.n){
+   s.rivalHP=Math.max(0,m.hp-dmg)
+   const phase=Math.floor((1-s.rivalHP/mobs[m.n].hp)*this.task.count+.00001)
+   while(s.done.length<phase&&this.beat){this.seaLine();m.phase++}
+  }else if(isKeeper(m.n)){
+   const gate=Math.ceil(mobs[m.n].hp*(this.task.count-s.done.length-.62)/this.task.count)
+   if(m.hp-dmg<=gate){
+    this.float(m,'말의 힘!', '#c1ffff')
+    s.rivalHP=m.hp=gate;m.wind=0
+    this.encounter()
+    return
+   }
+   s.rivalHP=m.hp-dmg
+  }
+  m.hp=Math.max(0,m.hp-dmg);m.flash=.12;this.lastTarget=m
+  this.float(m,'−'+dmg);this.effect('burst',m.x,m.y-12,'#fff5c2','',16,.21)
+  if(s.job===2)this.heal(2)
+  if(m.n===8&&alive(m)){
+   if(m.phase===0&&m.hp<mobs[8].hp*.75){
+    m.phase=1;this.msg('꿀꺽이가 작은 말랑이들을 불렀어요!')
+    this.spawn(0,626,232,true);this.spawn(0,777,399,true)
+   }
+   if(m.phase===1&&m.hp<mobs[8].hp*.5){m.phase=2;this.msg('더 높이 뛰어올라요. 빨간 원 밖으로 피해요!')}
+   if(m.phase===2&&m.hp<mobs[8].hp*.25){m.phase=3;this.msg('마지막 힘! 더 빠르게 뛰어올라요.')}
+  }
+  if(m.hp>0)return
+  m.dead=10;m.wind=0;this.notify('ping')
+  if(!s.seen.includes(m.n))s.seen.push(m.n)
+  if(seaBoss[s.q]===m.n){this.collectAll();this.shorePrize();return}
+  const previous=level(s)
+  experience(s,mobs[m.n].xp);if(level(s)!==previous)this.msg(level(s)+'단계 달성!')
+  const count=3+this.zone*2
+  this.drops.push({x:m.x,y:m.y,ttl:13,amount:count,item:Math.random()<.33?25+clamp(this.zone-1,0,4):-1})
+  if(this.fight&&(s.q!==9||m.n===8)){
+   s.done.push(m.n)
+   if(s.done.length>=this.task.count){
+    this.collectAll();this.complete()
+   }
+  }
+  this.mark()
+ }
+ collectAll(){for(let i=0;i<this.drops.length;i++){const d=this.drops[i];this.s.gold+=d.amount;if(d.item>=0)acquire(this.s,d.item)}this.drops=[]}
+ hurt(n:number){
+  if(this.invuln>0||this.shield>0||this.s.phase!=='field')return
+  const s=this.s
+  const v=Math.max(1,Math.round(n*(s.easy?.44:1)*(s.loss>=2?.6:1))-this.a.def)
+  s.hp=Math.max(0,s.hp-v);this.invuln=.64;this.shine=.25
+  this.float(s,'−'+v,'#ff987e');this.notify('hurt')
+  if(!s.hp){
+   s.loss++;s.hp=this.a.hp
+   Object.assign(s,entry(s.zone));this.initZone()
+   this.notify('rest');this.mark()
+  }
+ }
+ monsterTick(m:Enemy,dt:number){
+  const s=this.s
+  if(!alive(m)){
+   m.dead-=dt
+   if(m.dead<=0&&!m.summoned&&m.n!==8&&!isKeeper(m.n)&&dist(m.origin,s)>70){
+    m.hp=mobs[m.n].hp;m.x=m.origin.x;m.y=m.origin.y;m.wait=1
+   }
+   return
+  }
+  m.wait-=dt;m.flash-=dt
+  if(this.hush>0)return
+  const info=mobs[m.n],isBoss=m.n===8||isKeeper(m.n)
+  if(m.n>=24&&m.n<=27){this.seaTurn(m,dt);return}
+  if(m.wind>0){
+   m.wind-=dt
+   if(m.wind<=0){
+    if(m.n===8||m.n===13||m.n===0){
+     if(walkable(this.zone,m.target.x,m.target.y,s.q))Object.assign(m,m.target)
+    }
+    if(m.n>=14)this.effect('bolt',m.x,m.y-26,'#ef8bc1','',dist(m,m.target),.36,Math.atan2(m.target.y-m.y,m.target.x-m.x))
+    this.effect('ring',m.target.x,m.target.y,'#ff8269','',m.radius,.32)
+    if(threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius))this.hurt(info.atk)
+    m.wait=isBoss?(m.phase===3?.48:1.2):1.29
+   }
+   return
+  }
+  const distance=dist(s,m)
+  const following=distance<(isBoss?221:125)||m.hp<info.hp||m.summoned
+  if(following&&m.wait<=0&&distance<info.reach+(isBoss?75:0)){
+   m.wind=isBoss?(m.phase===3?.75:1.1):.8;m.radius=isBoss?(m.phase>=2?65:47):info.reach*.69
+   const pattern=danger(m.n,m.phase)
+   if(pattern!=='spot'){
+    m.wind=s.easy?2.15:1.57;m.radius=pattern==='ring'?76:pattern==='lane'?32:24
+   }
+   m.target={x:s.x+(pattern==='ring'?(s.x>m.x?-50:50):0),y:s.y};return
+  }
+  const goal=following?s:{x:m.origin.x+Math.cos(this.clock*.75+m.hue)*18,y:m.origin.y+Math.sin(this.clock*.9+m.hue)*11}
+  const delta=dist(goal,m)
+  const speed=dt*(following?info.speed:10)
+  if(delta>(following?info.reach*.56:2))this.move(m,(goal.x-m.x)/delta*speed,(goal.y-m.y)/delta*speed)
+ }
+ tick(dt:number,vx=0,vy=0){
+  if(this.stopped||this.s.phase!=='field')return
+  const s=this.s
+  this.surgeWait=Math.max(0,this.surgeWait-dt);this.surgeTime=Math.max(0,this.surgeTime-dt)
+  this.bounce=Math.max(0,this.bounce-dt)
+  if(this.racing&&s.rush!=null)s.rush+=dt
+  this.shield=Math.max(0,this.shield-dt);this.kiteTime=Math.max(0,this.kiteTime-dt)
+  this.hush=Math.max(0,this.hush-dt);this.mailTime=Math.max(0,this.mailTime-dt);this.clock+=dt;this.invuln-=dt;this.shine-=dt;this.petTimer-=dt
+  for(let i=0;i<5;i++)this.cd[i]=Math.max(0,this.cd[i]-dt)
+  this.effects=this.effects.filter(e=>(e.t-=dt)>0)
+  this.navigate(dt,vx,vy)
+  if(this.stopped||s.phase!=='field')return
+  if(this.inSea&&!this.duel&&s.q!==32){
+   const t=this.goal()
+   if(t?.kind==='dive'&&dist(t,s)<27)this.diveStep(t)
+   if(this.stopped||s.phase!=='field')return
+  }
+  if(s.pet===5&&this.petTimer<=0){this.bounce=1.8;this.heal(Math.ceil(this.a.hp*.05));this.petTimer=6}
+  this.bubbles(dt)
+  if(this.stopped||s.phase!=='field')return
+  if(s.pet===4&&this.petTimer<=0){this.shield=Math.max(this.shield,1.7);this.petTimer=7}
+  if(s.pet===2&&this.petTimer<=0){this.heal(Math.ceil(this.a.hp*.05));this.petTimer=5}
+  const follow=this.trail[6]??{x:s.x-21,y:s.y+7}
+  this.partner.x+=(follow.x-this.partner.x)*dt*5;this.partner.y+=(follow.y-this.partner.y)*dt*5
+  if(this.held)this.attack()
+  else if(s.auto){
+   const target=this.nearest(this.job.reach)
+   if(target)this.attack(0,target)
+  }
+  if(this.stopped||s.phase!=='field')return
+  for(const b of this.balls){
+   if(!alive(b.enemy))b.ttl=0
+   b.ttl-=dt
+   const dx=b.enemy.x-b.x,dy=b.enemy.y-10-b.y,d=Math.hypot(dx,dy)
+   if(b.ttl<=0)continue
+   if(d<dt*310+5){this.hit(b.enemy,b.damage);b.ttl=0}
+   else{b.x+=dx/d*dt*310;b.y+=dy/d*dt*310}
+  }
+  this.balls=this.balls.filter(b=>b.ttl>0)
+  if(s.phase!=='field')return
+  for(const e of this.monsters){
+   this.monsterTick(e,dt)
+   if(this.stopped)return
+  }
+  this.drops=this.drops.filter(d=>{
+   d.ttl-=dt
+   if(dist(s,d)<(s.pet===0?89:48)||d.ttl<0){
+    s.gold+=d.amount;if(d.item>=0)acquire(s,d.item)
+    this.float(d,'금화 +'+d.amount,'#ffe15e');return false
+   }return true
+  })
+ }
+}

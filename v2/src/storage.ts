@@ -1,7 +1,9 @@
 import {Adventure,upgrade} from './game'
 import {catalog} from './data'
-const key='urimal.v2.'+catalog.version
-export type Settings={audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
+const key='urimal.v3.'+catalog.version, prior='urimal.v2.'+catalog.version
+export let copied=0
+export let damaged=false
+export type Settings={calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
 export const settings:Settings={audio:false,selected:0,last:0,open:false,shore:false}
 export const slots:(Adventure|null)[]=Array(18).fill(null)
 let db:IDBDatabase|undefined
@@ -20,18 +22,39 @@ export async function restore(){
    setTimeout(()=>reject(),1500)
   })
  }catch{}
- const disk=read(key)
- let local:any
- try{
-  if(db)local=await new Promise((resolve,reject)=>{
-   const req=db!.transaction('records').objectStore('records').get(key)
-   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject()
-  })
- }catch{}
- const data=local?.time>(disk?.time||0)?local:disk
- if(!Array.isArray(data?.slots))return
- for(let i=0;i<slots.length;i++)slots[i]=upgrade(data.slots[i],i%3)
+ // The old namespace is always read-only. A migrated empty slot stays empty.
+ async function copies(name:string){
+  let other:any
+  if(db)try{
+   other=await new Promise((resolve,reject)=>{
+    const req=db!.transaction('records').objectStore('records').get(name)
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject()
+   })
+  }catch{}
+  const disk=read(name)
+  return [disk,other].filter(d=>Array.isArray(d?.slots)).sort((a,b)=>(b.time||0)-(a.time||0))
+ }
+ let records=await copies(key)
+ const moving=!records.length
+ if(moving)records=await copies(prior)
+ if(!records.length)return
+ const data=records[0]
+ if(data.slots.length>slots.length)slots.length=Math.min(90,data.slots.length)
+ for(let i=0;i<slots.length;i++){
+  if(data.slots[i]==null){slots[i]=null;continue}
+  for(const record of records){
+   if(i>=18&&![0,1,2].includes(record.slots[i]?.job))continue
+   try{slots[i]=upgrade(record.slots[i],i<18?i%3:record.slots[i]?.job)}catch{}
+   if(slots[i])break
+  }
+  if(!slots[i])damaged=true
+  if(moving&&slots[i])copied++
+ }
  if([0,1,2].includes(data.settings?.selected))Object.assign(settings,data.settings)
+ if(moving){
+  settings.open=false
+  if(copied)save()
+ }
 }
 export function save(){
  const data={slots,settings,time:Date.now()}

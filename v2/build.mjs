@@ -1,10 +1,14 @@
 import {build} from 'esbuild'
-import {readFileSync as read,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
-const bundle=await build({entryPoints:['src/main.ts'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:true,write:false,legalComments:'inline',charset:'utf8'})
+import {readFileSync as read,writeFileSync,mkdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 const license=read('node_modules/phaser/LICENSE.md','utf8')
-const source=read('screen.html','utf8')
- .replace('<!--STYLE-->',()=>'<style>'+read('src/ui.css','utf8')+'</style>')
+for (const path of ['previous/','']) {
+ const bundle=await build({entryPoints:[path+'src/main.ts'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:true,write:false,legalComments:'inline',charset:'utf8'})
+ const source=read(path+'screen.html','utf8')
+ .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path?'':'\n'+read('src/spring.css','utf8'))+'</style>')
  .replace('<!--PROGRAM-->',()=>'<script>/*\n'+license+'\n*/\n'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
-mkdirSync('dist',{recursive:true})
-writeFileSync('dist/index.html',source)
-console.log('Standalone game ready',Buffer.byteLength(source))
+ const dir='dist/'+path
+ mkdirSync(dir,{recursive:true})
+ writeFileSync(dir+'index.html',source)
+ console.log(dir,Buffer.byteLength(source),createHash('sha256').update(source).digest('hex'))
+}
