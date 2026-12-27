@@ -1,3 +1,4 @@
+import {sail} from './tide'
 import {artIcon,character} from './actors'
 import {terrain,scenery,Can,newCanvas} from './terrain'
 import {pets,mobs,npcNames,areas,tasks} from './data'
@@ -12,7 +13,7 @@ function sprite(k:string,n:number,z:number,active:boolean){
  if(!p){p=scenery(k,n,z,active);art.set(id,p)}
  return p
 }
-const names=['모리','보리','솔아','상점','단비','별이','루','새봄','돌돌','낱말 도감']
+const names=['모리','보리','솔아','상점','단비','별이','바람','새봄','돌돌','낱말 도감','여울','바다','이슬','나래','샘','보름']
 const cream='#fff5c2',ink='#141c36',yellow='#ffcf4c'
 function box(c:C,x:number,y:number,w:number,h:number,col:string){
  c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
@@ -58,13 +59,14 @@ export class Painter{
  hitPoint(clientX:number,clientY:number):Point{return {x:clientX/this.zoom+this.x,y:clientY/this.zoom+this.y}}
  prepare(c:C){
   const g=this.g,s=g.s
-  if(!this.ground||g.zone!==this.lastZone||this.flourish!==(s.q===10)){
-   this.lastZone=g.zone;this.flourish=s.q===10;this.ground=terrain(s.zone,this.flourish)
+  const bloom=g.zone<5?s.q>=10:s.q>=20
+  if(!this.ground||g.zone!==this.lastZone||this.flourish!==bloom){
+   this.lastZone=g.zone;this.flourish=bloom;this.ground=terrain(s.zone,this.flourish)
    const m=this.map.getContext('2d')!
    m.drawImage(this.ground,0,0,150,100)
    for(const p of g.world.props){
-    if(!['tree','crystal','market','house','mill','shrine'].includes(p.kind))continue
-    const big=['market','house','mill','shrine'].includes(p.kind)
+    if(!['tree','crystal','market','house','mill','shrine','pavilion'].includes(p.kind))continue
+    const big=['market','house','mill','shrine','pavilion'].includes(p.kind)
     oval(m,p.x*150/W,p.y*100/H,big?6:3,big?5:2,big?'#994e34':'#215443')
    }
   }
@@ -72,7 +74,7 @@ export class Painter{
   this.zoom=Math.max(1.4,Math.min(4,Math.max(Math.min(width/496,height/302),Math.min(width/224,height/357))))
   if(width/height>1.4)this.zoom=Math.max(1.3,Math.min(4,width/508,height/266))
   const w=this.w=width/this.zoom,h=this.h=height/this.zoom
-  const off=height>width?0.52:0.544
+  const off=s.phase==='scene'?(height>width?.406:.368):height>width?0.52:0.544
   this.x=Math.round(clamp(s.x-w*.49,-25,Math.max(-25,W+25-w)))
   this.y=Math.round(clamp(s.y-h*off,-h*.13,Math.max(-h*.13,H+Math.max(32,h*.21)-h)))
   this.cx=s.x-this.x;this.cy=s.y-this.y
@@ -144,7 +146,39 @@ export class Painter{
    }
    if(blooms===100)for(let i=0;i<12;i++)spark(c,417+i*8,240+16*Math.sin(t+i*13),sunshine,2)
   }
-  if(s.q===10&&z===0){
+  if(z>=5){
+   const bank=z===5?449:519
+   if(z!==7&&z!==9){
+    for(let j=0;j<120;j++){
+     const y=bank+(j*37)%(640-bank),x=(j*31+Math.round(t*9))%W
+     if(z===5&&x>352&&x<505&&y<520)continue
+     if(Math.sin(j*4+t*2)<.2)continue
+     box(c,x,y,j%7+2,1,j%3?'#69b7cd':'#d3fff5')
+     if(j%12===0)spark(c,x,y,'#f5fff3',2)
+    }
+   }
+   if(z===5&&s.q===20){
+    fire(c,562,493,'#fff7aa',76)
+    for(let j=0;j<49;j++){
+     const x=Math.round(Math.sqrt(25**2-(j-24)**2)),u=Math.sin(j*2.7+t*3)*3
+     if(j%4!==1)box(c,560-x+u,472+j,x*2,1,'#fff6bb')
+    }
+   }
+   if(z===9&&s.q<19){
+    for(let j=75;j<593;j+=14){
+     box(c,523,j,5,14,'#e8709890')
+     spark(c,525,j+Math.sin(t+j)*5,'#ffcd8a')
+    }
+   }
+   if(z===7||z===5){
+    for(let j=0;j<19;j++){
+     const x=57+j*49,y=158+25*Math.cos(.9*j+t*.4)
+     if(z===5&&j%3)continue
+     fire(c,x,y,'#ecb76c',18);box(c,x-2,y-4,5,8,'#f59055');box(c,x-1,y-3,3,6,sunshine)
+    }
+   }
+  }
+  if(s.q>=10&&z===0){
    for(let i=0;i<38;i++){
     const x=315+i*8,y=249+Math.sin(i/4)*12
     box(c,x,y,8,1,ink)
@@ -159,7 +193,18 @@ export class Painter{
    add(y,()=>{
     const target=matches(a)
     let top=28
-    if(kind==='npc'){
+    if(kind==='point'){
+     const step=sail(Math.floor(n/10))[n%10],ready=n%10<s.done.length
+     if(ready&&['paper','bundle'].includes(step.art))return
+     const up=step.art==='light'||step.art==='tablet'
+     if(target||ready&&up)fire(c,x,y-16,ready?'#6cfffb':'#ffc657',ready?36:25)
+     c.drawImage(sprite(step.art,n,z,ready),Math.round(x)-80,Math.round(y)-132)
+     if(ready){spark(c,x,y-26,'#aaffce',3);return}
+     if(target){
+      label(c,step.name,x,y-(up?57:41),yellow,10)
+      top=up?76:61
+     }else spark(c,x,y-24+Math.sin(t*3)*2,'#ffeea4',2)
+    }else if(kind==='npc'){
      shadow(c,x,y,n?12:10)
      actor(c,'npc',n,x,y-(Math.sin(2*t+n)>0?1:0),n?1.32:1.43)
      label(c,names[n],x,y-(n?42:34),target?'#ffdf74':cream,9)
@@ -173,7 +218,7 @@ export class Painter{
      fire(c,x,yy,'#ffff64',24);spark(c,x,yy,sunshine,5);box(c,x-2,yy-2,5,5,'#ffffdd')
      }else if(kind==='lesson'){
      const dy=y-25+Math.sin(t*3)*3
-     const earned=s.rewarded.filter(id=>Math.floor((Number(id)-1)/200)===z).length
+     const earned=s.rewarded.filter(id=>Math.floor((Number(id)-1)/200)===z%5).length
      shadow(c,x,y,12);fire(c,x,dy+7,'#fff675',23)
      c.drawImage(artIcon('book'),x-12,dy,24,24)
      spark(c,x+10,dy+2,cream,2)
@@ -192,11 +237,19 @@ export class Painter{
      label(c,ready?'완료':kind==='switch'?String(n+1):a.name,x,y-42,color,11)
      top=63
     }else{
-     const active=kind==='chest'?s.opened.includes(n):s.q===10
+     const active=kind==='chest'?s.opened.includes(n):kind==='gate'?s.q>=19:kind==='lantern'||(z<5?s.q>=10:s.q>=20)
      const pic=sprite(kind,n,z,active)
      c.save()
-     if(['tree','shrine','house','mill','crystal'].includes(kind)&&s.y<y&&s.y>y-90&&Math.abs(s.x-x)<(kind==='house'?62:38))c.globalAlpha=.53
-     c.drawImage(pic,Math.round(x)-80,Math.round(y)-132)
+     if(['tree','shrine','house','mill','crystal','pavilion','gate'].includes(kind)&&s.y<y&&s.y>y-90&&Math.abs(s.x-x)<(['house','pavilion','gate'].includes(kind)?62:38))c.globalAlpha=.53
+     c.drawImage(pic,Math.round(x)-80,Math.round(y)-132+(kind==='ferry'?Math.round(Math.sin(t*2+n)*2):0))
+     if(kind==='lantern')fire(c,x,y-28,n?'#75daff':'#ffab42',32+Math.sin(t*3+x)*3)
+     if(kind==='pavilion'){
+      fire(c,x-48,y-38,'#ffa747',23);fire(c,x+48,y-38,'#ffa747',23)
+     }
+     if(kind==='passage'){
+      label(c,'달여울 나루',x,y-48,'#90ffe6',10)
+      fire(c,x,y-15,'#75ecff',22);top=66
+     }
      if(kind==='mill'){
       c.save();c.translate(x,y-68)
       c.rotate(Math.PI/4+(s.q>6||s.q===6&&s.done.includes([1,0,2][n])?t*.9:0))
@@ -233,7 +286,7 @@ export class Painter{
   for(const e of g.monsters.filter(alive)){
    const {x,y,n}=e
    if(!seen(e))continue
-   const m=mobs[n],boss=n===8,scl=boss?3.7:1.54
+   const m=mobs[n],boss=n===8||n>=13,scl=n===8?3.7:n===13?3.45:n===16?3.22:boss?2.65:1.54
    if(e.wind>0){
     oval(c,e.target.x,e.target.y,e.radius,e.radius,'#ff433988')
     oval(c,e.target.x,e.target.y,e.radius,e.radius,'#ff5749',true,2)
@@ -242,14 +295,23 @@ export class Painter{
    }
    add(y,()=>{
     shadow(c,x,y,11*scl)
-    const fly=m.shape==='bat'||m.shape==='slime'
+    const fly=['bat','slime','heron','owl'].includes(m.shape)
     const jump=boss&&e.wind>0?18*Math.sin(e.wind*Math.PI/1.1):0
     const yy=y-(fly?Math.abs(Math.sin(t*4+e.hue))*5:0)-jump
     c.save()
+    if(n>=13){
+     const radius=n===16?51:39
+     fire(c,x,yy-23,'#919bff',radius+15)
+     for(let h=0;h<g.task.count-e.phase;h++){
+      const a=t*1.4+h*Math.PI*2/(g.task.count-e.phase),sx=x+Math.cos(a)*radius,sy=yy-23+Math.sin(a)*24
+      oval(c,sx,sy,6,6,ink);oval(c,sx,sy,5,5,n===13?'#ba315b':'#734da2')
+      spark(c,sx,sy,'#fef0a7',3)
+     }
+    }
     if(e.flash>0)c.globalAlpha=.53
     actor(c,'mob',n,x,yy,scl,Math.floor(t*4)%2)
     c.restore()
-    const top=yy-(boss?88:35),w=boss?72:30
+    const top=yy-(n===8?88:n===16?82:boss?70:35),w=boss?72:30
     if(!boss&&(g.lastTarget===e||matches({x,y,n:e.uid,kind:'enemy',name:''})))label(c,m.name,x,top-9,'#ffe7cc',9)
     box(c,x-w/2-1,top,w+2,5,ink);box(c,x-w/2,top+1,w*e.hp/m.hp,3,boss?'#cf7bfa':'#fb675e')
     if(g.goal()?.kind==='enemy'&&goal?.n===e.uid&&!boss)questMark(c,x,top-29,t)
@@ -285,8 +347,8 @@ export class Painter{
   // Drifting petal pixels and cave lights.
   for(let i=0;i<44;i++){
    const x=this.x+(i*137+t*7)%(this.w+25),y=this.y+(i*63+t*4+Math.sin(t+i)*4)%(this.h+20)
-   if(z===4||s.q===10){
-    if(Math.sin(t*2+i)>0)spark(c,x,y,z===4?'#b2aeff':'#fff0b6',1)
+   if(z>=4||s.q>=10){
+    if(Math.sin(t*2+i)>0){if(z>=5)fire(c,x,y,'#9affe9',5);spark(c,x,y,z===4?'#b2aeff':'#fff0b6',1)}
    }else box(c,x,y,2,1,i%3?'#fff4b698':'#ffb587dc')
   }
   c.restore()

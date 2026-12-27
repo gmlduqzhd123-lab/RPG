@@ -2,6 +2,95 @@ import {brush,hero,colors,glyphs,heads,bodies,weapons} from './pixels.js'
 import {newCanvas,Can} from './terrain'
 import {mobs} from './data'
 const shapes:Record<string,string>={
+ otter:`
+ ...kk......kk....
+ ..kbbkkkkkkbbk...
+ ..kbaaaaaaaabk...
+ .kbaaaaffaaaabk..
+ .kbaakfffkaabbk..
+ .kbxfffkfffxbbk..
+ .kffffhjhffffbk..
+ ..kkfffffffkkk...
+ ...kbqEqqEqbk....
+ ...kbffffffbk..kk
+ ..kbbfffffbk..kbk
+ ...kbbfffbbkkbbk.
+ ...kkbbbabbabbk..
+ ....khhkkhhkkk...
+ ....kkk..kkk.....
+ `,
+ bud:`
+ ....k....kk.....
+ ...kck..kcck....
+ ...kackkccak....
+ ....kaccaak.....
+ ..kkkbbabkkk....
+ .kacccccaaaak...
+ kccaaaaaaaabk...
+ kaaaiiaaiiabk...
+ kabkwwaawwkbk...
+ ..kaayyyaabk....
+ kcbkaaaaaakbck..
+ .kkkbbbbbbkkk...
+ ...kak..kak.....
+ ...kkk..kkk.....
+ `,
+ owl:`
+ ..kk........kk..
+ ..kckkkkkkkkck..
+ ..kacccaaaccak..
+ .kbcbbbaaabbbck.
+ .kbwiwwwiwwwibk.
+ kkaiikkwwkkiiaak
+ kbaiwkkwwkkiwabk
+ kbbaaiiyyiiiaabk
+ .kbbacooooacaak.
+ .kabcaccccaabkk.
+ kabbbaaccaabbbak
+ kbbkabbbbbbakbbk
+ .kk.kbaaaabk.kk.
+ ...kkkbbbbkkk...
+ ...koykkkkyok....
+ `,
+ turtle:`
+ .........kkk.........
+ ......kkkccckkk......
+ ....kkccaaacccckk....
+ ...kcaabaaabaaacak...
+ ..kaabbccaaccbbaack..
+ .kacabbcaaaccbbaaabk.
+ .kaabbbaaaaabbbbaabk.
+ kbbkkkkkkkkkkkkkkbbbk
+ kkkbkaaccccaabkbkkkkk
+ .kbbkaakaaakaakbbbk..
+ kabbkaakyyakaakbbbak.
+ kbbakkiaaaaaikkabbbk.
+ .kkk.kkbbbbbk..kkkk..
+ ....kbbk...kbbk......
+ ....kkkk...kkkk......
+ `,
+ heron:`
+ .......kk.............kk.......
+ .....kkck.....k.k.....kckk.....
+ ...kkccck....kykyk....kccckk...
+ ..kccccak...kylylyk...kacccck..
+ .kcaacabk..kkccbcckk..kbacaack.
+ kccaacabk.kccccccccck.kbacaacck
+ kccaaabbkkcaccacccackkbbaaacck
+ .kcaabaabkacaacaaacakbaabaack.
+ ..kcbbaaakckkwcwkkckkaaabbck..
+ .kcccbbbakckkwywkkckabbbbccck.
+ ..kkacbabkacwyyywcakbabbcakk..
+ ...kccaabkkacwywcakkbbaacck...
+ ....kkabbbbakwwwkabbbbakk.....
+ .....kccbbacwwwwwcabbcck......
+ ......kkbbacccccccabbkk.......
+ ........kkbaaccaaabkk.........
+ .........kkabbbbbakk..........
+ ..........kykbbbkyk...........
+ .........kyykbkkyyk...........
+ .........kkk.k.kkk............
+ `,
  cat:`
  ..kk........kk...
  .kbyk......kybk..
@@ -213,9 +302,9 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   c.drawImage(temp,0,30,20,6,4,41-(frame===1?2:0),20,6)
   c.drawImage(temp,20,30,20,6,24,41-(frame===3?2:0),20,6)
  }else if(key==='npc'&&n!==0){
-  const hair=['h','b','y','m','h','V','n','u','s','b'][n]
-  const shade=['h','o','t','z','b','P','m','r','n','h'][n]
-  const cloth=['G','w','R','B','m','P','q','s','o','G'][n]
+  const hair=['h','b','y','m','h','V','n','u','s','b','n','w','h','m','V','s'][n]
+  const shade=['h','o','t','z','b','P','m','r','n','h','z','m','b','V','z','z'][n]
+  const cloth=['G','w','R','B','m','P','q','s','o','G','c','B','y','p','q','P'][n]
   Object.assign(pal,{H:pal[hair],A:pal[shade],C:pal[cloth]})
   draw(`
  ....kkkkkkkk....
@@ -240,6 +329,17 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
  ....khhk.khhk...
  ....kkkk.kkkk...
  `,16,26,pal)
+  if(n>=10){
+   for(let y=0;y<4;y++)r(22-y,22-y,4+2*y,1,pal.H)
+   r(19,21,11,2,n===15?'#ffec93':'#f3a186')
+   r(18,22,3,4,'#de516c');r(28,20,2,5,'#ffde73')
+   if(n===11||n===14){
+    for(let y=0;y<6;y++){r(22-y*2,19+y,5+4*y,1,'#48304e');r(23-y*2,19+y,3+4*y,1,y%2?'#df994b':'#f8c774')}
+    r(11,25,26,2,'#392642')
+   }
+   for(let i=0;i<6;i++){r(19-Math.floor(i/2),37+i,10+Math.floor(i/2)*2,1,pal.C);r(23+i%2,37+i,2,1,'#ffe6ae')}
+   r(15,42,18,2,'#fff2cb')
+  }
   if(n===1||n===6)draw('..kkk.kkkk.kkk.. .kwwwkwwwwkwwwk. kwwwwwwwwwwwwwwk .kwwwwwwwwwwwwk. ..knssssssssnk.. ..kkkkkkkkkkkk..',16,22,pal)
   if(n===2||n===3||n===8){d(24,27,7,4,'#653040');d(24,26,6,4,'#ffbd4c');r(13,28,22,3,'#874537');r(13,28,22,1,'#fff185')}
   if(n===7)draw('....kkkkkk.... ..kmnssssnmk.. .kmsswyywssmk. .kmnnnllnnnmk. kmmnnnnnnnnmmk kssssssssssssk',17,24)
@@ -250,11 +350,22 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   const mob=key==='mob'?mobs[n]:null
   const type=mob?.shape||(key==='npc'?'cat':key),rows=shapes[type].trim().split(/\s+/)
   if(mob){
-   const tint=[['#68c848','#359558','#c5f151'],['#ea5347','#a62c49','#ff9067'],['#f36741','#bb3950','#ffb14e'],['#3fbfe2','#4056bd','#8bf9ff'],['#8e63bc','#433d8e','#d4a7ef'],['#e18442','#853e42','#ffc05c'],['#b04d93','#5a3369','#ff7bd5'],['#7059af','#413887','#80ecfc'],['#9e63ec','#5934a7','#e6a2ff']][n]
+   const tint=[['#68c848','#359558','#c5f151'],['#ea5347','#a62c49','#ff9067'],['#f36741','#bb3950','#ffb14e'],['#3fbfe2','#4056bd','#8bf9ff'],['#8e63bc','#433d8e','#d4a7ef'],['#e18442','#853e42','#ffc05c'],['#b04d93','#5a3369','#ff7bd5'],['#7059af','#413887','#80ecfc'],['#9e63ec','#5934a7','#e6a2ff'],
+   ['#75b755','#307158','#ffed8e'],['#8371be','#523479','#d8b1ef'],['#45ab95','#326069','#9aec97'],['#43619d','#323867','#eea0cc'],
+   ['#d5495d','#843650','#ffd364'],['#cef7ed','#5079a8','#ffceda'],['#6284a7','#384b73','#cce3ad'],['#505199','#342456','#79e6ed']][n]
    pal.a=tint[0];pal.b=tint[1];pal.c=tint[2]
   }
   const x=24-Math.floor(Math.max(...rows.map(x=>x.length))/2),y=47-rows.length-frame%2
-  draw(rows,x,y,pal)
+  if(type==='heron'){
+   for(let j=0;j<rows.length;j++){
+    const arr=rows[j].split('')
+    for(let k=0;k<arr.length;k++)if(arr[k]!=='.'){
+     const lift=frame%2&&Math.abs(15-k)>6?Math.round((Math.abs(15-k)-6)*.48):0
+     r(x+k,y+j-lift,1,1,pal[arr[k]])
+     if(lift>0&&j<7)r(x+k,y+j-lift,1,2,pal[arr[k]])
+    }
+   }
+  }else draw(rows,x,y,pal)
   if(n===8&&key==='mob')draw('y..l..y yylylyy .lyyly. .yyyyy.',20,y-3)
   if((frame===1||frame===3)&&['cat','rabbit','sheep','bread'].includes(type))r(21+(frame===3?6:0),46,3,1,colors.k)
  }
@@ -269,7 +380,26 @@ export function artIcon(name:string){
 }
 const uri:Record<string,string>={}
 export function picture(key:string,job=-1,cls=''){
- const uid=key+job
- const u=uri[uid]??=(job<0?artIcon(key):character(key,job)).toDataURL()
+ const face=cls==='face'&&key!=='hero'&&job>=0
+ const uid=key+job+(face?'face':'')
+ if(!uri[uid]){
+  const source=job<0?artIcon(key):character(key,job)
+  if(face){
+   const box=newCanvas(36,36)
+   // Center the artwork within a portrait, ignoring the space for tall hats and wings.
+   const pixels=brush2(source).getImageData(0,0,48,48).data
+   let left=48,right=0,top=48,bottom=0
+   for(let j=3;j<pixels.length;j+=4)if(pixels[j]){
+    const x=(j>>2)%48,y=Math.floor(j/192)
+    left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+   }
+   const span=Math.max(right-left+1,bottom-top+1,15)+4
+   const ctx=brush2(box)
+   ctx.imageSmoothingEnabled=false
+   ctx.drawImage(source,Math.floor((left+right+1-span)/2),Math.floor((top+bottom+1-span)/2),span,span,0,0,36,36)
+   uri[uid]=box.toDataURL()
+  }else uri[uid]=source.toDataURL()
+ }
+ const u=uri[uid]
  return `<img class="sprite ${cls}" src="${u}" alt="" draggable="false">`
 }

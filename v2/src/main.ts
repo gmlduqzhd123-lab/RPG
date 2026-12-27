@@ -54,20 +54,22 @@ async function launch(){
    return
   }
   if(ui.view!=='field'){
+   if(ui.view==='scene'&&!e.repeat&&/^Digit[123]$/.test(k))ui.handle('choose',Number(k.slice(-1))-1)
    if(ui.view==='quiz'&&!e.repeat&&/^Digit[123]$/.test(k))ui.handle('answer',Number(k.slice(-1))-1)
    return
   }
-  if(!/^(Arrow|Key[WASDQEMNB]|Space|Digit[123])/.test(k))return
+  if(!/^(Arrow|Key[WASDQEMNB]|Space|Enter|Digit[12345])/.test(k))return
   e.preventDefault()
   if(e.repeat)return
   keys.add(k)
   if(k==='Space')ui.g.attack()
-  if(k==='KeyE')ui.handle('act')
+  if(k==='KeyE'||k==='Enter')ui.handle('act')
   if(k==='KeyM')ui.handle('map')
   if(k==='KeyN')ui.handle('book')
   if(k==='KeyB')ui.handle('bag')
   if(k==='KeyQ')ui.handle('attack',4)
-  if(k.startsWith('Digit'))ui.handle('attack',Number(k.slice(-1)))
+  if(k==='Digit5')ui.handle(ui.s.q>=10?'letter':'power')
+  else if(k.startsWith('Digit'))ui.handle('attack',Number(k.slice(-1)))
  })
  document.addEventListener('keyup',e=>keys.delete(e.code))
  const pause=()=>{
@@ -98,7 +100,7 @@ async function launch(){
    }
    if(time-saved>4000){
     saved=time;ui.save()
-    if(!storing)ui.toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요.')
+    if(!storing)ui.toast('지금은 기록이 저장되지 않을 수 있어요.')
    }
   }
  }

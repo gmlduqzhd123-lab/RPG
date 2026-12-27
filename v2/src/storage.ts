@@ -1,9 +1,9 @@
-import {Adventure,valid} from './game'
+import {Adventure,upgrade} from './game'
 import {catalog} from './data'
 const key='urimal.v2.'+catalog.version
-export type Settings={audio:boolean,selected:number,last:number,open:boolean}
-export const settings:Settings={audio:false,selected:0,last:0,open:false}
-export const slots:(Adventure|null)[]=[null,null,null]
+export type Settings={audio:boolean,selected:number,last:number,open:boolean,shore:boolean}
+export const settings:Settings={audio:false,selected:0,last:0,open:false,shore:false}
+export const slots:(Adventure|null)[]=[null,null,null,null,null,null]
 let db:IDBDatabase|undefined
 export let storing=true
 function read(key:string){
@@ -30,7 +30,7 @@ export async function restore(){
  }catch{}
  const data=local?.time>(disk?.time||0)?local:disk
  if(!Array.isArray(data?.slots))return
- for(let i=0;i<3;i++)if(valid(data.slots[i],i))slots[i]=data.slots[i]
+ for(let i=0;i<6;i++)slots[i]=upgrade(data.slots[i],i%3)
  if([0,1,2].includes(data.settings?.selected))Object.assign(settings,data.settings)
 }
 export function save(){
