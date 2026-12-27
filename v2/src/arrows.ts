@@ -14,15 +14,23 @@ function highlight(b?:HTMLButtonElement,focus=false){
 export function populate(root:HTMLElement,html:string,view:string){
  const same=root.dataset.page===view,old=same?root.querySelector<HTMLButtonElement>('button.keyAim')?.dataset.action:''
  const keepFocus=same&&root.contains(document.activeElement)
+ const lastScroll=same?root.querySelector('.content')?.scrollTop:0
  root.dataset.page=view
  root.innerHTML=html
+ const content=root.querySelector<HTMLElement>('.content')
+ if(content&&lastScroll)content.scrollTop=lastScroll
  const options=buttons(root)
  const chosen=old&&options.find(b=>b.dataset.action===old)
  const first=(selector:string)=>options.find(b=>b.matches(selector))
- const defaultButton=first('.primary,.atlas .here,.archives button')||first('.answers button,.say button,button[data-action^="stitch:"],button[data-action^="gap:"],.abilities button')||
+ const defaultButton=first('.primary,.atlas .here,.archives button,.preferences button,.categories .chosen')||first('.answers button,.say button,button[data-action^="stitch:"],button[data-action^="gap:"],.abilities button')||
   first('.role[aria-pressed="true"],.menuGrid button,.content .gold,.content button.chosen')||
   first('.content button')||options[0]
- highlight(chosen||defaultButton,!!keepFocus||!!root.querySelector('[role="dialog"],.answers'))
+ const target=chosen||defaultButton
+ highlight(target)
+ if(target&&(keepFocus||root.querySelector('[role="dialog"],.answers'))){
+  target.focus({preventScroll:true})
+  if(keepFocus&&chosen)target.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
 }
 export function watchFocus(root:HTMLElement){
  root.addEventListener('focusin',e=>{
@@ -51,6 +59,10 @@ export function chooseKey(root:HTMLElement,event:KeyboardEvent){
  const group=current.closest('.say,.answers,.abilities,.loomButtons,.pebbles')
  const peers=options.filter(b=>group?.contains(b))
  const lines=peers.map(at)
+ if(group&&peers.length>1&&(group.matches('.answers')||group.matches('.say')&&lines.every(([u,v])=>Math.abs(u-x)<4||Math.abs(v-y)<4))){
+  const next=(peers.indexOf(current)+dir+peers.length)%peers.length
+  highlight(peers[next],true);return true
+ }
  const flat=lines.every(([a,b])=>Math.abs(horizontal?a-x:b-y)<5)
  const offset=(a:HTMLButtonElement[],b:HTMLButtonElement)=>a[(a.indexOf(b)+dir+a.length)%a.length]
  if(peers.length>1&&flat){highlight(offset(peers,current),true);return true}

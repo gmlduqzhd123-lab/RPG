@@ -9,17 +9,25 @@ async function launch(){
  watchFocus($('sheet'))
  const ui=new Client()
  const keys=new Set<string>()
- let stick=-1,attacking=-1,x=0,y=0,saved=0
+ let stick=-1,pad=-1,tabbed=false,attacking=-1,x=0,y=0,saved=0
  const center=()=>{
-  x=y=0;stick=-1
+  x=y=0;stick=pad=-1
+  document.querySelectorAll('.stepKey.held').forEach(b=>b.classList.remove('held'))
   if($('thumb'))$('thumb').style.transform=''
  }
  ui.clearInput=()=>{
-  keys.clear();center();attacking=-1
+  keys.clear();center();attacking=-1;tabbed=false
   if(ui.g)ui.g.held=false
  }
  const down=(k:string)=>Number(keys.has(k))
  const motion=(e:PointerEvent)=>{
+  if(e.pointerId===pad){
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('.stepKey')
+   const n=Number(target?.dataset.dir)
+   x=n===1?-1:n===2?1:0;y=n===0?-1:n===3?1:0
+   document.querySelectorAll('.stepKey').forEach(b=>b.classList.toggle('held',b===target))
+   return
+  }
   if(e.pointerId!==stick)return
   const r=$('joy').getBoundingClientRect()
   const dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2
@@ -28,14 +36,18 @@ async function launch(){
   $('thumb').style.transform='translate('+x+'px,'+y+'px)'
  }
  document.addEventListener('pointerdown',e=>{
+  tabbed=false
   if(ui.view!=='field'||e.button!==0)return
   const target=e.target as HTMLElement
-  if(target.closest('#joy')){
+  if(target.closest('.stepKey')){
+   e.preventDefault();center();pad=e.pointerId
+   $('movePad').setPointerCapture(pad);motion(e)
+  }else if(target.closest('#joy')){
    e.preventDefault()
-   stick=e.pointerId
+   center();stick=e.pointerId
    $('joy').setPointerCapture(stick);motion(e)
   }else if(target.closest('#skill0')){
-   attacking=e.pointerId;ui.g.held=true;ui.g.attack()
+   attacking=e.pointerId;$('skill0').setPointerCapture(attacking);ui.g.held=true;ui.g.attack()
   }else if(target.closest('#field')){
    const p=ui.painter.hitPoint(e.clientX,e.clientY)
    ui.g.tap(p)
@@ -43,13 +55,22 @@ async function launch(){
  })
  document.addEventListener('pointermove',motion)
  const release=(e:PointerEvent)=>{
-  if(e.pointerId===stick)center()
+  if(e.pointerId===stick||e.pointerId===pad)center()
   if(e.pointerId===attacking){attacking=-1;ui.g.held=false}
  }
- document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release)
+ document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);document.addEventListener('lostpointercapture',release)
  document.addEventListener('keydown',e=>{
   if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
-  const k=e.code
+  const k=e.code.replace(/^Numpad([0-9])$/,'Digit$1')
+  if(ui.view==='field'&&k==='Tab'){tabbed=true;return}
+  if(ui.view==='field'&&tabbed&&['Space','Enter','NumpadEnter'].includes(k)&&e.target instanceof HTMLButtonElement){
+   const step=e.target.dataset.dir
+   if(step!==undefined){
+    e.preventDefault();keys.add(['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'][Number(step)])
+    e.target.classList.add('held')
+   }else if(k==='NumpadEnter'){e.preventDefault();if(!e.repeat)e.target.click()}
+   return
+  }
   if(ui.view==='sled'&&ui.ride){
    if(/^(ArrowUp|ArrowLeft|ArrowRight|ArrowDown|Enter|Space|NumpadEnter|Digit5|Escape)$/.test(k)){
     e.preventDefault()
@@ -83,13 +104,22 @@ async function launch(){
    if(ui.view==='quiz'&&!e.repeat&&/^Digit[123]$/.test(k))ui.handle('answer',Number(k.slice(-1))-1)
    return
   }
+  if(/^Digit[6789]$/.test(k)){
+   e.preventDefault()
+   if(!e.repeat){
+    if(k==='Digit8')ui.handle('map')
+    else if(k==='Digit9')ui.handle('menu')
+    else document.querySelectorAll<HTMLButtonElement>('.fieldNav button')[k==='Digit6'?0:1]?.click()
+   }
+   return
+  }
   if(k==='Digit0'){e.preventDefault();if(!e.repeat)ui.handle('guide');return}
-  if(!/^(Arrow|Key[WASDQEMNB]|Space|Enter|Digit[12345])/.test(k))return
+  if(!/^(Arrow|Key[WASDQEMNB]|Space|Enter|NumpadEnter|Digit[12345])/.test(k))return
   e.preventDefault()
   if(e.repeat)return
   keys.add(k)
   if(k==='Space')ui.g.attack()
-  if(k==='KeyE'||k==='Enter')ui.handle('act')
+  if(k==='KeyE'||k==='Enter'||k==='NumpadEnter')ui.handle('act')
   if(k==='KeyM')ui.handle('map')
   if(k==='KeyN')ui.handle('book')
   if(k==='KeyB')ui.handle('bag')
@@ -97,7 +127,16 @@ async function launch(){
   if(k==='Digit5')ui.handle(ui.s.q>=40?'breeze':ui.s.q>=30?'surge':ui.s.q>=20?'kite':ui.s.q>=10?'letter':'power')
   else if(k.startsWith('Digit'))ui.handle('attack',Number(k.slice(-1)))
  })
- document.addEventListener('keyup',e=>keys.delete(e.code))
+ document.addEventListener('keyup',e=>{
+  keys.delete(e.code)
+  if(['Space','Enter','NumpadEnter'].includes(e.code)){
+   for(const b of Array.from(document.querySelectorAll<HTMLElement>('.stepKey.held'))){
+    if(pad>=0)break
+    keys.delete(['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'][Number(b.dataset.dir)])
+    b.classList.remove('held')
+   }
+  }
+ })
  const pause=()=>{
   ui.clearInput()
   if(ui.view==='sled')ui.pauseRide()
@@ -105,7 +144,13 @@ async function launch(){
  }
  window.addEventListener('blur',pause)
  window.addEventListener('pagehide',pause)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+   pause()
+   if(ui.view==='field'&&ui.started)ui.show('menu')
+  }
+ })
+ window.addEventListener('resize',()=>{if(ui.view==='field')ui.clearInput()})
  class Field extends Phaser.Scene{
   create(){
    const ctx=this.game.canvas.getContext('2d')!

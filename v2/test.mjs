@@ -475,18 +475,29 @@ for(let job=0;job<3;job++)for(let direction=0;direction<4;direction++){
 }
 console.log('Hero poses checked in all four directions')
 // Exercise both migration paths with a private, in-memory store.
-const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version
+const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version,v32='urimal.v32.'+catalog.version
 const latest=JSON.stringify({slots:[createSave(0),seed,...Array(16).fill(null),newWinter(2)],settings:{selected:2,open:true,calm:true}})
 fixture.set(v25,JSON.stringify({slots:[createSave(0),newVoyage(1)],settings:{selected:1,open:true}}))
 fixture.set(v30,latest)
+const saved31=JSON.parse(latest)
+saved31.slots[0].gold=4321
+Object.assign(saved31.settings,{side:true,shortcut:4})
+fixture.set(v31,JSON.stringify(saved31))
 Object.defineProperty(globalThis,'localStorage',{value:{
  getItem:k=>fixture.get(k)??null,
- setItem(k,v){assert.equal(k,v31);fixture.set(k,v)}
+ setItem(k,v){assert.equal(k,v32);fixture.set(k,v)}
 },configurable:true})
 await restore()
+assert.deepEqual(slots,saved31.slots);assert(settings.side);assert.equal(settings.shortcut,4)
 assert.equal(count(slots[1]),1000);assert.equal(slots[18].q,50);assert.equal(settings.open,false);assert(settings.calm)
 slots[1]=null;save();await restore();assert.equal(slots[1],null);assert.equal(fixture.get(v30),latest)
-fixture.delete(v31);fixture.delete(v30)
+assert.equal(fixture.get(v31),JSON.stringify(saved31))
+Object.assign(settings,{trim:true,roomy:true,arrows:true});save()
+Object.assign(settings,{trim:false,roomy:false,arrows:false});await restore()
+assert(settings.trim&&settings.roomy&&settings.arrows);assert.equal(slots[1],null)
+fixture.delete(v32);fixture.delete(v31)
+await restore();assert.deepEqual(slots,JSON.parse(latest).slots)
+fixture.delete(v32);fixture.delete(v30)
 await restore();assert.equal(slots[1].q,10)
 console.log('Previous editions preserved after migration and reload')
 console.log('All checks passed')

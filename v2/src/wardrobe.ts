@@ -69,19 +69,22 @@ export function wardrobe(s:Adventure,tab:number,id:number,page:number,note:strin
  const next=attributes({...s,gear:preview}),after=[next.atk,next.hp,next.def,next.speed,Math.round(100*next.special)]
  const change=after[tab]-now[tab]
  const explain=it&&it.slot===6?words[tokens[Math.floor((it.id-70)/5)][it.id%5]-1].meaning:''
+ const fresh=(s.unread||[]).filter(n=>s.inventory[n]&&items[n])
  const msg=note?'<p class="note" role="status">'+note+'</p>':''
- const detail=it?`<div class="gearDetail">${itemArt(it.id)}<div><b style="color:${tierColors[it.tier]}">${it.name}</b> · ${tiers[it.tier]}<small>${it.desc} ${explain}</small>
- ${tab<5?'<small>'+(worn(it.id)?'빼면 ':'착용하면 ')+ability[tab]+' '+now[tab]+' → <b class="'+(change<0?'red':'improve')+'">'+after[tab]+(tab===4?'%':'')+'</b></small>':''}</div>
- <button class="gold" data-action="${tab===5?'eat':'wear'}:${it.id}">${tab===5?'먹기':worn(it.id)?'빼기':tab===6?'지니기':'착용'}</button></div>`:'<p>아직 없어요. 모험을 떠나 물건을 찾아보세요!</p>'
- return `<div class="gearHero"><canvas id="wearPreview" width="120" height="74" aria-label="지금 입은 모습과 바꾼 모습"></canvas><div><b>${jobs[s.job].name} ${level(s)}단계　${picture('coin')} ${s.gold}</b><small>공격 ${attr.atk} · 방어 ${attr.def} · 체력 ${attr.hp}</small><small>찾은 물건 ${s.found.length} / 120</small></div><button data-action="quick">자동 장착</button></div>
- <div class="categories">${[...kinds,'꾸미기'].map((v,i)=>'<button data-action="cat:'+i+'" class="'+(tab===i?'chosen':'')+'">'+v+'</button>').join('')}</div>
+ const detail=it?`<div class="gearDetail" aria-live="polite">${itemArt(it.id)}<div><b style="color:${tierColors[it.tier]}">${it.name}</b> · ${tiers[it.tier]}<small>${it.desc} ${explain}</small>
+ ${tab<5?'<small>'+(worn(it.id)?'빼면 ':'바꾸면 ')+ability[tab]+' '+now[tab]+' → <b class="'+(change<0?'red':'improve')+'">'+after[tab]+(tab===4?'%':'')+'</b>'+ (change===0?' · 같음':' <strong class="'+(change<0?'red':'improve')+'">'+(change>0?'+':'')+change+(tab===4?'%':'')+'</strong>')+'</small>':''}</div>
+ <button class="gold" data-action="${tab===5?'eat':'wear'}:${it.id}">${tab===5?'먹기':worn(it.id)?'빼기':tab===6?'지니기':'착용'}</button></div>`:'<p class="emptyBag">아직 없어요. 모험을 떠나 물건을 찾아보세요!</p>'
+ return `<div class="gearHero"><div class="compareLooks"><canvas id="wearPreview" width="120" height="74" aria-label="지금 입은 모습과 바꾼 모습"></canvas><span>지금</span><span>바꾸면</span></div><div><b>${jobs[s.job].name} ${level(s)}단계　${picture('coin')} ${s.gold}</b><small>공격 ${attr.atk} · 방어 ${attr.def} · 체력 ${attr.hp}</small><small>찾은 물건 ${s.found.length} / 120</small></div><button data-action="quick">자동 장착</button></div>
+ <div class="gearBar"><b>${[...kinds,'꾸미기'][tab]}${tab===7?'':' · '+box.length+'종'}</b>
+ ${fresh.length?'<button type="button" data-action="unseen">'+picture('spark')+' 새 물건 '+fresh.length+'개 보기</button>':'<span>가지고 있는 물건</span>'}</div>
+ <div class="categories">${[...kinds,'꾸미기'].map((v,i)=>'<button aria-pressed="'+(tab===i)+'" data-action="cat:'+i+'" class="'+(tab===i?'chosen':'')+'">'+v+(fresh.some(id=>items[id].slot===i)?'<i aria-label="새 물건">•</i>':'')+'</button>').join('')}</div>
  ${tab===7?`<div class="clothes">${styles.map((v,i)=>{
   const ok=[true,count(s)>=10,honours(s).length>=1,a.treasures.length>=6][i]
   return '<button class="'+(i===a.outfit?'chosen':'')+'" data-action="dress:'+i+'" '+(ok?'':'disabled')+'>'+v+'<small>'+(ok?(i===a.outfit?'입은 옷':'갈아입기'):['','낱말 열 개','한 마당 완료','숨은 보물 여섯 개'][i])+'</small></button>'
  }).join('')}</div>`:detail+
- '<div class="cupboard">'+sample.map(t=>'<button aria-label="'+t.name+'" title="'+t.name+'" data-action="item:'+t.id+'" class="'+(t===it?'chosen':'')+'">'+itemArt(t.id)+(worn(t.id)?'<i>✓</i>':s.unread?.includes(t.id)?'<i>새</i>':'')+(tab===5?'<small>×'+s.inventory[t.id]+'</small>':'')+'</button>').join('')+'</div>'+
+ '<div class="cupboard">'+sample.map(t=>'<button aria-pressed="'+(it===t)+'" aria-label="'+t.name+(worn(t.id)?' 착용 중':s.unread?.includes(t.id)?' 새 물건':'')+'" title="'+t.name+'" data-action="item:'+t.id+'" class="'+(t===it?'chosen':'')+'">'+itemArt(t.id)+(worn(t.id)?'<i>✓</i>':s.unread?.includes(t.id)?'<i>새</i>':'')+(tab===5?'<small>×'+s.inventory[t.id]+'</small>':'')+'</button>').join('')+'</div>'+
  (box.length>size?'<div class="gtoolbar"><button data-action="page:'+(pos-1)+'" '+(pos?'':'disabled')+'>‹</button>'+(pos+1)+' / '+Math.ceil(box.length/size)+'<button data-action="page:'+(pos+1)+'" '+(box.length>(pos+1)*size?'':'disabled')+'>›</button></div>':'')}
- ${msg}<p class="caption">왼쪽은 지금 모습, 오른쪽은 바꾼 모습이에요. 좋은 보상 장비는 바로 입어요.</p>
+ ${msg}<p class="caption">물건을 골라 능력과 모습을 비교해 보세요.</p>
  <span hidden id="proposed" data-gear="${preview.join(',')}"></span>`
 }
 export function dress(s:Adventure){

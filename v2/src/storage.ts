@@ -1,9 +1,9 @@
 import {Adventure,upgrade} from './game'
 import {catalog} from './data'
-const key='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
+const key='urimal.v32.'+catalog.version, lastEdition='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
 export let copied=0
 export let damaged=false
-export type Settings={calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
+export type Settings={arrows?:boolean,roomy?:boolean,trim?:boolean,calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
 export const settings:Settings={audio:false,selected:0,last:0,open:false,shore:false}
 export const slots:(Adventure|null)[]=Array(18).fill(null)
 let db:IDBDatabase|undefined
@@ -37,7 +37,8 @@ export async function restore(){
  let records=await copies(key)
  const moving=!records.length
  if(moving){
-  records=await copies(prior)
+  records=await copies(lastEdition)
+  if(!records.length)records=await copies(prior)
   if(!records.length)records=await copies(older)
  }
  if(!records.length)return
