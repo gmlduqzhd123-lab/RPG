@@ -1,0 +1,331 @@
+import {artIcon,character} from './actors'
+import {terrain,scenery,Can,newCanvas} from './terrain'
+import {pets,mobs,npcNames,areas,tasks} from './data'
+import {Expedition,alive,level,Target} from './game'
+import {clamp,W,H,Prop,Point,dist} from './world'
+type C=CanvasRenderingContext2D
+const tau=Math.PI*2
+const art=new Map<string,Can>()
+function sprite(k:string,n:number,z:number,active:boolean){
+ const id=k+','+n+','+z+','+active
+ let p=art.get(id)
+ if(!p){p=scenery(k,n,z,active);art.set(id,p)}
+ return p
+}
+const names=['모리','보리','솔아','상점','단비','별이','루','새봄','돌돌','낱말 도감']
+const cream='#fff5c2',ink='#141c36',yellow='#ffcf4c'
+function box(c:C,x:number,y:number,w:number,h:number,col:string){
+ c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
+}
+function oval(c:C,x:number,y:number,w:number,h:number,col:string,stroke=false,line=1){
+ c.beginPath();c.ellipse(Math.round(x),Math.round(y),w,h,0,0,tau)
+ if(stroke){c.lineWidth=line;c.strokeStyle=col;c.stroke()}
+ else{c.fillStyle=col;c.fill()}
+}
+function label(c:C,t:string,x:number,y:number,col=cream,sz=10,bg=true){
+ x=Math.round(x);y=Math.round(y)
+ c.font=`bold ${sz}px DungGeunMo, "Malgun Gothic", sans-serif`
+ c.textAlign='center';c.textBaseline='middle'
+ const w=Math.ceil(c.measureText(t).width/2)+4
+ if(bg){box(c,x-w,y-sz*.5-2,w*2,sz+5,'#10192bd6');box(c,x-w+1,y+sz*.5+2,w*2-2,1,'#090d21cc')}
+ else {c.lineWidth=2;c.strokeStyle=ink;c.strokeText(t,x,y)}
+ c.fillStyle=col;c.fillText(t,x,y)
+}
+function spark(c:C,x:number,y:number,col:string,r=2){
+ box(c,x-r,y,r*2+1,1,col);box(c,x,y-r,1,r*2+1,col)
+}
+function shadow(c:C,x:number,y:number,w:number){oval(c,x,y,w,Math.max(2,w*.28),'#13252d60')}
+function actor(c:C,key:string,n:number,x:number,y:number,scale=1,f=0,dir=0,gear?:number[]){
+ const a=character(key,n,f,dir,gear)
+ c.drawImage(a,Math.round(x-24*scale),Math.round(y-47*scale),Math.round(48*scale),Math.round(48*scale))
+}
+function fire(c:C,x:number,y:number,col:string,r:number){
+ const grad=c.createRadialGradient(x,y,0,x,y,r)
+ grad.addColorStop(0,col);grad.addColorStop(1,col+'00')
+ c.save();c.globalAlpha=.5;c.fillStyle=grad;c.fillRect(x-r,y-r,2*r,2*r);c.restore()
+}
+function questMark(c:C,x:number,y:number,t:number){
+ y=Math.floor(y+Math.sin(t*4)*2)
+ box(c,x-4,y-8,9,12,'#54352f');box(c,x-3,y-7,7,10,'#f7ac30');box(c,x-2,y-7,4,8,'#fff376')
+ box(c,x-3,y+5,7,6,'#54352f');box(c,x-2,y+6,5,4,'#ffde43');box(c,x-1,y+6,3,2,'#fff6c5')
+ spark(c,x-7,y-4,cream,1);spark(c,x+7,y+6,cream,1)
+}
+export class Painter{
+ x=0;y=0;w=0;h=0;cx=0;cy=0;zoom=1
+ lastZone=-1;flourish=false;ground:Can|null=null
+ map=newCanvas(150,100)
+ constructor(public g:Expedition){}
+ hitPoint(clientX:number,clientY:number):Point{return {x:clientX/this.zoom+this.x,y:clientY/this.zoom+this.y}}
+ prepare(c:C){
+  const g=this.g,s=g.s
+  if(!this.ground||g.zone!==this.lastZone||this.flourish!==(s.q===10)){
+   this.lastZone=g.zone;this.flourish=s.q===10;this.ground=terrain(s.zone,this.flourish)
+   const m=this.map.getContext('2d')!
+   m.drawImage(this.ground,0,0,150,100)
+   for(const p of g.world.props){
+    if(!['tree','crystal','market','house','mill','shrine'].includes(p.kind))continue
+    const big=['market','house','mill','shrine'].includes(p.kind)
+    oval(m,p.x*150/W,p.y*100/H,big?6:3,big?5:2,big?'#994e34':'#215443')
+   }
+  }
+  const width=c.canvas.width,height=c.canvas.height
+  this.zoom=Math.max(1.4,Math.min(4,Math.max(Math.min(width/496,height/302),Math.min(width/224,height/357))))
+  if(width/height>1.4)this.zoom=Math.max(1.3,Math.min(4,width/508,height/266))
+  const w=this.w=width/this.zoom,h=this.h=height/this.zoom
+  const off=height>width?0.52:0.544
+  this.x=Math.round(clamp(s.x-w*.49,-25,Math.max(-25,W+25-w)))
+  this.y=Math.round(clamp(s.y-h*off,-h*.13,Math.max(-h*.13,H+Math.max(32,h*.21)-h)))
+  this.cx=s.x-this.x;this.cy=s.y-this.y
+  c.imageSmoothingEnabled=false
+  c.save();c.scale(this.zoom,this.zoom);c.translate(-this.x,-this.y)
+  box(c,this.x,this.y,w+1,h+1,g.zone===4?'#191832':'#28624d')
+  c.drawImage(this.ground,0,0)
+  // Extend the forest beyond the playable edge.
+  const border=g.zone===4?'crystal':'tree'
+  if(this.y<50||this.y+h>H-50){
+   for(let x=0;x<W+60;x+=29){
+    for(let y=24;y>=this.y;y-=36)c.drawImage(sprite(border,0,g.zone,false),x-80,y-132)
+    for(let y=H+40;y<this.y+h+70;y+=30)c.drawImage(sprite(border,1,g.zone,false),x-80,y-132)
+   }
+  }
+  for(let y=45;y<H+100;y+=29){
+   if(this.x<0)c.drawImage(sprite(border,0,g.zone,false),-98,y-132)
+   if(this.x+w>W)c.drawImage(sprite(border,0,g.zone,false),W-63,y-132)
+  }
+ }
+ draw(c:C){
+  this.prepare(c)
+  const g=this.g,s=g.s,t=g.clock,z=s.zone,goal=g.goal()
+  const seen=(p:Point)=>p.x>this.x-88&&p.x<this.x+this.w+88&&p.y>this.y-26&&p.y<this.y+this.h+146
+  const rows:{y:number,fn:()=>void}[]=[]
+  const add=(y:number,fn:()=>void)=>rows.push({y,fn})
+  const matches=(p:Target)=>goal&&goal.kind===p.kind&&goal.n===p.n
+  if(z===2){
+   for(let i=0;i<95;i++){
+    const x=429+(i*823)%105,y=Math.floor(i*51+t*13)%H
+    if(i%7===0)spark(c,x,y,'#c7faff',1)
+    else box(c,x,y,i%5+1,1,'#94e7ff')
+   }
+   for(let i=0;i<15;i++){
+    if(i>1&&i<13&&s.q===4)continue
+    const x=405+i*10
+    box(c,x,283,11,74,'#5e3f3a');box(c,x+1,284,9,70,'#b17743');box(c,x+1,286,6,66,'#dc9e53')
+    box(c,x+2,304+(i%3)*4,2,22,'#c88a4b')
+    for(let y of [289,348]){
+     box(c,x+3,y,3,3,ink)
+     if(i%3===1){box(c,x-1,y-9,9,16,'#593438');box(c,x,y-8,7,12,'#a06438');box(c,x,y-8,7,4,'#efb76b')}
+    }
+   }
+   if(s.q>4)for(let y of [284,344]){
+    box(c,404,y,153,6,'#653737');box(c,405,y,151,2,'#f7c275')
+   }
+  }
+  if(z===4&&s.q<9){
+   for(let y=90;y<583;y+=16){box(c,510,y,4,14,'#a983f990');spark(c,512,y,'#ebafff')}
+  }
+  if(z===0){
+   // A flower for every ten different entries solved. Fill both beds from the inside out.
+   const blooms=Math.floor(s.rewarded.length/10)
+   for(const side of [-1,1]){
+    const left=side<0?410:475
+    box(c,left,253,42,37,'#597b36')
+    box(c,left+1,254,40,35,'#9b653c')
+    box(c,left+3,256,36,31,'#754939')
+    for(let i=0;i<50;i++){
+     const x=left+5+(i%5)*8,y=258+Math.floor(i/5)*3
+     if(2*i+(side===1?1:0)>=blooms){
+      box(c,x-1,y,3,1,'#a17848');continue
+     }
+     box(c,x-2,y-1,5,3,'#4e7e36')
+     box(c,x-1,y-2,2,3,'#9cc94a')
+     spark(c,x,y-3,['#ff839f','#ffbd57','#fff4de','#93e6fa','#da9cf8'][Math.floor(i/10)],2)
+     box(c,x,y-3,1,1,'#fff79d')
+    }
+   }
+   if(blooms===100)for(let i=0;i<12;i++)spark(c,417+i*8,240+16*Math.sin(t+i*13),sunshine,2)
+  }
+  if(s.q===10&&z===0){
+   for(let i=0;i<38;i++){
+    const x=315+i*8,y=249+Math.sin(i/4)*12
+    box(c,x,y,8,1,ink)
+    if(i%2===0){box(c,x,y,6,8,[yellow,'#fd6b82','#52ecff'][i%3]);fire(c,x,y,cream,13)}
+   }
+  }
+  for(let i=0;i<g.walk.length;i+=2){let p=g.walk[i];oval(c,p.x,p.y,2,2,'#6c533ea1');box(c,p.x-1,p.y-2,3,3,cream)}
+  for(const p of g.world.props){
+   if(!seen(p)||!g.visible(p)||p.kind==='bridge')continue
+   const a=g.pointOf(p),{x,y,n,kind}=a
+   if(matches(a))oval(c,x,y+2,18+Math.sin(t*5),7,'#fff498',true,1.7)
+   add(y,()=>{
+    const target=matches(a)
+    let top=28
+    if(kind==='npc'){
+     shadow(c,x,y,n?12:10)
+     actor(c,'npc',n,x,y-(Math.sin(2*t+n)>0?1:0),n?1.32:1.43)
+     label(c,names[n],x,y-(n?42:34),target?'#ffdf74':cream,9)
+     top=n?63:56
+    }else if(kind==='bread'||kind==='sheep'){
+     shadow(c,x,y,10)
+     actor(c,kind,0,x,y-2-Math.abs(Math.sin(t*5+n))*3,1.35,Math.floor(t*6)%4)
+     top=kind==='bread'?33:40
+    }else if(kind==='fairy'){
+     const yy=y-13+Math.sin(t*4+n)*4
+     fire(c,x,yy,'#ffff64',24);spark(c,x,yy,sunshine,5);box(c,x-2,yy-2,5,5,'#ffffdd')
+     }else if(kind==='lesson'){
+     const dy=y-25+Math.sin(t*3)*3
+     const earned=s.rewarded.filter(id=>Math.floor((Number(id)-1)/200)===z).length
+     shadow(c,x,y,12);fire(c,x,dy+7,'#fff675',23)
+     c.drawImage(artIcon('book'),x-12,dy,24,24)
+     spark(c,x+10,dy+2,cream,2)
+     label(c,earned===200?'완성!':a.name,x,y-39,'#fff698',9)
+    }else if(kind==='wood'){
+     shadow(c,x,y,13)
+     for(let i=0;i<3;i++){box(c,x-11,y-6-i*4,22,6,ink);box(c,x-10,y-5-i*4,20,4,'#e7974d');box(c,x-10,y-5-i*4,18,1,'#ffda89')}
+     spark(c,x+9,y-18,cream)
+    }else if(kind==='switch'||kind==='echo'){
+     let ready=s.q>(kind==='switch'?6:8)||s.done.includes(n)&&s.q===(kind==='switch'?6:8)
+     const color=ready?'#8ff99b':['#ffb554','#8ae9ff','#ed9bff'][n]
+     shadow(c,x,y,12);box(c,x-8,y-16,16,17,ink);box(c,x-6,y-14,12,12,'#77718b')
+     fire(c,x,y-18,color,17)
+     for(let j=-9;j<=9;j++){let a=Math.floor((10-Math.abs(j))*.69);box(c,x-a,y-23+j,a*2+1,1,color)}
+     spark(c,x-1,y-24,cream)
+     label(c,ready?'완료':kind==='switch'?String(n+1):a.name,x,y-42,color,11)
+     top=63
+    }else{
+     const active=kind==='chest'?s.opened.includes(n):s.q===10
+     const pic=sprite(kind,n,z,active)
+     c.save()
+     if(['tree','shrine','house','mill','crystal'].includes(kind)&&s.y<y&&s.y>y-90&&Math.abs(s.x-x)<(kind==='house'?62:38))c.globalAlpha=.53
+     c.drawImage(pic,Math.round(x)-80,Math.round(y)-132)
+     if(kind==='mill'){
+      c.save();c.translate(x,y-68)
+      c.rotate(Math.PI/4+(s.q>6||s.q===6&&s.done.includes([1,0,2][n])?t*.9:0))
+      for(let k=0;k<4;k++){
+       c.rotate(Math.PI/2);box(c,-2,-48,4,50,'#633043')
+       box(c,0,-47,12,33,'#91483a');box(c,1,-46,10,31,'#fff3b9')
+       for(let j=-44;j<-16;j+=7)box(c,0,j,12,1,'#da9054')
+      }
+      oval(c,0,0,6,6,ink);oval(c,0,0,4,4,yellow);c.restore()
+     }
+     if(kind==='house'){
+      for(let i=0;i<4;i++){
+       const tt=(i*9+Math.floor(t*10))%36
+       oval(c,x+30+Math.sin(t+tt/9)*4,y-104-tt,3+tt/10,3+tt/14,'#fffee564')
+      }
+     }
+     if(kind==='lamp')fire(c,x,y-34,'#ffcb50',20)
+     if(kind==='chest'&&!active)spark(c,x-5,y-22,cream,Math.round(2+Math.sin(t*4)))
+     if(kind==='east'||kind==='west'){
+      label(c,(kind==='west'?'‹ ':'')+p.name+(kind==='east'?' ›':''),x,y-49,cream,10);top=68
+     }
+     c.restore()
+    }
+    if(target)questMark(c,x,y-top,t)
+   })
+  }
+  if(z===2&&s.q===4&&s.done.length===3)questMark(c,394,290,t)
+  if(s.q===2&&z===1){
+   s.done.forEach((k,i)=>{
+    const pos=g.trail[6+i*7]??{x:s.x-(i+1)*19,y:s.y+10}
+    add(pos.y,()=>{shadow(c,pos.x,pos.y,9);actor(c,'sheep',0,pos.x,pos.y,1,g.moving?Math.floor(t*8)%4:0)})
+   })
+  }
+  for(const e of g.monsters.filter(alive)){
+   const {x,y,n}=e
+   if(!seen(e))continue
+   const m=mobs[n],boss=n===8,scl=boss?3.7:1.54
+   if(e.wind>0){
+    oval(c,e.target.x,e.target.y,e.radius,e.radius,'#ff433988')
+    oval(c,e.target.x,e.target.y,e.radius,e.radius,'#ff5749',true,2)
+    oval(c,e.target.x,e.target.y,e.radius*Math.min(e.wind,1),e.radius*Math.min(e.wind,1),'#ffe09a',true,1.4)
+    label(c,'!',e.target.x,e.target.y,'#fff2a6',16,false)
+   }
+   add(y,()=>{
+    shadow(c,x,y,11*scl)
+    const fly=m.shape==='bat'||m.shape==='slime'
+    const jump=boss&&e.wind>0?18*Math.sin(e.wind*Math.PI/1.1):0
+    const yy=y-(fly?Math.abs(Math.sin(t*4+e.hue))*5:0)-jump
+    c.save()
+    if(e.flash>0)c.globalAlpha=.53
+    actor(c,'mob',n,x,yy,scl,Math.floor(t*4)%2)
+    c.restore()
+    const top=yy-(boss?88:35),w=boss?72:30
+    if(!boss&&(g.lastTarget===e||matches({x,y,n:e.uid,kind:'enemy',name:''})))label(c,m.name,x,top-9,'#ffe7cc',9)
+    box(c,x-w/2-1,top,w+2,5,ink);box(c,x-w/2,top+1,w*e.hp/m.hp,3,boss?'#cf7bfa':'#fb675e')
+    if(g.goal()?.kind==='enemy'&&goal?.n===e.uid&&!boss)questMark(c,x,top-29,t)
+   })
+  }
+  if(s.pet>=0){
+   const p=g.partner
+   add(p.y,()=>{
+    shadow(c,p.x,p.y,9)
+    actor(c,pets[s.pet].key,0,p.x,p.y-(s.pet===2?9:1)-Math.abs(Math.sin(t*4))*2,1.14,Math.floor(t*4)%4)
+   })
+  }
+  for(let p of g.drops){
+   c.drawImage(artIcon('coin'),p.x-6,p.y-12+Math.sin(t*6)*3,12,12)
+   spark(c,p.x-7,p.y-15,cream)
+  }
+  add(s.y,()=>{
+   shadow(c,s.x,s.y,17)
+   if(s.boost===s.q+1)for(let j=0;j<3;j++)spark(c,s.x+Math.cos(t*2+j*2.09)*20,s.y-5+Math.sin(t*2+j*2.09)*6,cream,1)
+   if(g.invuln>.7)oval(c,s.x,s.y-11,20,21,'#fff3aa9f',true)
+   const f=g.moving?Math.floor(t*(g.sneaking?6:10))%4:0
+   const l=t-g.attackAt<.18&&s.attackCount?Math.sin((t-g.attackAt)*17)*4:0
+   const xx=s.x+Math.cos(g.attackAngle)*l,yy=s.y+Math.sin(g.attackAngle)*l
+   actor(c,'hero',s.job,xx,yy-(g.moving?0:Math.floor(Math.sin(t*3))),1.04,f,g.direction,s.gear)
+   if(g.shine>0)fire(c,xx,yy-15,'#ff6331',27)
+   if(g.sneaking)label(c,'사뿐사뿐',s.x,s.y-48,cream,10)
+  })
+  rows.sort((a,b)=>a.y-b.y).forEach(a=>a.fn())
+  for(const b of g.balls){
+   fire(c,b.x,b.y,b.col,11);oval(c,b.x,b.y,5,5,b.col);spark(c,b.x,b.y,cream,3)
+  }
+  this.fx(c)
+  // Drifting petal pixels and cave lights.
+  for(let i=0;i<44;i++){
+   const x=this.x+(i*137+t*7)%(this.w+25),y=this.y+(i*63+t*4+Math.sin(t+i)*4)%(this.h+20)
+   if(z===4||s.q===10){
+    if(Math.sin(t*2+i)>0)spark(c,x,y,z===4?'#b2aeff':'#fff0b6',1)
+   }else box(c,x,y,2,1,i%3?'#fff4b698':'#ffb587dc')
+  }
+  c.restore()
+  if(goal&&!g.stopped)this.pointer(c,goal)
+ }
+ pointer(c:C,p:Point){
+  const dx=p.x-this.g.s.x,dy=p.y-this.g.s.y,l=Math.hypot(dx,dy)
+  if(l<73)return
+  const a=Math.atan2(dy,dx),r=37
+  c.save();c.scale(this.zoom,this.zoom)
+  c.translate(this.cx+Math.cos(a)*r,this.cy-10+Math.sin(a)*r)
+  c.rotate(a)
+  c.beginPath();c.moveTo(7,0);c.lineTo(-4,-6);c.lineTo(-2,0);c.lineTo(-4,6);c.closePath()
+  c.strokeStyle='#644226';c.lineWidth=2;c.stroke();c.fillStyle='#ffe163';c.fill()
+  c.restore()
+ }
+ fx(c:C){
+  for(let e of this.g.effects){
+   const k=1-e.t/e.max,x=e.x,y=e.y,r=e.rad
+   c.save();c.globalAlpha=Math.min(1,2*(1-k))
+   if(e.kind==='text')label(c,e.str,x,y-18*k,e.color,13,false)
+   if(e.kind==='ring'){oval(c,x,y,r*(.35+.65*k),r*(.35+.65*k),e.color,true,3*(1-k)+.4)}
+   if(e.kind==='slash'){
+    c.strokeStyle=e.color;c.lineWidth=6*(1-k)+1
+    c.beginPath();c.arc(x,y,r*(.75+.25*k),e.angle-1.68+k*1.5,e.angle+.5+k*1.5);c.stroke()
+    c.lineWidth=2;c.strokeStyle='#fff';c.stroke()
+   }else if(e.kind==='bolt'){
+    const a=x+Math.cos(e.angle)*r*k,b=y+Math.sin(e.angle)*r*k
+    oval(c,a,b,5,5,e.color);spark(c,a,b,cream,3)
+   }else if(e.kind==='meteor'){
+    for(let i=-1;i<=1;i++)spark(c,x+20*i+(1-k)*28,y-(1-k)*125,e.color,7)
+   }else if(e.kind==='burst'){
+    for(let i=0;i<14;i++){
+     const a=i*2.4,l=(.38+i%4*.17)*r*Math.sqrt(k)
+     spark(c,x+Math.cos(a)*l,y+Math.sin(a)*l,e.color,i%3?1:3)
+    }
+   }
+   c.restore()
+  }
+ }
+}
+const sunshine='#fff8b2'

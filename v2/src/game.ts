@@ -1,0 +1,486 @@
+import {areas,minQuest,items,mobs,tasks,words,jobs,pets,kinds} from './data'
+import {walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
+export type Phase='field'|'word'|'prize'|'ending'
+export type Adventure={
+ job:number,zone:number,x:number,y:number,hp:number,xp:number,gold:number,
+ inventory:number[],gear:number[],pet:number,q:number,done:number[],opened:number[],visited:number[],
+ phase:Phase,auto:boolean,easy:boolean,rewarded:string[],wordLog:Record<string,number>,mistakes:string[],mastered:string[],
+ seen:number[],boost:number,lastSaved:number,loss:number,found:number[],attackCount:number
+}
+export function createSave(job:number):Adventure{
+ const inventory=new Array(items.length).fill(0)
+ inventory[0]=1;inventory[10]=1;inventory[25]=5;inventory[26]=2
+ return {job,zone:0,...home,hp:jobs[job].hp,xp:0,gold:35,inventory,gear:[0,-1,10,-1,-1],pet:-1,q:0,done:[],opened:[],visited:[0],phase:'field',auto:true,easy:false,rewarded:[],wordLog:{},mistakes:[],mastered:[],seen:[],boost:0,lastSaved:0,loss:0,found:[0,10,25,26],attackCount:0}
+}
+export function valid(s:any,job:number):s is Adventure{
+ return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=10&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
+ s.inventory?.length===items.length&&s.gear?.length===5&&s.gear.every((id:number,i:number)=>id===-1||items[id]?.slot===i)&&
+ ['field','word','prize','ending'].includes(s.phase)&&Array.isArray(s.rewarded)&&Array.isArray(s.done)&&Array.isArray(s.seen)&&Array.isArray(s.mastered)&&Array.isArray(s.mistakes)&&Array.isArray(s.found)&&Array.isArray(s.visited)&&Array.isArray(s.opened)&&s.wordLog!=null
+}
+export const level=(s:Adventure)=>Math.min(10,1+Math.floor(s.xp/100))
+export function attributes(s:Adventure){
+ const [a,h,d,feet,bonus]=s.gear.map(id=>items[id]?.value||0),lv=level(s)-1,j=jobs[s.job]
+ return {hp:j.hp+lv*10+h,atk:j.atk+lv*2+a+(s.boost===s.q+1?6:0),def:d,speed:99+feet+(s.boost===s.q+1?20:0)+(s.pet===1?25:0),special:1+bonus*.01}
+}
+export function experience(s:Adventure,n:number){const lv=level(s);s.xp=Math.min(900,s.xp+n);if(level(s)>lv)s.hp=attributes(s).hp}
+export function acquire(s:Adventure,id:number,amount=1){
+ if(id<25&&s.inventory[id]){s.gold+=Math.floor(items[id].cost/2);return}
+ s.inventory[id]+=amount
+ if(!s.found.includes(id))s.found.push(id)
+}
+export function wear(s:Adventure,id:number){
+ if(!s.inventory[id]||id>=25)return
+ const k=items[id].slot
+ s.gear[k]=s.gear[k]===id?-1:id
+ s.hp=Math.min(s.hp,attributes(s).hp)
+}
+export function best(s:Adventure){
+ for(let k=0;k<5;k++){
+  const it=items.filter(i=>i.slot===k&&s.inventory[i.id]).at(-1)
+  if(it&&s.gear[k]!==it.id)wear(s,it.id)
+ }
+}
+export function buy(s:Adventure,id:number){
+ const it=items[id]
+ if(!it||s.gold<it.cost||id<25&&s.inventory[id])return false
+ s.gold-=it.cost;acquire(s,id);return true
+}
+export const taskOf=(s:Adventure)=>tasks[s.q]
+export function learn(s:Adventure,id:number,ok:boolean){
+ const w=words[id].id
+ if(!ok){
+  if(!s.mistakes.includes(w))s.mistakes.push(w)
+  s.wordLog[w]=0;s.mastered=s.mastered.filter(v=>v!==w);return
+ }
+ if(!s.rewarded.includes(w)){
+  s.rewarded.push(w);s.gold+=2
+  if(s.rewarded.length%10===0){acquire(s,27);s.hp=attributes(s).hp}
+ }
+ s.wordLog[w]=(s.wordLog[w]||0)+1
+ if(!s.mastered.includes(w))s.mastered.push(w)
+ s.mistakes=s.mistakes.filter(v=>v!==w)
+}
+export function earn(s:Adventure){
+ if(s.phase!=='word'||!taskOf(s))return
+ const q=taskOf(s)
+ acquire(s,q.reward);s.gold+=24+2*s.q
+ const item=items[q.reward]
+ if(item.slot<5&&q.reward>s.gear[item.slot])wear(s,q.reward)
+ experience(s,100);s.hp=attributes(s).hp;s.q++
+ if(s.q===1)s.pet=0
+ s.phase='prize';s.done=[];s.loss=0
+}
+type Enemy=Point&{origin:Point,uid:number,n:number,hp:number,wind:number,wait:number,target:Point,radius:number,dead:number,flash:number,phase:number,hue:number,summoned:boolean}
+type Ball=Point&{enemy:Enemy,damage:number,col:string,ttl:number,skill:boolean}
+type Drop=Point&{amount:number,item:number,ttl:number}
+export type Target=Point&{kind:string,n:number,name:string}
+type Effect=Point&{kind:string,color:string,str:string,t:number,max:number,rad:number,angle:number}
+export type Notice=(type:string,msg?:string,n?:number)=>void
+export const alive=(e:Enemy)=>e.hp>0
+export const hname=(e:Enemy)=>mobs[e.n].name
+const near=(p:Point,arr:Target[])=>arr.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0]
+const enemyMark=(e:Enemy):Target=>({kind:'enemy',name:hname(e),n:e.uid,x:e.x,y:e.y})
+export class Expedition {
+ s:Adventure
+ notify:Notice
+ monsters:Enemy[]=[]
+ balls:Ball[]=[]
+ drops:Drop[]=[]
+ effects:Effect[]=[]
+ clock=0
+ seq=0
+ cd=[0,0,0,0,0]
+ walk:Point[]=[]
+ tracking:Target|undefined
+ following=false
+ partner:Point={...home}
+ invuln=0
+ shine=0
+ petTimer=0
+ moving=false
+ direction=0
+ attackAt=0
+ attackAngle=0
+ trail:Point[]=[]
+ startled=0
+ sneaking=false
+ lastTarget:Enemy|undefined
+ stopped=false
+ held=false
+ constructor(s:Adventure,notify:Notice){
+  this.s=s;this.notify=notify
+  this.initZone()
+ }
+ get world(){return worlds[this.s.zone]}
+ get boss(){return this.monsters.find(e=>e.n===8&&alive(e))}
+ get a(){return attributes(this.s)}
+ get job(){return jobs[this.s.job]}
+ get zone(){return this.s.zone}
+ get fight(){return [3,7,9].includes(this.s.q)&&taskOf(this.s).zone===this.zone}
+ get task(){return taskOf(this.s)}
+ spawn(n:number,x:number,y:number,summoned=false){
+  const e:Enemy={n,x,y,uid:++this.seq,origin:{x,y},hp:mobs[n].hp,dead:0,wind:0,wait:.8,target:{x,y},radius:0,phase:0,hue:Math.random()*10,flash:0,summoned}
+  this.monsters.push(e);return e
+ }
+ cancel(){this.walk=[];this.tracking=undefined;this.following=false}
+ initZone(){
+  const s=this.s
+  this.cancel();this.drops=[];this.effects=[];this.balls=[];this.monsters=[]
+  this.seq=0;this.lastTarget=undefined;this.held=false;this.shine=0;this.sneaking=false
+  for(const a of this.world.spawns){
+   if(a.n===8&&(s.q!==9||s.phase==='word'))continue
+   this.spawn(a.n,a.x,a.y)
+  }
+  this.partner={x:s.x-19,y:s.y+7};this.invuln=1.2;this.trail=[]
+ }
+ travel(z:number,fast=false){
+  const s=this.s
+  if(z<0||z>4)return
+  if(s.q<minQuest[z]){this.msg('지금 임무를 마치면 '+areas[z]+'에 갈 수 있어요.');return}
+  if(fast&&!s.visited.includes(z))return
+  const next=entry(z,fast||z>this.zone)
+  s.x=next.x;s.y=next.y;s.zone=z
+  if(!s.visited.includes(z))s.visited.push(z)
+  if(!z)s.hp=this.a.hp
+  this.initZone()
+  this.notify('zone',areas[z]);this.mark()
+ }
+ mark(){this.notify('save')}
+ msg(m:string){this.notify('message',m)}
+ effect(kind:string,x:number,y:number,color:string,str='',rad=20,duration=.55,angle=0){
+  this.effects.push({kind,x,y,color,str,rad,t:duration,max:duration,angle})
+ }
+ float(p:Point,str:string,color='#fff4b8'){this.effect('text',p.x,p.y-26,color,str,0,.8)}
+ // Targets are resolved from the same geometry used for collision and guide paths.
+ visible(p:Prop){
+  const s=this.s
+  switch(p.kind){
+   case 'sheep':case 'bread':case 'wood':case 'fairy':
+    return s.q==={sheep:2,bread:1,wood:4,fairy:5}[p.kind]&&!s.done.includes(p.n)
+   case 'npc':return !(p.n===7&&s.zone===0&&s.q>1)&&!(p.n===0&&s.pet===0)
+   default:return true
+  }
+ }
+ pointOf(p:Prop):Target{
+  let {x,y,kind,n,name}=p
+  if(kind==='bread'||kind==='sheep'){
+   const t=this.clock*(kind==='bread'?1.6:.69)+n*1.44
+   x+=Math.sin(t)*(kind==='bread'?17:7);y+=Math.cos(t)*9
+  }
+  if(kind==='bridge'){x=394;y=320;name='다리 고치기'}
+  return {x,y,kind,n,name}
+ }
+ interactables(){
+  const s=this.s
+  return this.world.props.filter(p=>this.visible(p)&&p.name&&
+  (p.kind!=='bridge'||s.q===4)&&
+  (p.kind!=='switch'||s.q===6)&&(p.kind!=='echo'||s.q===8)&&
+  (p.kind!=='chest'||!s.opened.includes(p.n))).map(p=>this.pointOf(p))
+ }
+ goal():Target|undefined{
+  const s=this.s,q=this.task
+  if(!q||s.phase!=='field')return
+  const list=this.interactables()
+  if(q.zone!==this.zone)return list.find(p=>p.kind===(this.zone<q.zone?'east':'west'))
+  if(this.fight){
+   const enemy=this.monsters.filter(m=>alive(m)&&(s.q!==9||m.n===8)).map(enemyMark)
+   return near(s,enemy)
+  }
+  const kind=['npc','bread','sheep','enemy','wood','fairy','switch','enemy','echo','enemy'][s.q]
+  if(s.q===2&&s.done.length>=q.count)return list.find(p=>p.kind==='npc'&&p.n===2)
+  if(s.q===4&&s.done.length>=q.count)return list.find(p=>p.kind==='bridge')
+  return near(s,list.filter(p=>p.kind===kind&&(s.q!==0||p.n===0)&&(!['echo','switch'].includes(kind)||p.n===s.done.length)))
+ }
+ adjacent(){
+  const t=this.goal(),s=this.s
+  if(t&&t.kind!=='enemy'&&dist(s,t)<40)return t
+  return near(s,this.interactables().filter(p=>dist(p,s)<40))
+ }
+ guide(){
+  if(this.following){this.cancel();return}
+  const t=this.goal()
+  if(t)this.headFor(t,true)
+  else if(this.s.q===10)this.travel(0,true)
+  else this.msg('잠시 뒤 새 몬스터가 나타나요.')
+ }
+ headFor(t:Target,following=false){
+  this.walk=route(this.zone,this.s,t,this.s.q)
+  this.tracking=t;this.following=following
+  if(this.s.q===0&&t.kind==='npc'&&t.n===0)this.sneaking=true
+ }
+ tap(p:Point){
+  const list=this.interactables(),m=near(p,this.monsters.filter(alive).map(enemyMark))
+  const hit=list.filter(o=>Math.abs(o.x-p.x)<23&&p.y>o.y-39&&p.y<o.y+13).sort((a,b)=>dist(a,p)-dist(b,p))[0]
+  this.cancel()
+  if(hit)this.headFor(hit)
+  else if(m&&Math.abs(m.x-p.x)<24&&p.y>=m.y-48&&p.y<=m.y+12)this.headFor(m)
+  else{
+   this.walk=route(this.zone,this.s,p,this.s.q)
+   const a=this.walk.at(-1)
+   if(a)this.effect('ring',a.x,a.y,'#fff8b2','',12,.45)
+  }
+ }
+ next(){
+  const s=this.s
+  if(s.phase!=='prize')return
+  if(s.q===10){s.phase='ending';this.travel(0,true);this.notify('ending')}
+  else{
+   s.phase='field'
+   if(s.q===9&&this.zone===4&&!this.boss)this.spawn(8,711,329)
+   this.notify('field');this.mark()
+  }
+ }
+ complete(){
+  if(!this.task||this.s.phase!=='field')return
+  this.cancel();this.sneaking=false;this.s.phase='word';this.notify('word');this.mark()
+ }
+ interact(t=this.adjacent()){
+  const s=this.s,q=this.task
+  if(!t){this.msg('가까이 가서 말을 걸어 보세요.');return}
+  if(dist(s,t)>44){this.headFor(t);return}
+  this.cancel()
+  const {kind,n}=t
+  if(kind==='east'||kind==='west'){this.travel(n);return}
+  if(kind==='npc'){
+   if(s.q===0&&n===0){
+    if(!this.sneaking){this.notify('sneak');return}
+    this.complete();return
+   }
+   if(s.q===2&&n===2&&s.done.length>=3){this.complete();return}
+   this.notify(n===3?'shop':n===9?'book':'talk',undefined,n);return
+  }
+  if(kind==='lesson'){this.notify('lesson',undefined,n);return}
+  if(kind==='chest'){
+   if(s.opened.includes(n))return
+   s.opened.push(n);s.gold+=18
+   const gift=[5,15,20,12,17,23][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
+  }
+  if(!q||s.phase!=='field')return
+  if(kind==='bridge'){
+   if(s.done.length<3)this.msg('강가에서 널빤지 세 개를 먼저 찾아요.')
+   else this.complete()
+   return
+  }
+  if(kind==='echo'||kind==='switch'){
+   if(n!==s.done.length){
+    this.msg((kind==='echo'?'해 → 달 → 별':'1 → 2 → 3')+' 순서예요. 켠 곳은 그대로예요.');return
+   }
+  }
+  if(['bread','sheep','wood','fairy','echo','switch'].includes(kind)&&!s.done.includes(n)){
+   s.done.push(n)
+   this.effect('burst',t.x,t.y-13,'#ffeb7d','',20);this.notify('ping')
+   if(s.done.length>=q.count){
+    if(kind==='sheep')this.msg('이제 양치기 솔아에게 데려가요!')
+    else if(kind==='wood')this.msg('널빤지 세 개를 모았어요. 다리로 가요!')
+    else this.complete()
+   }else this.msg(t.name+' · '+s.done.length+' / '+q.count)
+   this.mark()
+  }
+ }
+ move(p:Point,dx:number,dy:number){
+  if(walkable(this.zone,p.x+dx,p.y,this.s.q))p.x+=dx
+  if(walkable(this.zone,p.x,p.y+dy,this.s.q))p.y+=dy
+ }
+ navigate(dt:number,vx:number,vy:number){
+  const s=this.s
+  if(vx||vy)this.cancel()
+  let focus=this.tracking
+  if(focus){
+   const m=focus.kind==='enemy'?this.monsters.find(e=>e.uid===focus!.n&&alive(e)):null
+   const obj=m?enemyMark(m):this.interactables().find(p=>p.kind===focus!.kind&&p.n===focus!.n)
+   if(!obj){this.cancel();return}
+   const range=m?this.job.reach*.78:28
+   if(dist(s,obj)<range){
+    this.cancel();this.moving=false
+    if(m)this.attack(0,m)
+    else this.interact(obj)
+    return
+   }
+   if(!this.walk.length||dist(obj,focus)>14){
+    this.walk=route(this.zone,s,obj,s.q);this.tracking=obj
+    if(!this.walk.length){this.cancel();return}
+   }
+  }
+  while(this.walk.length&&dist(this.walk[0],s)<3)this.walk.shift()
+  const next=this.walk[0]
+  if(next){vx=next.x-s.x;vy=next.y-s.y}
+  let len=Math.hypot(vx,vy)
+  this.moving=len>.05
+  if(!this.moving)return
+  const speed=Math.min(next?len:1e3,dt*this.a.speed*(this.sneaking?.51:1))
+  const before={x:s.x,y:s.y}
+  this.direction=Math.abs(vx)>Math.abs(vy)?vx<0?1:3:vy<0?2:0
+  this.move(s,vx/len*speed,vy/len*speed)
+  if(next&&dist(s,before)<.01){
+   this.cancel();this.msg('조금 옆으로 움직인 뒤 다시 길을 찾아요.')
+  }
+  if(!this.trail.length||dist(this.trail[0],s)>4){this.trail.unshift(before);if(this.trail.length>42)this.trail.pop()}
+  if(this.sneaking&&!this.tracking&&this.s.q!==0)this.sneaking=false
+ }
+ nearest(range:number){
+  return this.monsters.filter(e=>alive(e)&&dist(this.s,e)<=range).sort((a,b)=>dist(this.s,a)-dist(this.s,b))[0]
+ }
+ attack(index=0,aim?:Enemy){
+  const s=this.s,j=this.job
+  if(this.cd[index]>0||s.phase!=='field'||this.stopped)return
+  if(index===4){this.eat();return}
+  if(index>0&&level(s)<[0,3,5,7][index])return
+  const target=aim??this.nearest(index?211:j.reach+7)
+  const theta=target?Math.atan2(target.y-s.y,target.x-s.x):[Math.PI/2,Math.PI,-Math.PI/2,0][this.direction]
+  const a=this.a
+  this.attackAt=this.clock;this.attackAngle=theta;s.attackCount++
+  if(target){this.lastTarget=target;this.direction=Math.cos(theta)<0?1:3}
+  this.cd[index]=index===0?j.cool*(s.pet===1?.84:1):[0,4,3.5,9][index]
+  this.notify('swing')
+  if(index===0){
+   if(s.job===0){
+    this.effect('slash',s.x,s.y-9,'#fff1a1','',55,.22,theta)
+    for(const m of this.monsters.slice())if(alive(m)&&dist(s,m)<j.reach+7&&Math.cos(Math.atan2(m.y-s.y,m.x-s.x)-theta)>-.38)this.hit(m,a.atk)
+   }else if(target){
+    this.balls.push({x:s.x,y:s.y-12,enemy:target,damage:a.atk,col:s.job===1?'#db97ff':'#9bffb1',ttl:1.4,skill:false})
+   }else this.effect('bolt',s.x,s.y-15,j.hex,'',j.reach,.38,theta)
+   return
+  }
+  if(index===2){
+   const dir=this.moving?[Math.PI/2,Math.PI,-Math.PI/2,0][this.direction]:target?theta+Math.PI:theta
+   this.cancel()
+   for(let i=0;i<19;i++){this.move(s,Math.cos(dir)*4,Math.sin(dir)*4);if(i%4===0)this.effect('burst',s.x,s.y-5,'#acf3ff','',12,.35)}
+   this.invuln=1;return
+  }
+  let radius=index===3?171:s.job===0?94:s.job===1?84:122
+  const center=index===1&&s.job===1&&target?target:s
+  if(index===1&&s.job===0)this.invuln=2
+  if(index===1&&s.job===2)this.heal(Math.round(a.hp*.35))
+  if(index===3){this.invuln=1.4;this.heal(Math.round(a.hp*.16))}
+  const color=index===3?'#ffe170':j.hex
+  this.effect('ring',center.x,center.y-8,color,'',radius,.56)
+  this.effect('burst',center.x,center.y-8,color,'',radius,.52)
+  if(s.job===1)this.effect('meteor',center.x,center.y-8,color,'',radius,.48)
+  if(s.job===0)this.effect('slash',s.x,s.y-9,'#fff8b7','',radius,.32,theta+Math.PI)
+  for(let m of this.monsters.slice())if(alive(m)&&dist(center,m)<=radius)this.hit(m,Math.ceil(a.atk*a.special*(index===3?3.6:[2.3,2.9,1.9][s.job])))
+ }
+ eat(id=-1){
+  const s=this.s
+  if(this.cd[4]>0){this.msg('간식은 잠시 뒤에 먹을 수 있어요.');return false}
+  if(s.hp>=this.a.hp){this.msg('체력이 가득 찼어요.');return false}
+  if(id<0)id=items.find(it=>it.slot===5&&s.inventory[it.id])?.id??-1
+  if(id<25||!s.inventory[id]){this.msg('가방에 간식이 없어요. 마을 상점을 찾아가요.');return false}
+  s.inventory[id]--;this.heal(items[id].value);this.cd[4]=1.5;this.mark();return true
+ }
+ heal(n:number){
+  const s=this.s,gain=Math.min(this.a.hp-s.hp,n)
+  if(gain<=0)return
+  s.hp+=gain;this.float(s,'+'+gain,'#adff9b')
+ }
+ hit(m:Enemy,dmg:number){
+  const s=this.s
+  if(!alive(m)||s.phase!=='field')return
+  if(s.easy)dmg=Math.ceil(dmg*1.25)
+  m.hp=Math.max(0,m.hp-dmg);m.flash=.12;this.lastTarget=m
+  this.float(m,'−'+dmg);this.effect('burst',m.x,m.y-12,'#fff5c2','',16,.21)
+  if(s.job===2)this.heal(2)
+  if(m.n===8&&alive(m)){
+   if(m.phase===0&&m.hp<mobs[8].hp*.75){
+    m.phase=1;this.msg('꿀꺽이가 작은 말랑이들을 불렀어요!')
+    this.spawn(0,626,232,true);this.spawn(0,777,399,true)
+   }
+   if(m.phase===1&&m.hp<mobs[8].hp*.5){m.phase=2;this.msg('더 큰 점프가 와요. 빨간 원 밖으로!')}
+   if(m.phase===2&&m.hp<mobs[8].hp*.25){m.phase=3;this.msg('마지막 힘! 점프가 빨라졌어요.')}
+  }
+  if(m.hp>0)return
+  m.dead=10;m.wind=0;this.notify('ping')
+  if(!s.seen.includes(m.n))s.seen.push(m.n)
+  const previous=level(s)
+  experience(s,mobs[m.n].xp);if(level(s)!==previous)this.msg('레벨 '+level(s)+' 달성!')
+  const count=3+this.zone*2
+  this.drops.push({x:m.x,y:m.y,ttl:13,amount:count,item:Math.random()<.33?25+Math.max(0,this.zone-1):-1})
+  if(this.fight&&(s.q!==9||m.n===8)){
+   s.done.push(m.n)
+   if(s.done.length>=this.task.count){
+    this.collectAll();this.complete()
+   }
+  }
+  this.mark()
+ }
+ collectAll(){for(let i=0;i<this.drops.length;i++){const d=this.drops[i];this.s.gold+=d.amount;if(d.item>=0)acquire(this.s,d.item)}this.drops=[]}
+ hurt(n:number){
+  if(this.invuln>0||this.s.phase!=='field')return
+  const s=this.s
+  const v=Math.max(1,Math.round(n*(s.easy?.44:1)*(s.loss>=2?.6:1))-this.a.def)
+  s.hp=Math.max(0,s.hp-v);this.invuln=.64;this.shine=.25
+  this.float(s,'−'+v,'#ff987e');this.notify('hurt')
+  if(!s.hp){
+   s.loss++;s.hp=this.a.hp
+   Object.assign(s,entry(s.zone));this.initZone()
+   this.notify('rest');this.mark()
+  }
+ }
+ monsterTick(m:Enemy,dt:number){
+  const s=this.s
+  if(!alive(m)){
+   m.dead-=dt
+   if(m.dead<=0&&!m.summoned&&m.n!==8&&dist(m.origin,s)>70){
+    m.hp=mobs[m.n].hp;m.x=m.origin.x;m.y=m.origin.y;m.wait=1
+   }
+   return
+  }
+  m.wait-=dt;m.flash-=dt
+  const info=mobs[m.n],isBoss=m.n===8
+  if(m.wind>0){
+   m.wind-=dt
+   if(m.wind<=0){
+    if(isBoss||m.n===0){
+     if(walkable(this.zone,m.target.x,m.target.y,s.q))Object.assign(m,m.target)
+    }
+    this.effect('ring',m.target.x,m.target.y,'#ff8269','',m.radius,.32)
+    if(dist(s,m.target)<m.radius)this.hurt(info.atk)
+    m.wait=isBoss?(m.phase===3?.48:1.2):1.29
+   }
+   return
+  }
+  const distance=dist(s,m)
+  const following=distance<(isBoss?221:125)||m.hp<info.hp||m.summoned
+  if(following&&m.wait<=0&&distance<info.reach+(isBoss?75:0)){
+   m.wind=isBoss?(m.phase===3?.75:1.1):.8;m.radius=isBoss?(m.phase>=2?65:47):info.reach*.69
+   m.target={x:s.x,y:s.y};return
+  }
+  const goal=following?s:{x:m.origin.x+Math.cos(this.clock*.75+m.hue)*18,y:m.origin.y+Math.sin(this.clock*.9+m.hue)*11}
+  const delta=dist(goal,m)
+  const speed=dt*(following?info.speed:10)
+  if(delta>(following?info.reach*.56:2))this.move(m,(goal.x-m.x)/delta*speed,(goal.y-m.y)/delta*speed)
+ }
+ tick(dt:number,vx=0,vy=0){
+  if(this.stopped||this.s.phase!=='field')return
+  const s=this.s
+  this.clock+=dt;this.invuln-=dt;this.shine-=dt;this.petTimer-=dt
+  for(let i=0;i<5;i++)this.cd[i]=Math.max(0,this.cd[i]-dt)
+  this.effects=this.effects.filter(e=>(e.t-=dt)>0)
+  this.navigate(dt,vx,vy)
+  if(this.stopped||s.phase!=='field')return
+  if(s.pet===2&&this.petTimer<=0){this.heal(Math.ceil(this.a.hp*.05));this.petTimer=5}
+  const follow=this.trail[6]??{x:s.x-21,y:s.y+7}
+  this.partner.x+=(follow.x-this.partner.x)*dt*5;this.partner.y+=(follow.y-this.partner.y)*dt*5
+  if(this.held||s.auto&&this.nearest(this.job.reach))this.attack()
+  for(const b of this.balls){
+   if(!alive(b.enemy))b.ttl=0
+   b.ttl-=dt
+   const dx=b.enemy.x-b.x,dy=b.enemy.y-10-b.y,d=Math.hypot(dx,dy)
+   if(b.ttl<=0)continue
+   if(d<dt*310+5){this.hit(b.enemy,b.damage);b.ttl=0}
+   else{b.x+=dx/d*dt*310;b.y+=dy/d*dt*310}
+  }
+  this.balls=this.balls.filter(b=>b.ttl>0)
+  if(s.phase!=='field')return
+  for(const e of this.monsters){
+   this.monsterTick(e,dt)
+   if(this.stopped)return
+  }
+  this.drops=this.drops.filter(d=>{
+   d.ttl-=dt
+   if(dist(s,d)<(s.pet===0?89:48)||d.ttl<0){
+    s.gold+=d.amount;if(d.item>=0)acquire(s,d.item)
+    this.float(d,'+'+d.amount+' G','#ffe15e');return false
+   }return true
+  })
+ }
+}

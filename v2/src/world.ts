@@ -1,0 +1,135 @@
+import {areas, tasks, mobs, npcNames} from './data'
+export type Point={x:number,y:number}
+export type Block=Point&{w:number,h:number}
+export type Prop=Point&{key:string,kind:string,n:number,name:string}
+export type Region={id:number,props:Prop[],blocks:Block[],spawns:{x:number,y:number,n:number}[]}
+export const W=960,H=640,unit=16
+export const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
+export const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(n,max))
+export const rand=(s:number)=>()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296}
+export const roads=[320,320,320,320,320]
+export const home={x:450,y:356}
+export function makeWorld(id:number){
+ const props:Prop[]=[],blocks:Block[]=[],spawns:Region['spawns']=[]
+ const rng=rand(5614+id*134)
+ function place(kind:string,x:number,y:number,n=0,name=''){
+  props.push({key:id+'-'+kind+'-'+n+'-'+props.length,x,y,n,name,kind})
+ }
+ function block(x:number,y:number,w:number,h:number){blocks.push({x,y,w,h})}
+ function house(x:number,y:number,n:number){
+  place('house',x,y,n);block(x-52,y-57,104,62)
+ }
+ const npc=(x:number,y:number,n:number)=>place('npc',x,y,n,npcNames[n])
+ const enemy=(n:number,x:number,y:number)=>spawns.push({x,y,n})
+ function grove(x:number,y:number,n:number,len:number,dx=29){
+  for(let i=0;i<len;i++) {
+   let xx=x+i*dx,yy=y+Math.floor(rng()*14)
+   place(id===4?'crystal':'tree',xx,yy,(i+n)%3)
+   block(xx-11,yy-12,22,20)
+  }
+ }
+ function fence(x:number,y:number,n:number){
+  for(let i=0;i<n;i++)place('fence',x+i*24,y)
+  block(x-12,y-6,n*24,11)
+ }
+ if(id>0)place('west',53,320,id-1,areas[id-1])
+ if(id<4)place('east',907,320,id+1,areas[id+1])
+ for(let i=0;i<38;i++){
+  place(id===4?'crystal':'tree',i*27+Math.floor(rng()*7),56+Math.floor(rng()*26),i%3)
+  place(id===4?'crystal':'tree',i*27,H+22+Math.floor(rng()*20),i%3)
+ }
+ for(let y=60;y<695;y+=31){
+  if(y<275||y>386){
+   place(id===4?'crystal':'tree',13+Math.round(rng()*8),y,1)
+   place(id===4?'crystal':'tree',W-15-rng()*10,y,0)
+  }
+ }
+ if(id===0){
+  grove(130,156,0,4);grove(420,142,1,4);grove(764,174,2,5)
+  grove(55,457,1,4);grove(636,535,0,3);grove(200,553,1,3)
+  house(285,277,0); house(667,255,1);house(570,514,2)
+  place('shrine',462,241);block(427,212,69,31)
+  place('market',312,438);block(270,401,82,40)
+  place('well',745,434);block(724,410,42,25)
+  place('tree',570,270,2);block(559,257,22,17)
+  place('bush',554,333);place('bush',572,332)
+  fence(159,257,3);fence(739,257,4);fence(356,242,2);fence(553,462,3)
+  place('flag',402,274,0);place('flag',518,274,1)
+  place('lamp',353,308);place('lamp',588,293);place('lamp',355,444);place('lamp',685,381)
+  place('cart',195,374);place('crate',235,285);place('crate',624,268)
+  npc(550,337,0);npc(298,302,1);npc(317,456,3);npc(636,280,9);npc(493,442,7)
+  place('bread',360,364,0,'도망친 빵');place('bread',440,474,1,'도망친 빵');place('bread',666,352,2,'도망친 빵')
+  place('chest',121,195,0,'나무 상자');place('chest',820,513,1,'나무 상자')
+ }else if(id===1){
+  grove(130,165,1,5);grove(460,147,0,5);grove(741,217,1,5)
+  grove(160,495,1,3);grove(550,510,2,4);grove(844,475,1,2)
+  fence(213,215,5);fence(370,215,2)
+  place('cart',258,194);place('well',364,170)
+  npc(323,247,2)
+  ;[[179,351],[418,426],[561,257]].forEach(([x,y],i)=>place('sheep',x,y,i,'아기 양'))
+  place('chest',295,509,2,'들꽃 상자')
+  ;[[495,315],[594,386],[664,267],[730,374],[801,315],[670,485],[565,192],[780,497]].forEach(([x,y],i)=>enemy(i%2,x,y))
+ }else if(id===2){
+  grove(135,147,0,5);grove(282,486,1,3);grove(620,145,1,5);grove(685,492,2,5)
+  block(414,0,132,283);block(414,357,132,H-357)
+  place('bridge',480,320,1,'나무다리')
+  npc(355,287,4);npc(589,358,5)
+  ;[[196,232],[284,402],[314,191]].forEach(([x,y],i)=>place('wood',x,y,i,'널빤지'))
+  ;[[617,222],[732,316],[658,434],[835,223]].forEach(([x,y],i)=>place('fairy',x,y,i,'반딧불이'))
+  place('chest',849,426,3,'강가 상자')
+  ;[[228,516],[132,406],[637,283],[792,210],[763,392],[840,320]].forEach(([x,y],i)=>enemy(i%2+2,x,y))
+ }else if(id===3){
+  grove(100,482,2,4);grove(634,164,1,4);grove(757,478,1,4);grove(336,540,2,4)
+  ;[[167,245],[333,193],[508,242]].forEach(([x,y],i)=>{
+   place('mill',x,y,i);block(x-25,y-36,50,39);place('switch',x,y+43,[1,0,2][i],([2,1,3][i])+'번 스위치')
+  })
+  npc(235,330,6);npc(517,377,7);place('chest',415,117,4,'풍차 상자')
+  ;[[544,454],[639,306],[733,405],[775,251],[678,425],[821,318],[850,191]].forEach(([x,y],i)=>enemy(i%2+4,x,y))
+ }else{
+  grove(125,163,1,5);grove(184,485,1,5);grove(427,136,0,3);grove(675,158,0,5);grove(572,516,2,4)
+  place('lamp',116,267);place('lamp',450,358);place('lamp',534,273)
+  npc(144,299,8)
+  ;[[243,250],[411,233],[322,403]].forEach(([x,y],i)=>place('echo',x,y,i,['해','달','별'][i]))
+  place('chest',819,514,5,'수정 상자')
+  ;[[318,291],[430,441],[347,186],[561,205]].forEach(([x,y],i)=>enemy(i%2+6,x,y))
+  enemy(8,711,329)
+ }
+ const [bx,by]=[[387,304],[185,276],[155,293],[162,387],[196,366]][id]
+ place('lesson',bx,by,id,'우리말 '+(id+1)+'권')
+ return {id,props,blocks,spawns}
+}
+export const worlds=areas.map((_,id)=>makeWorld(id))
+export function walkable(zone:number,x:number,y:number,q:number){
+ if(x<38||x>W-38||y<87||y>H-49)return false
+ if(zone===2&&q<5&&x>405)return false
+ if(zone===4&&q<9&&x>514)return false
+ return !worlds[zone].blocks.some(b=>x>b.x-6&&x<b.x+b.w+6&&y>b.y-4&&y<b.y+b.h+4)
+}
+export function route(zone:number,from:Point,to:Point,q:number){
+ const grid=12,nx=W/grid,ny=Math.ceil(H/grid)
+ const point=(i:number)=>({x:i%nx*grid,y:Math.floor(i/nx)*grid})
+ const start=clamp(Math.round(from.y/grid),0,ny-1)*nx+clamp(Math.round(from.x/grid),0,nx-1)
+ const came=new Int32Array(nx*ny).fill(-2)
+ came[start]=-1
+ const queue=[start]
+ let end=start,best=dist(point(start),to)
+ for(let i=0;i<queue.length;i++){
+  const prev=queue[i],{x,y}=point(prev)
+  for(const d of [1,nx,-1,-nx,nx+1,nx-1,-nx-1,-nx+1]){
+   const j=prev+d
+   if(came[j]!==-2)continue
+   const p=point(j)
+   if(!walkable(zone,p.x,p.y,q)||!walkable(zone,p.x,y,q)||!walkable(zone,x,p.y,q))continue
+   came[j]=prev;queue.push(j)
+   const distance=dist(p,to)
+   if(distance<best){best=distance;end=j}
+  }
+  if(best<9)break
+ }
+ const res:Point[]=[]
+ for(let i=end;i!==start&&i>=0;i=came[i])res.push(point(i))
+ if(best<12&&walkable(zone,to.x,to.y,q))res.unshift({x:to.x,y:to.y})
+ return res.reverse()
+}
+export const places=['마을 광장','들꽃 목장','나무다리','풍차 길','수정 제단']
+export const entry=(z:number,left=true)=>z===0&&left?{...home}:{x:left?100:860,y:320}
