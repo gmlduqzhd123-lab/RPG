@@ -1,6 +1,6 @@
 # 우리말 원정대 3.2 · 말꽃이 피는 왕국
 
-[우리말 원정대 열기](https://urimal-expedition.vercel.app/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
+[우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [버셀 주소로 열기](https://urimal-expedition.vercel.app/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
 
 여섯 마당에서 모두 30곳을 탐험합니다. 임무 60개와 물건 120종, 동물 친구 여덟 마리가 있습니다.
 
@@ -136,6 +136,8 @@ npm run build
 TypeScript 검사와 `test.mjs`를 거쳐 Phaser, 낱말 자료와 그림을 `dist/index.html` 하나에 담습니다. 별도 가입과 외부 요청 없이 열립니다. Vercel의 시작 경로는 `v2`, 실행 명령은 `npm run build`, 출력 경로는 `dist`입니다.
 
 자동 검사는 낱말 1,000개와 보기, 사용하지 않기로 한 표현, 여섯 마당의 이동 경로, 저장 기록 변환, 달빛 편지, 낱말 연과 파도, 부채, 불씨에 쓰이는 표현 각각 1,000개, 전투 범위, 장터 놀이와 딱지, 썰매의 충돌과 이어하기, 중복 보상 방지와 장비 능력치를 확인합니다. 세 직업으로 일반 전투와 쉬운 전투에서 각각 여섯 마당의 임무를 끝까지 진행합니다. 말놀이를 줄인 모험도 처음부터 끝까지 이어서 검사합니다.
+
+`main`에 `v2`의 변경을 올리면 `.github/workflows/urimal.yml`이 검사와 제작을 거쳐 저장소의 `urimal/`을 갱신하고 https://gmlduqzhd123-lab.github.io/RPG/urimal/ 에 게시합니다. `urimal/`은 직접 고치지 않습니다. 손으로 갱신할 때는 `npm run pages`를 실행합니다. 자동 갱신이 `main`에 커밋을 더할 수 있으므로 이어서 작업하기 전에 `git pull`을 먼저 합니다. 설치 안내, 접속 안내, 공유 그림과 아이콘은 `public/`에 있습니다. 모험 기록은 주소마다 따로 저장됩니다.
 
 ## 3.2 제작과 이전 판 보존
 

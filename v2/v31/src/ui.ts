@@ -421,7 +421,7 @@ export class Client{
   if(k==='sound')settings.audio=!settings.audio
   if(k!=='attack')playFX('tap')
   if(k==='pick'){settings.selected=i;this.drawWindow();return}
-  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v30/index.html':'urimal30.html'):'/v30/';return}
+  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v30/index.html':'urimal30.html'):'../v30/';return}
   if(k==='new'){this.show('choose',0);return}
   if(k==='visit'){this.show('choose',i);return}
   if(k==='records'||k==='pickLand'){this.show(k);return}

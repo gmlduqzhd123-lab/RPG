@@ -61,6 +61,9 @@ async function launch(){
  document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);document.addEventListener('lostpointercapture',release)
  document.addEventListener('keydown',e=>{
   if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
+  // 접속 안내와 설치 안내 창, 첫 화면의 연결은 누름을 스스로 처리한다.
+  if(document.querySelector('.yq-back,.ysi-back'))return
+  if(/^(Enter|NumpadEnter|Space)$/.test(e.code)&&e.target instanceof Element&&e.target.closest('.share,.credit a'))return
   const k=e.code.replace(/^Numpad([0-9])$/,'Digit$1')
   if(ui.view==='field'&&k==='Tab'){tabbed=true;return}
   if(ui.view==='field'&&tabbed&&['Space','Enter','NumpadEnter'].includes(k)&&e.target instanceof HTMLButtonElement){
@@ -184,4 +187,5 @@ async function launch(){
   audio:{noAudio:true},scene:Field
  })
 }
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})
 launch().catch(error=>{console.error(error);$('sheet').textContent='모험을 여는 중 문제가 생겼어요. 새로고침해 주세요.'})

@@ -36,7 +36,7 @@ const lanterns=(q:number)=>'<div class="lights">'+Array.from({length:10},(_,j)=>
 const threadBar=(q:number)=>`<div class="fiveThreads">${['바람','울림','봄빛','거울','구름'].map((t,i)=>'<b class="'+(q>=[21,24,26,28,30][i]?'won':'faint')+'">'+t+'</b>').join('')}</div>`
 const pad=(n:number)=>String(n).padStart(2,'0')
 const escape=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const header=()=>`<div class="sys">${square('sound',settings.audio?'on':'off',settings.audio?'효과음 끄기':'효과음 켜기')}${square('full','open','전체 화면')}${square('help','help','놀이 방법')}</div>`
+const header=()=>`<div class="sys"><button type="button" class="share" data-ys-install aria-label="앱 설치">📲 <span><b>앱 </b>설치</span></button><button type="button" class="share" data-qr aria-label="QR 코드로 접속">📱 QR</button>${square('sound',settings.audio?'on':'off',settings.audio?'효과음 끄기':'효과음 켜기')}${square('full','open','전체 화면')}${square('help','help','놀이 방법')}</div>`
 const card=(im:string,title:string,body:string,back='close',wide=false)=>`<section role="dialog" aria-modal="true" class="window ${wide?'wide':''}" aria-label="${title}"><div class="top">${icon(im)}<h2>${title}</h2>${back?square(back,'close','닫기'):''}</div><div class="content">${body}</div></section>`
 const stat=(a:number,b:number,cls='')=>`<span class="bar ${cls}"><i style="width:${Math.min(100,a/b*100)}%"></i></span>`
 const elem=(id:string,html:string)=>{const el=$(id);if(el&&el.dataset.current!==html){el.dataset.current=html;el.innerHTML=html}}
@@ -93,7 +93,8 @@ function landing(){
  <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 옮겼어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'여섯 마당을 누비며 우리말 천 가지를 만나요.'}</p>
  </div></div>
  <div class="placard">${icon('pin')}${chapters[area]}</div>
- ${btn('prior','3.1판 열기','prior')}`,'home')
+ ${btn('prior','3.1판 열기','prior')}
+ <p class="credit">© 2026 엽쌤. All rights reserved. · <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>`,'home')
  logo($('gametitle'))
  vista($('kingdom') as HTMLCanvasElement,s??undefined)
 }
@@ -452,7 +453,7 @@ export class Client{
   if(k==='sound')settings.audio=!settings.audio
   if(k!=='attack')playFX('tap')
   if(k==='pick'){settings.selected=i;this.drawWindow();return}
-  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v31/index.html':'urimal31.html'):'/v31/';return}
+  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v31/index.html':'urimal31.html'):'./v31/';return}
   if(k==='new'){this.show('choose',0);return}
   if(k==='visit'){this.show('choose',i);return}
   if(k==='records'||k==='pickLand'){this.show(k);return}
