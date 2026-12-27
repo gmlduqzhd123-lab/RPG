@@ -1,3 +1,4 @@
+import {slopes} from './winter'
 import {stalls} from './folk'
 import {deep,deepSites} from './deep'
 import {windSites} from './wind'
@@ -39,6 +40,27 @@ export function makeWorld(id:number){
  const prev=id%5===0?id-5:id-1
  if(id>0)place('west',53,320,prev,areas[prev])
  if(id%5<4)place('east',907,320,id+1,areas[id+1])
+ if(id>=25){
+  const i=id-25
+  place('lesson',151,395,i,'우리말 '+(i+1)+'권')
+  place('chest',601,422,i+26,'눈꽃 보물함')
+  for(let j=i*2;j<i*2+2;j++){
+   const a=slopes[j]
+   place('sled',j%2?704:330,j%2?345:315,j+50,a.place)
+  }
+  npc(251,248,34+i)
+  if(i===0){npc(424,397,9);npc(785,243,3)}
+  for(let j=0;j<8;j++){
+   const x=91+j*112,y=175+rng()*24
+   place('fir',x,y,j%3);block(x-9,y-11,18,14)
+   place('fir',x+32,490-rng()*17,(j+i)%3)
+  }
+  for(const x of [174,480,799]){
+   place('lodge',x,216,i);block(x-39,182,78,37)
+  }
+  for(let j=0;j<5;j++)place('snowman',218+j*144,424+Math.sin(j)*8,j)
+  return {id,props,blocks,spawns}
+ }
  if(id>=20){
   const i=id-20
   const stand=(kind:string,x:number,y:number,n:number,w:number,h:number)=>{
@@ -51,7 +73,7 @@ export function makeWorld(id:number){
    place('stall',a.x,a.y,j+40,a.place)
   }
   npc(262,257,i?29+i:28)
-  if(i===0){npc(754,278,29);npc(613,414,3);npc(334,397,9)}
+  if(i===0){place('passage',475,327,25,'첫눈 마을');npc(754,278,29);npc(613,414,3);npc(334,397,9)}
   else npc(782,407,29+i)
   for(let j=0;j<7;j++){
    stand('tree',98+j*125,164+rng()*10,j%3,10,12)
@@ -304,4 +326,4 @@ export function route(zone:number,from:Point,to:Point,q:number){
  return res.reverse()
 }
 export const places=['마을 광장','들꽃 목장','나무다리','풍차 길','수정 제단']
-export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===20&&left?{x:205,y:324}:z===15&&left?{x:213,y:339}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}
+export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===25&&left?{x:204,y:324}:z===20&&left?{x:205,y:324}:z===15&&left?{x:213,y:339}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}

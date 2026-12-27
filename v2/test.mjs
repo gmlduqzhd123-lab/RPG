@@ -1,22 +1,22 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // Guard the Korean vocabulary of all chapters, including wrong answers, titles and hints.
-const retired=/매직|플레이|랭킹|이벤트|챌린지|가이드|코인|스타트|리턴|체크|트로피|포인트|레이스|카운트|리더|액션|보너스|미니게임|랭킹|라운드 수|아이디|콤보|마법사 스태프|타이머|던전|리듬|리플레이|플레이어|퀴즈|보너스|캐릭터|게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
+const retired=/슬라이드|스키장|썰매 레이스|드래곤|스노우|스노볼|대시보드|부스터|아이템|콤보|체크포인트|매직|플레이|랭킹|이벤트|챌린지|가이드|코인|스타트|리턴|체크|트로피|포인트|레이스|카운트|리더|액션|보너스|미니게임|랭킹|라운드 수|아이디|콤보|마법사 스태프|타이머|던전|리듬|리플레이|플레이어|퀴즈|보너스|캐릭터|게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
 for(const name of ['screen.html',...readdirSync('src').map(f=>'src/'+f)]){
  const m=readFileSync(name,'utf8').match(retired)
  assert(!m,name+' '+m?.[0])
 }
-assert.equal(new Set(story.flat()).size,204)
+assert.equal(new Set(story.flat()).size,254)
 for(let i=1;i<=5;i++)assert.equal(words.filter(w=>w.vol===i).length,200)
 assert.equal(new Set(words.map(w=>w.topic)).size,topics.length)
 assert.equal(letters.length,topics.length)
 for(const [sender,request] of letters)assert(npcNames[sender]&&request.length>8)
-assert.equal(items.length,120);assert.equal(mobs.length,30);assert.equal(tasks.length,50);assert.equal(pets.length,7)
-assert.equal(new Set(worlds.flatMap(w=>w.props.filter(p=>p.kind==='npc').map(p=>p.n))).size,34)
+assert.equal(items.length,120);assert.equal(mobs.length,30);assert.equal(tasks.length,60);assert.equal(pets.length,8)
+assert.equal(new Set(worlds.flatMap(w=>w.props.filter(p=>p.kind==='npc').map(p=>p.n))).size,39)
 assert.equal(new Set(words.map(w=>w.id)).size,words.length)
 for(const w of words){
  assert(w.example&&w.word&&w.meaning&&w.page&&w.answer&&w.wrong.length)
@@ -26,7 +26,7 @@ for(const w of words){
 }
 for(const w of worlds){
  for(const p of w.props.filter(p=>p.name)){
-  let a=route(w.id,w.id?{x:100,y:320}:home,p,50)
+  let a=route(w.id,w.id?{x:100,y:320}:home,p,60)
   assert(a.length&&dist(a.at(-1),p)<29,'Unreachable '+w.id+' '+p.name)
  }
 }
@@ -304,13 +304,94 @@ for(let job=0;job<3;job++)for(const easy of [false,true]){
 const all=newFestival(0),brushFan=new Expedition(all,()=>{})
 for(let i=0;i<1000;i++){all.mail=i;assert.equal(brushFan.fan().no,i+1)}
 assert.equal(all.stamps.length,1000);assert.equal(all.mastered.length,0)
+// The sled uses the same action API and time step as its on-screen controls.
+assert.equal(worlds.length,30)
+assert.equal(new Set(winterWords.flat()).size,50)
+for(const [i,s] of slopes.entries()){
+ assert.equal(tales[i].length,5)
+ assert.deepEqual(winterWords[i].map(n=>words[n-1].no),winterWords[i])
+ assert.doesNotMatch([s.title,s.goal,s.tip,...tales[i],blossoms[i]].join(' '),/[A-Za-z\p{Script=Han}]/u)
+ assert.equal(story[50+i].length,5)
+ assert.equal(tasks[50+i].count,s.count)
+}
+const prior=newFestival(2)
+prior.q=50;prior.xp=4900;prior.charm=74;prior.inventory[74]=1
+prior.stamps=[73,23];prior.met=[10];learn(prior,128,true)
+const keep=upgrade(structuredClone(prior),2)
+assert.deepEqual(keep,prior)
+assert.equal(new Expedition(keep,()=>{}).goal().n,25)
+const broken=newWinter(2)
+broken.phase='sled';broken.done=[510];broken.track={won:-3}
+assert.equal(upgrade(broken,2).track.won,1)
+assert.equal(broken.phase,'field')
+assert(!upgrade(null,0));assert(!upgrade({q:60,zone:25},0))
+const edge=new Coast(newTrack(0),1,false,false)
+edge.tick(8);assert.equal(edge.path,0)
+edge.act('jump');edge.tick(.4);assert(edge.h>60)
+edge.act('duck');edge.tick(.2);assert(edge.low)
+edge.tick(7);assert(edge.helped);assert.equal(edge.d.won,0)
+assert(edge.boost(510));assert(!edge.boost(510));edge.tick(4)
+assert(edge.d.won>0)
+const completed=new Coast({...newTrack(0),won:4},0,false,false)
+completed.tick(1.3);assert(completed.over&&completed.elapsed>1.25)
+const expectGuard=new Coast({...newTrack(3),won:1,guard:true},0,false,false)
+assert(expectGuard.guard)
+expectGuard.act('throw');expectGuard.tick(1.1)
+assert.equal(expectGuard.d.won,1);assert(expectGuard.target)
+const fire=newWinter(0),spark=new Expedition(fire,()=>{})
+for(let i=0;i<1000;i++){fire.mail=i;assert.equal(spark.spark().no,i+1)}
+assert.equal(fire.flakes.length,1000);assert.equal(fire.mastered.length,0);assert(!fire.stamps)
+function ride(s,g,replay=-1){
+ let d=replay<0?s.track:newTrack(replay)
+ function create(){return new Coast(d,s.job,s.easy,s.pet===7,k=>{if(k==='point'&&replay<0)g.trailPoint()})}
+ let m=create(),resumed=false
+ for(let f=0;f<6100&&!m.over;f++){
+  if(d.won===1&&!resumed){
+   resumed=true;d=structuredClone(d)
+   if(replay<0){s.track=d;assert(valid(structuredClone(s),s.job))}
+   m=create()
+  }
+  if(m.waiting)m.act('throw')
+  if(m.cue.startsWith('지금 뛰')&&!m.h)m.act('jump')
+  if(m.cue.startsWith('지금 숙')&&!m.low)m.act('duck')
+  if(m.cue.includes('던져')){
+   if(m.cue.includes('뛰면')&&!m.h)m.act('jump')
+   if(!m.cue.includes('뛰면'))m.act('throw')
+  }
+  m.tick(1/60)
+ }
+ assert(m.over,JSON.stringify({d,cue:m.cue,h:m.h}))
+ if(replay<0)assert.equal(s.done.length,d.won)
+ assert(g.land(d,replay>=0))
+ if(replay<0)assert(!g.land(d))
+}
+for(let job=0;job<3;job++)for(const easy of [false,true]){
+ const s=newWinter(job);s.easy=easy
+ const g=new Expedition(s,k=>{assert(!['word','scene','fair'].includes(k))})
+ for(let n=50;n<60;n++){
+  g.guide()
+  for(let t=0;t<640&&s.phase==='field';t++)g.tick(1/30)
+  assert.equal(s.phase,'sled',JSON.stringify({n,job,x:s.x,y:s.y,goal:g.goal()}))
+  ride(s,g);assert.equal(s.phase,'prize')
+  g.next()
+ }
+ assert.equal(s.q,60);assert.equal(level(s),60);assert.equal(s.zone,25)
+ assert.equal(s.phase,'ending');assert.equal(s.pet,7)
+ assert.equal(s.mastered.length,0);assert.equal(s.flakes.length,50)
+ assert(s.records.every(x=>x>0))
+ s.phase='field'
+ const before=[s.gold,s.q,...s.inventory]
+ ride(s,g,9);assert.deepEqual([s.gold,s.q,...s.inventory],before)
+ console.log('Mountain',job,easy,s.records.join(','))
+}
 // A new adventure uses fewer prompts. Previously saved adventures keep their settings.
 const tour=createSave(0)
-const prompts=[0,0,0,0,0]
+const prompts=[0,0,0,0,0,0]
 let path=new Expedition(tour,()=>{})
-for(let n=0;n<50;n++){
+for(let n=0;n<60;n++){
  let ticks=0
  while(tour.q===n&&ticks++<2700){
+  if(tour.phase==='sled'){ride(tour,path);continue}
   if(tour.phase==='fair'){playFair(tour,path);continue}
   if(tour.phase==='word'||tour.phase==='scene'){
    prompts[Math.floor(n/10)]++
@@ -329,7 +410,7 @@ for(let n=0;n<50;n++){
  if(tour.phase==='ending')tour.phase='field'
  assert(valid(tour,0))
 }
-assert.deepEqual(prompts,[5,10,10,0,0])
+assert.deepEqual(prompts,[5,10,10,0,0,0])
 assert.equal(tour.mastered.length,0)
 console.log('Short path',prompts)
 console.log('All checks passed')

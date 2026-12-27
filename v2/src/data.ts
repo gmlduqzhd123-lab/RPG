@@ -1,3 +1,4 @@
+import {slopes,mountains,tales,winterWords} from './winter'
 import {stalls,lines,tokens,fairWords,markEffects} from './folk'
 import {deep} from './deep'
 import data from './words.json'
@@ -10,9 +11,9 @@ const cut=[50,100,135,170,200,260,320,355,400,460,510,560,600,660,710,760,800,86
 export const words=data.list.map(([page,word,meaning,example,answer,...wrong],i)=>({
  id:String(i+1),no:i+1,page,vol:Math.floor(i/200)+1,topic:cut.findIndex(n=>i<n),word,meaning,example,answer,wrong
 }))
-export const story=[[527,550],[540,87],[557,305],[521,545],[195,618],[518,164],[959,696],[622,454],[967,63],[530,999]].map(pair=>pair.map(n=>n-1)).concat(moon.map(ch=>ch.map(t=>t.no-1)),threads.map(ch=>ch.flatMap(t=>t.ids.map(n=>n-1))),deep.map(ch=>ch.map(a=>a.id-1)),tokens.map(ch=>ch.map(n=>n-1)))
+export const story=[[527,550],[540,87],[557,305],[521,545],[195,618],[518,164],[959,696],[622,454],[967,63],[530,999]].map(pair=>pair.map(n=>n-1)).concat(moon.map(ch=>ch.map(t=>t.no-1)),threads.map(ch=>ch.flatMap(t=>t.ids.map(n=>n-1))),deep.map(ch=>ch.map(a=>a.id-1)),tokens.map(ch=>ch.map(n=>n-1)),winterWords.map(ch=>ch.map(n=>n-1)))
 export const storySize=new Set(story.flat()).size
-export const cues=['사뿐사뿐','모락모락','두리번두리번','폴짝폴짝','돌다리도 두들겨 보고 건너라','졸졸','질서','용감하다','귀를 기울이다','조마조마',...voyage.map(ch=>ch[0].name),...deep.map((ch,i)=>ch[0].label||['가시복','물결가오리','먹물문어','어미 고래'][(i-3)/2]),...stalls.map(a=>a.place)]
+export const cues=['사뿐사뿐','모락모락','두리번두리번','폴짝폴짝','돌다리도 두들겨 보고 건너라','졸졸','질서','용감하다','귀를 기울이다','조마조마',...voyage.map(ch=>ch[0].name),...deep.map((ch,i)=>ch[0].label||['가시복','물결가오리','먹물문어','어미 고래'][(i-3)/2]),...stalls.map(a=>a.place),...slopes.map(a=>a.place)]
 export const catalog={version:data.key,label:data.label}
 export const jobs=[
  {name:'전사',ability:'돌려 베기',style:'가까이에서 검을 휘둘러요',tip:'주변을 크게 베고 2초 동안 피해를 막아요.',hp:118,atk:15,reach:57,cool:.46,hex:'#fd8a5c'},
@@ -26,12 +27,13 @@ export const pets=[
  {name:'물결',key:'otter',desc:'낱말로 도울 때마다 체력을 더 채워 줘요.',need:13},
  {name:'솔솔',key:'squirrel',desc:'하늘다람쥐가 곁에서 7초마다 바람 방패를 펼쳐 줘요.',need:22},
  {name:'방울이',key:'hatchling',desc:'새끼 거북이 6초마다 물방울을 되받아치고 체력을 채워 줘요.',need:33},
- {name:'초롱이',key:'cub',desc:'아기 여우가 봇짐 곁을 지키고 장터에서 놀이 점수를 10% 더해 줘요.',need:48}
+ {name:'초롱이',key:'cub',desc:'아기 여우가 봇짐 곁을 지키고 장터에서 놀이 점수를 10% 더해 줘요.',need:48},
+ {name:'소복이',key:'owlet',desc:'아기 부엉이가 눈길에서 씨앗과 땔감을 주워 주고 더 넓은 범위의 얼음을 깨 줘요.',need:52}
 ]
-export const areas=['종달새 마을','민들레 들판','졸졸 개울','노을 풍차 언덕','메아리 동굴','달여울 나루','갈대 물길','반딧불 숲','거울 못','달맞이 궁','바람꽃 나루','울림 구름다리','해오름 뜰','거울 성','하늘 베틀','조개 포구','미역 숲','산호 골짜기','잠긴 글마을','고래 둥지','해질녘 장터','버들샘','노을 언덕','오색 마당','달빛 누각']
+export const areas=['종달새 마을','민들레 들판','졸졸 개울','노을 풍차 언덕','메아리 동굴','달여울 나루','갈대 물길','반딧불 숲','거울 못','달맞이 궁','바람꽃 나루','울림 구름다리','해오름 뜰','거울 성','하늘 베틀','조개 포구','미역 숲','산호 골짜기','잠긴 글마을','고래 둥지','해질녘 장터','버들샘','노을 언덕','오색 마당','달빛 누각',...mountains]
 export const themes=['#aee064','#d8e575','#9eecd4','#ffce7c','#cbacf9']
-export const minQuest=[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48]
-export const npcNames=['모리','보리','솔아','다솜','다리 장인 단비','초롱지기 별이','풍차지기 바람','기사 새봄','길잡이 돌돌','책방지기 담이','나루지기 여울','뱃사공 바다','갈대지기 이슬','등불지기 나래','물지기 샘','달지기 보름','연지기 새하','제비지기 다래','북지기 우람','꽃지기 봄이','거울지기 누리','길쌈꾼 하늬','잠수부 윤슬','뱃사공 물새','거북지기 마루','바위지기 두리','등대지기 은별','고래지기 한결','장터지기 두리번','투호꾼 바름','떡장수 다정','활잡이 해찬','재주꾼 소담','잔치지기 한빛']
+export const minQuest=[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58]
+export const npcNames=['모리','보리','솔아','다솜','다리 장인 단비','초롱지기 별이','풍차지기 바람','기사 새봄','길잡이 돌돌','책방지기 담이','나루지기 여울','뱃사공 바다','갈대지기 이슬','등불지기 나래','물지기 샘','달지기 보름','연지기 새하','제비지기 다래','북지기 우람','꽃지기 봄이','거울지기 누리','길쌈꾼 하늬','잠수부 윤슬','뱃사공 물새','거북지기 마루','바위지기 두리','등대지기 은별','고래지기 한결','장터지기 두리번','투호꾼 바름','떡장수 다정','활잡이 해찬','재주꾼 소담','잔치지기 한빛','썰매꾼 겨울이','숲지기 솔잎','종지기 초승이','눈길잡이 산들','봄지기 새싹']
 export const greetings=[
  '종에서 낱말이 달아났다냥! 발자국을 따라가 보자.',
  '꿀떡 한 조각이면 힘이 불끈! 마을에서는 천천히 쉬어 가렴.',
@@ -66,7 +68,12 @@ export const greetings=[
  '다 같이 나눠 먹는 떡이라 더 맛있어. 한 장 한 장 쌓아 볼래?',
  '눈은 항아리를 보고 손은 때를 기다려. 급해도 한숨 돌리렴.',
  '춤추는 탈 뒤에 누가 있을까? 살랑거리는 꼬리를 찾아봐!',
- '이기고 지는 건 잠깐이지만, 좋은 벗은 오래오래 남는 법이란다.'
+ '이기고 지는 건 잠깐이지만, 좋은 벗은 오래오래 남는 법이란다.',
+ '달빛 누각까지 눈이 내렸다고? 용이 깨어나지 않으면 이 산에는 봄이 오지 않아. 썰매를 타고 꽃을 피워 줄래?',
+ '마른 나뭇가지부터 모아야 해. 늑대도 따뜻한 곳에서 쉴 수 있게 말이야.',
+ '풍경이 달랑달랑 울리면 온 고개가 깨어나. 부엉이 날개도 풀어 주자.',
+ '뒤를 돌아봐. 네가 멋진 썰매꾼이 됐다고 꼬마들이 따라나섰어!',
+ '날개 사이에 얼음이 맺혔구나. 용이 눈을 뜨면 들판 가득 꽃이 필 거야.'
 ]
 export type Task={title:string,zone:number,npc:number,goal:string,what:string,intro:string,outro:string,count:number,reward:number}
 const quest=(title:string,zone:number,npc:number,goal:string,what:string,intro:string,outro:string,count:number,reward:number):Task=>({title,zone,npc,goal,what,intro,outro,count,reward})
@@ -111,7 +118,8 @@ export const tasks=[
  quest('검은 소용돌이',18,26,'소용돌이를 헤치고 문어 달래기','먹물문어','휘어져 날아오는 먹물 방울을 조심해요. 낱말 파도를 부르면 한꺼번에 되칠 수 있어요.','거대한 그림자가 무서웠구나. 저 꼬리는 틀림없이 어미 고래야!',3,57),
  quest('별을 따는 고래',19,27,'고래 등에 별 다섯 개 모으기','별','별빛을 모아 어미 고래에게 신호를 보내요. 첫 별부터 9초 안에 모으면 금화 15개를 더 받아요.','엄마가 대답했어! 몸을 휘감은 거센 너울을 함께 잠재워 보자.',5,58),
  quest('너울 너머 엄마 품',19,27,'어미 고래를 감싼 너울 잠재우기','어미 고래','가시 부채와 겹물결, 소용돌이가 번갈아 와요. 금빛 방울을 되돌려 보내고 아기 고래를 지켜요.','긴 헤엄 끝에 꼭 만났구나. 저기 좀 봐! 고래가 뿜은 물줄기에 무지개가 떴어!',4,59),
- ...stalls.map((a,i)=>quest(a.title,20+Math.floor(i/2),a.npc,a.goal,a.place,a.tip,lines[i][4],a.count,60+i))
+ ...stalls.map((a,i)=>quest(a.title,20+Math.floor(i/2),a.npc,a.goal,a.place,a.tip,lines[i][4],a.count,60+i)),
+ ...slopes.map((a,i)=>quest(a.title,25+Math.floor(i/2),34+Math.floor(i/2),a.goal,a.place,a.tip,tales[i][4],a.count,25+i%5))
 ]
 export const kinds=['무기','모자','옷','신발','반지','간식','딱지']
 export const symbols=['sword','hat','body','boot','ring','pot','star']

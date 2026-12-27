@@ -1,3 +1,5 @@
+import {Track,newTrack,validTrack} from './coast'
+import {winterWords,slopes,sceneIndex} from './winter'
 import {stalls,tokens,phraseAt,badge} from './folk'
 import {FairRecord,fresh} from './match'
 import {deep,seaBoss,swimRace,raceTime,volley} from './deep'
@@ -5,8 +7,9 @@ import {isKeeper} from './wind'
 import {keepers,sail} from './tide'
 import {areas,minQuest,items,mobs,tasks,words,jobs,pets,kinds} from './data'
 import {walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
-export type Phase='fair'|'scene'|'field'|'word'|'prize'|'ending'
+export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure={
+ winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
  highScore?:number,sea?:boolean,short?:boolean,met?:number[],rush?:number,trophies?:number[],returns?:number,
  sky?:boolean,thread?:{step:number,picks:number[],errors:number[],gaps:number[],show:boolean},shore?:boolean,rivalHP?:number,mail?:number,lastMail?:number,
@@ -48,19 +51,34 @@ export function newFestival(job:number){
  best(s);s.hp=attributes(s).hp
  return s
 }
+export function newWinter(job:number){
+ const s=createSave(job)
+ Object.assign(s,{winter:true,...entry(25),zone:25,q:50,visited:[0,5,10,15,20,25],xp:4900,gold:510,pet:6})
+ for(const n of [65,66,67,68,69,27,28,29])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
 export function upgrade(data:any,job:number):Adventure|null{
  if(Array.isArray(data?.inventory)&&[30,40,50,60].includes(data.inventory.length))data.inventory=data.inventory.concat(Array(items.length-data.inventory.length).fill(0))
+ if(data?.phase==='sled'&&slopes[data.q-50]&&(!validTrack(data.track,data.q-50)||data.track.won!==data.done?.length)){
+  const d=newTrack(data.q-50)
+  d.won=Math.min(Array.isArray(data.done)?data.done.length:0,slopes[d.i].count-1)
+  data.done=[]
+  for(let n=0;n<d.won;n++)data.done.push(winterWords[d.i][sceneIndex(d.i,n)])
+  data.track=d;data.phase='field'
+ }
  if(!valid(data,job))return null
  return data
 }
 export function valid(s:any,job:number):s is Adventure{
  return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
  s.inventory?.length===items.length&&s.gear?.length===5&&s.gear.every((id:number,i:number)=>id===-1||items[id]?.slot===i)&&
- ['field','word','prize','ending','scene','fair'].includes(s.phase)&&
+ ['field','word','prize','ending','scene','fair','sled'].includes(s.phase)&&
+  (s.phase!=='sled'||s.q>=50&&s.q<60&&validTrack(s.track,s.q-50)&&s.done?.length===s.track.won)&&
  (s.phase!=='fair'||s.q>=40&&s.q<50&&s.booth?.stage===s.q-40&&s.booth.wins>=0&&s.booth.wins<=stalls[s.q-40].count)&&
  (s.phase!=='scene'||!!sail(s.q)?.[s.done?.length])&&(s.phase!=='word'||s.q<10)&&Array.isArray(s.rewarded)&&Array.isArray(s.done)&&Array.isArray(s.seen)&&Array.isArray(s.mastered)&&Array.isArray(s.mistakes)&&Array.isArray(s.found)&&Array.isArray(s.visited)&&Array.isArray(s.opened)&&s.wordLog!=null
 }
-export const limit=(s:Adventure)=>s.q<10?10:s.q<20?20:s.q<30?30:s.q<40?40:50
+export const limit=(s:Adventure)=>s.q<10?10:s.q<20?20:s.q<30?30:s.q<40?40:s.q<50?50:60
 export const level=(s:Adventure)=>Math.min(limit(s),1+Math.floor(s.xp/100))
 export function attributes(s:Adventure){
  const [a,h,d,feet,bonus]=s.gear.map(id=>items[id]?.value||0),lv=level(s)-1,j=jobs[s.job]
@@ -117,6 +135,7 @@ export function earn(s:Adventure){
  if(s.q===22)s.pet=4
  if(s.q===33)s.pet=5
  if(s.q===48)s.pet=6
+ if(s.q===52)s.pet=7
  s.rush=undefined
  s.rivalHP=undefined
  s.phase='prize';s.done=[];s.loss=0
@@ -233,7 +252,7 @@ export class Expedition {
   const s=this.s
   switch(p.kind){
    case 'passage':return s.q>=minQuest[p.n]
-   case 'stall':return p.n===s.q
+   case 'sled':case 'stall':return p.n===s.q
    case 'dive':return s.q===Math.floor(p.n/10)&&(p.n%10>=s.done.length||s.q===36&&p.n%10%2===1)
    case 'boulder':return s.q===34&&s.done.length<=p.n
    case 'point':return s.q===Math.floor(p.n/10)
@@ -270,6 +289,7 @@ export class Expedition {
   const list=this.interactables()
   if(Math.floor(q.zone/5)>Math.floor(this.zone/5))return list.find(p=>p.kind===(this.zone%5===0?'passage':'west'))
   if(q.zone!==this.zone)return list.find(p=>p.kind===(this.zone<q.zone?'east':'west'))
+  if(s.q>=50)return list.find(p=>p.kind==='sled')
   if(s.q>=40)return list.find(p=>p.kind==='stall')
   if(s.q>=10){
    if(this.duel)return this.boss?enemyMark(this.boss):undefined
@@ -293,7 +313,7 @@ export class Expedition {
   if(this.following){this.cancel();return}
   const t=this.goal()
   if(t)this.headFor(t,true)
-  else if(this.s.q===tasks.length)this.travel(20,true)
+  else if(this.s.q===tasks.length)this.travel(25,true)
   else this.msg('잠시 뒤 새 괴물이 나타나요.')
  }
  headFor(t:Target,following=false){
@@ -380,7 +400,7 @@ export class Expedition {
   const due=s.mistakes.map(k=>Number(k)-1).filter(i=>i!==s.lastMail&&words[i])
   const fresh=words.filter(w=>!s.mastered.includes(w.id)&&w.no-1!==s.lastMail)
   const pick=(from:number[])=>from[Math.floor(Math.random()*from.length)]
-  const yet=s.q>=30?fresh.filter(w=>!s.met?.includes(w.no)&&!s.stamps?.includes(w.no)):[]
+  const yet=s.q>=30?fresh.filter(w=>!s.met?.includes(w.no)&&!s.stamps?.includes(w.no)&&!s.flakes?.includes(w.no)):[]
   const unseen=yet.length?yet:fresh
   const local=unseen.filter(w=>w.vol===s.zone%5+1)
   const pool=local.length&&Math.random()<.65?local:unseen
@@ -388,6 +408,40 @@ export class Expedition {
   s.mail=due.length?pick(due):pool.length?pick(pool.map(w=>w.no-1)):pickAll()
   this.mark()
   return s.mail
+ }
+ snowWord(no:number){
+  const a=this.s.flakes??=[]
+  if(!a.includes(no))a.push(no)
+ }
+ spark(t?:Track){
+  const s=this.s,i=this.letter()
+  s.lastMail=i;s.mail=undefined
+  if(t)t.word=i+1
+  this.snowWord(i+1);this.mark()
+  return words[i]
+ }
+ trailPoint(){
+  const s=this.s,d=s.track
+  if(s.phase!=='sled'||!d||s.q!==50+d.i||s.done.length>=d.won)return
+  const ids=winterWords[d.i]
+  s.done.push(ids[sceneIndex(d.i,d.won-1)])
+  this.snowWord(ids[sceneIndex(d.i,d.won)])
+  this.mark()
+ }
+ land(d:Track,replay=false){
+  const s=this.s,i=d.i
+  if(!validTrack(d,i)||d.won!==slopes[i].count)return false
+  if(replay){
+   if(s.phase!=='field'||s.q<=50+i)return false
+  }else if(s.phase!=='sled'||s.track!==d||s.q!==50+i)return false
+  const a=s.records??=Array(10).fill(0)
+  a[i]=Math.max(a[i],d.points)
+  if(replay){this.mark();return true}
+  s.runPoints=d.points;s.runGold=3*d.peak;s.gold+=s.runGold
+  s.lastHeat=d.word;s.track=undefined
+  winterWords[i].forEach(n=>this.snowWord(n))
+  this.shorePrize()
+  return true
  }
  remember(n:number){
   const list=this.s.stamps??=[]
@@ -402,7 +456,7 @@ export class Expedition {
  }
  breeze(){
   if(this.s.q<40||this.surgeWait>0||this.stopped)return
-  const w=this.fan()
+  const w=this.s.q>=50?this.spark():this.fan()
   this.surgeWait=8;this.surgeTime=5;this.shield=Math.max(5,this.shield)
   this.effect('burst',this.s.x,this.s.y-12,'#ffac66','',60,1)
   this.notify('wave',w.word+'　·　'+w.meaning)
@@ -569,6 +623,13 @@ export class Expedition {
   this.cancel()
   const {kind,n}=t
   if(kind==='east'||kind==='west'||kind==='passage'){this.travel(n);return}
+  if(kind==='sled'&&s.q===n&&s.phase==='field'){
+   const i=n-50
+   if(!s.track||!validTrack(s.track,i)){s.track=newTrack(i);s.done=[]}
+   s.phase='sled'
+   this.snowWord(winterWords[i][sceneIndex(i,s.track.won)])
+   this.notify('sled');this.mark();return
+  }
   if(kind==='stall'&&s.q===n&&s.phase==='field'){
    s.phase='fair'
    if(s.booth?.stage!==n-40)s.booth=fresh(n-40,s.charm)
@@ -595,7 +656,7 @@ export class Expedition {
   if(kind==='chest'){
    if(s.opened.includes(n))return
    s.opened.push(n);s.gold+=18
-   const gift=[5,15,20,12,17,23,28,29,29,28,29,28,29,29,29,29,28,29,27,28,29,28,27,29,28,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
+   const gift=[5,15,20,12,17,23,28,29,29,28,29,28,29,29,29,29,28,29,27,28,29,28,27,29,28,29,26,28,27,29,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
   }
   if(!q||s.phase!=='field')return
   if(kind==='bridge'){

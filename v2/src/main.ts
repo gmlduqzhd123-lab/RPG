@@ -50,6 +50,16 @@ async function launch(){
  document.addEventListener('keydown',e=>{
   if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
   const k=e.code
+  if(ui.view==='sled'&&ui.ride){
+   if(/^(ArrowUp|ArrowLeft|ArrowRight|ArrowDown|Enter|Space|NumpadEnter|Digit5|Escape)$/.test(k)){
+    e.preventDefault()
+    if(!e.repeat){
+     if(k==='Escape'||k==='ArrowLeft')ui.pauseRide()
+     else ui.ride.action(k==='ArrowUp'?'jump':k==='ArrowDown'?'duck':k==='Digit5'?'heat':'throw')
+    }
+   }
+   return
+  }
   if(ui.view==='contest'&&ui.board&&/^(ArrowRight|ArrowLeft|ArrowUp|ArrowDown|Enter|Space|NumpadEnter|Digit5)$/.test(k)){
    e.preventDefault()
    if(!e.repeat||k.startsWith('Arrow'))ui.board.key(k)
@@ -90,6 +100,7 @@ async function launch(){
  document.addEventListener('keyup',e=>keys.delete(e.code))
  const pause=()=>{
   ui.clearInput()
+  if(ui.view==='sled')ui.pauseRide()
   if(ui.started)ui.save()
  }
  window.addEventListener('blur',pause)

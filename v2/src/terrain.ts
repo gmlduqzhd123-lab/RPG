@@ -1,3 +1,4 @@
+import {valley,coldProp} from './frost'
 import {brush} from './pixels.js'
 import {highland} from './air'
 import {festArt,grounds} from './market'
@@ -7,6 +8,7 @@ export type Can=HTMLCanvasElement
 export const newCanvas=(w:number,h:number)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a}
 export function terrain(z:number,festival=false){
  const out=newCanvas(W,H)
+ if(z>=25)return valley(out,z,festival)
  if(z>=20)return grounds(out,z,festival)
  if(z>=15)return seaFloor(out,z,festival)
  if(z>=10)return highland(out,z,festival)
@@ -244,6 +246,9 @@ export function scenery(kind:string,n:number,z:number,active=false){
  ['#2f5771','#397982','#43a894','#65d3a8','#b3efac'],
  ['#ad5e4d','#e38357','#efac62','#ffce71','#fff6a8']]
  const leaves=z>=10?flora[(z+n)%3]:z>=5?night[(n+z)%3]:z===3?['#793e3f','#aa4c36','#db7435','#f4a237','#ffdb60']:active?['#853851','#c04a64','#eb7586','#ffa59e','#ffe2b6']:greens[n%3]
+ if(['snowgate','lodge','fir','snowman'].includes(kind)){
+  coldProp(brushes,kind,n);return out
+ }
  if(['storefront','silk','bullseye','fairgate'].includes(kind)){
   festArt(brushes,kind,n);return out
  }
