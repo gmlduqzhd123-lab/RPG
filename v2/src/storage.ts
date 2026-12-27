@@ -1,9 +1,9 @@
 import {Adventure,upgrade} from './game'
 import {catalog} from './data'
 const key='urimal.v2.'+catalog.version
-export type Settings={audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean}
+export type Settings={audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean}
 export const settings:Settings={audio:false,selected:0,last:0,open:false,shore:false}
-export const slots:(Adventure|null)[]=[null,null,null,null,null,null,null,null,null]
+export const slots:(Adventure|null)[]=Array(12).fill(null)
 let db:IDBDatabase|undefined
 export let storing=true
 function read(key:string){

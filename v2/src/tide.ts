@@ -1,3 +1,4 @@
+import {seaBoss} from './deep'
 import {threads} from './wind'
 
 /** Each decision is linked to the stable, one-based number in the reading collection.
@@ -64,7 +65,7 @@ export const moon:Step[][]=[
  ]
 ]
 export const voyage:Step[][]=moon.concat(threads)
-export const keepers:Record<number,number>={13:13,15:14,17:15,19:16,23:17,25:18,27:19,29:20}
+export const keepers:Record<number,number>={13:13,15:14,17:15,19:16,23:17,25:18,27:19,29:20,...seaBoss}
 export const guards=['가시 집게','종이 날개','돌거북','먹구름새']
 export const sail=(q:number)=>voyage[q-10]
 export const tideSites=(zone:number)=>[10,11,12,14,16,18].filter(q=>Math.floor(q/2)===zone)

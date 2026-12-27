@@ -1,3 +1,4 @@
+import {deep,deepSites} from './deep'
 import {windSites} from './wind'
 import {tideSites,sail} from './tide'
 import {areas, tasks, mobs, npcNames} from './data'
@@ -37,6 +38,45 @@ export function makeWorld(id:number){
  const prev=id%5===0?id-5:id-1
  if(id>0)place('west',53,320,prev,areas[prev])
  if(id%5<4)place('east',907,320,id+1,areas[id+1])
+ if(id>=15){
+  const i=id-15
+  for(const q of deepSites(id))deep[q-30].forEach((a,j)=>place('dive',a.x,a.y,q*10+j,a.label))
+  place('lesson',144,387,i,'우리말 '+(i+1)+'권')
+  place('chest',i%2?772:560,438,i+16,'진주 보물함')
+  function reef(kind:string,x:number,y:number,n:number){
+   place(kind,x,y,n);block(x-24,y-29,48,33)
+  }
+  for(let j=0;j<8;j++){
+   reef(i===1?'kelp':j%2?'reef':'kelp',114+j*102,170+11*rng(),i+j)
+   reef(j%2?'kelp':'reef',105+j*99,482-8*rng(),i+j)
+  }
+  if(!i){
+   reef('conch',237,235,0);reef('conch',535,216,1);reef('conch',813,400,2)
+   npc(296,258,22);npc(743,246,23);npc(766,406,3);npc(387,395,9)
+  }else{
+   npc(260,433,23+i)
+   enemy(23+i,740,322)
+   if(i===1){
+    for(let j=0;j<5;j++)reef('kelp',284+j*87,216+Math.sin(j)*10,j)
+    reef('reef',454,318,1);reef('reef',642,402,2)
+   }
+   if(i===2){
+    for(const [x,y,n] of [[303,261,0],[497,341,1],[505,389,1],[675,269,2]])place('boulder',x,y,n)
+    for(let j=0;j<4;j++)reef('reef',180+j*160,213,j)
+   }
+   if(i===3){
+    for(const [x,y,n] of [[211,218,1],[418,209,2],[618,211,0],[407,440,0],[684,432,1]])reef('conch',x,y,n)
+   }
+   if(i===4){
+    reef('arch',704,234,1)
+    for(let j=0;j<4;j++)place('beacon',230+j*190,j%2?452:196,j)
+   }
+   if(i!==4){
+    enemy(i===3?29:28,319,395);enemy(i===3?29:28,536,218);enemy(29,779,402)
+   }
+  }
+  return {id,props,blocks,spawns}
+ }
  if(id>=10){
   for(const q of windSites(id))sail(q).forEach((a,i)=>place('point',a.x,a.y,q*10+i,a.name))
   const structure=(kind:string,x:number,y:number,n=0)=>{
@@ -50,6 +90,7 @@ export function makeWorld(id:number){
   place('chest',m%2?678:427,m%2?230:444,m+11,'구름 보물함')
   place('kite',384,415,id%3)
   if(id===10){
+   place('passage',375,353,15,'조개 포구')
    structure('pavilion',270,236);structure('mill',606,218);structure('market',775,405)
    npc(310,287,16);npc(678,340,17);npc(736,412,3);npc(178,260,9)
    place('cart',478,225);place('flowerBud',660,430)
@@ -235,4 +276,4 @@ export function route(zone:number,from:Point,to:Point,q:number){
  return res.reverse()
 }
 export const places=['마을 광장','들꽃 목장','나무다리','풍차 길','수정 제단']
-export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}
+export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===15&&left?{x:213,y:339}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}

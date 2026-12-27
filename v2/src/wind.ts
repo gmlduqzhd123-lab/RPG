@@ -75,6 +75,6 @@ export const threads:Loom[][]=[
  ]
 ]
 export const windWords=threads.flat(1).flatMap(step=>step.ids)
-export const isKeeper=(n:number)=>n>=13&&n<=20
+export const isKeeper=(n:number)=>n>=13&&n<=20||n>=24&&n<=27
 export const windSites=(zone:number)=>[20,21,22,24,26,28].filter(q=>Math.floor(q/2)===zone)
 export const patternNames={weave:'말조각 잇기',space:'띄어쓰기',join:'짝 잇기',echo:'징검돌 따라가기',mirror:'반대말 되쏘기'}

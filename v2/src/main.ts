@@ -1,3 +1,4 @@
+import {chooseKey,watchFocus} from './arrows'
 import Phaser from 'phaser'
 import {Client,$} from './ui'
 import {restore,storing} from './storage'
@@ -5,6 +6,7 @@ import {clamp} from './world'
 
 async function launch(){
  await restore()
+ watchFocus($('sheet'))
  const ui=new Client()
  const keys=new Set<string>()
  let stick=-1,attacking=-1,x=0,y=0,saved=0
@@ -48,7 +50,15 @@ async function launch(){
  document.addEventListener('keydown',e=>{
   if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
   const k=e.code
+  if(ui.view==='swim'&&ui.swims&&/^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Space|Enter|NumpadEnter)$/.test(k)){
+   e.preventDefault();if(e.repeat)return
+   if(k.startsWith('Arrow'))ui.swims.move(k==='ArrowUp'||k==='ArrowLeft'?-1:1)
+   else ui.swims.splash()
+   return
+  }
+  if(ui.view!=='field'&&chooseKey($('sheet'),e))return
   if(k==='Escape'){
+   if(e.repeat)return
    if(ui.view==='field')ui.handle('menu')
    else if(ui.view!=='home')ui.close()
    return
@@ -58,6 +68,7 @@ async function launch(){
    if(ui.view==='quiz'&&!e.repeat&&/^Digit[123]$/.test(k))ui.handle('answer',Number(k.slice(-1))-1)
    return
   }
+  if(k==='Digit0'){e.preventDefault();if(!e.repeat)ui.handle('guide');return}
   if(!/^(Arrow|Key[WASDQEMNB]|Space|Enter|Digit[12345])/.test(k))return
   e.preventDefault()
   if(e.repeat)return
@@ -68,7 +79,7 @@ async function launch(){
   if(k==='KeyN')ui.handle('book')
   if(k==='KeyB')ui.handle('bag')
   if(k==='KeyQ')ui.handle('attack',4)
-  if(k==='Digit5')ui.handle(ui.s.q>=20?'kite':ui.s.q>=10?'letter':'power')
+  if(k==='Digit5')ui.handle(ui.s.q>=30?'surge':ui.s.q>=20?'kite':ui.s.q>=10?'letter':'power')
   else if(k.startsWith('Digit'))ui.handle('attack',Number(k.slice(-1)))
  })
  document.addEventListener('keyup',e=>keys.delete(e.code))

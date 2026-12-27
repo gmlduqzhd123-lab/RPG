@@ -1,10 +1,12 @@
 import {brush} from './pixels.js'
 import {highland} from './air'
+import {reefArt,seaFloor} from './ocean'
 import {W,H,rand} from './world'
 export type Can=HTMLCanvasElement
 export const newCanvas=(w:number,h:number)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a}
 export function terrain(z:number,festival=false){
  const out=newCanvas(W,H)
+ if(z>=15)return seaFloor(out,z,festival)
  if(z>=10)return highland(out,z,festival)
  const {c,rect:R,disk:D,plus:P}=brush(out,W,H)
  const random=rand(384+z),rn=(n:number)=>Math.floor(random()*n)
@@ -196,7 +198,7 @@ export function terrain(z:number,festival=false){
  return out
 }
 export function scenery(kind:string,n:number,z:number,active=false){
- const out=newCanvas(160,142),{c,rect:r,disk:d,plus:p,draw}=brush(out,160,142)
+ const out=newCanvas(160,142),brushes=brush(out,160,142),{c,rect:r,disk:d,plus:p,draw}=brushes
  const random=rand(453+n*4+z),rn=(m:number)=>Math.floor(random()*m)
  c.translate(80,132)
  const ink='#3b2634',wood='#935035',warm='#c67739',gold='#ffca52',sun='#fff5ae',plank='#ecad63',stone='#776074'
@@ -240,6 +242,9 @@ export function scenery(kind:string,n:number,z:number,active=false){
  ['#2f5771','#397982','#43a894','#65d3a8','#b3efac'],
  ['#ad5e4d','#e38357','#efac62','#ffce71','#fff6a8']]
  const leaves=z>=10?flora[(z+n)%3]:z>=5?night[(n+z)%3]:z===3?['#793e3f','#aa4c36','#db7435','#f4a237','#ffdb60']:active?['#853851','#c04a64','#eb7586','#ffa59e','#ffe2b6']:greens[n%3]
+ if(['conch','reef','kelp','boulder','beacon','arch'].includes(kind)){
+  reefArt(brushes,kind,n,active);return out
+ }
  if(kind==='swallow'){
   shadow(12,3)
   for(const s of [-1,1])for(let i=0;i<16;i++){
