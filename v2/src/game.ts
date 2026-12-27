@@ -1,10 +1,13 @@
+import {stalls,tokens,phraseAt,badge} from './folk'
+import {FairRecord,fresh} from './match'
 import {deep,seaBoss,swimRace,raceTime,volley} from './deep'
 import {isKeeper} from './wind'
 import {keepers,sail} from './tide'
 import {areas,minQuest,items,mobs,tasks,words,jobs,pets,kinds} from './data'
 import {walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
-export type Phase='scene'|'field'|'word'|'prize'|'ending'
+export type Phase='fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure={
+ festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
  highScore?:number,sea?:boolean,short?:boolean,met?:number[],rush?:number,trophies?:number[],returns?:number,
  sky?:boolean,thread?:{step:number,picks:number[],errors:number[],gaps:number[],show:boolean},shore?:boolean,rivalHP?:number,mail?:number,lastMail?:number,
  job:number,zone:number,x:number,y:number,hp:number,xp:number,gold:number,
@@ -38,18 +41,26 @@ export function newDive(job:number){
  best(s);s.hp=attributes(s).hp
  return s
 }
+export function newFestival(job:number){
+ const s=createSave(job)
+ Object.assign(s,{festival:true,...entry(20),zone:20,q:40,visited:[0,5,10,15,20],xp:3900,gold:380,pet:5})
+ for(const n of [55,56,57,58,59,27,28,29])acquire(s,n)
+ best(s);s.hp=attributes(s).hp
+ return s
+}
 export function upgrade(data:any,job:number):Adventure|null{
- if(Array.isArray(data?.inventory)&&[30,40,50].includes(data.inventory.length))data.inventory=data.inventory.concat(Array(items.length-data.inventory.length).fill(0))
+ if(Array.isArray(data?.inventory)&&[30,40,50,60].includes(data.inventory.length))data.inventory=data.inventory.concat(Array(items.length-data.inventory.length).fill(0))
  if(!valid(data,job))return null
  return data
 }
 export function valid(s:any,job:number):s is Adventure{
  return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
  s.inventory?.length===items.length&&s.gear?.length===5&&s.gear.every((id:number,i:number)=>id===-1||items[id]?.slot===i)&&
- ['field','word','prize','ending','scene'].includes(s.phase)&&
+ ['field','word','prize','ending','scene','fair'].includes(s.phase)&&
+ (s.phase!=='fair'||s.q>=40&&s.q<50&&s.booth?.stage===s.q-40&&s.booth.wins>=0&&s.booth.wins<=stalls[s.q-40].count)&&
  (s.phase!=='scene'||!!sail(s.q)?.[s.done?.length])&&(s.phase!=='word'||s.q<10)&&Array.isArray(s.rewarded)&&Array.isArray(s.done)&&Array.isArray(s.seen)&&Array.isArray(s.mastered)&&Array.isArray(s.mistakes)&&Array.isArray(s.found)&&Array.isArray(s.visited)&&Array.isArray(s.opened)&&s.wordLog!=null
 }
-export const limit=(s:Adventure)=>s.q<10?10:s.q<20?20:s.q<30?30:40
+export const limit=(s:Adventure)=>s.q<10?10:s.q<20?20:s.q<30?30:s.q<40?40:50
 export const level=(s:Adventure)=>Math.min(limit(s),1+Math.floor(s.xp/100))
 export function attributes(s:Adventure){
  const [a,h,d,feet,bonus]=s.gear.map(id=>items[id]?.value||0),lv=level(s)-1,j=jobs[s.job]
@@ -57,12 +68,13 @@ export function attributes(s:Adventure){
 }
 export function experience(s:Adventure,n:number){const lv=level(s);s.xp=Math.min((limit(s)-1)*100,s.xp+n);if(level(s)>lv)s.hp=attributes(s).hp}
 export function acquire(s:Adventure,id:number,amount=1){
- if(items[id].slot<5&&s.inventory[id]){s.gold+=Math.floor(items[id].cost/2);return}
+ if(items[id].slot!==5&&s.inventory[id]){s.gold+=Math.floor(items[id].cost/2);return}
  s.inventory[id]+=amount
  if(!s.found.includes(id))s.found.push(id)
 }
 export function wear(s:Adventure,id:number){
- if(!s.inventory[id]||items[id].slot>=5)return
+ if(!s.inventory[id]||items[id].slot===5)return
+ if(items[id].slot===6){s.charm=s.charm===id?undefined:id;return}
  const k=items[id].slot
  s.gear[k]=s.gear[k]===id?-1:id
  s.hp=Math.min(s.hp,attributes(s).hp)
@@ -75,7 +87,7 @@ export function best(s:Adventure){
 }
 export function buy(s:Adventure,id:number){
  const it=items[id]
- if(!it||s.gold<it.cost||items[id].slot<5&&s.inventory[id])return false
+ if(!it||it.slot===6||s.gold<it.cost||items[id].slot<5&&s.inventory[id])return false
  s.gold-=it.cost;acquire(s,id);return true
 }
 export const taskOf=(s:Adventure)=>tasks[s.q]
@@ -104,6 +116,7 @@ export function earn(s:Adventure){
  if(s.q===13)s.pet=3
  if(s.q===22)s.pet=4
  if(s.q===33)s.pet=5
+ if(s.q===48)s.pet=6
  s.rush=undefined
  s.rivalHP=undefined
  s.phase='prize';s.done=[];s.loss=0
@@ -164,7 +177,7 @@ export class Expedition {
  }
  get world(){return worlds[this.s.zone]}
  get boss(){return this.monsters.find(e=>(e.n===8||isKeeper(e.n))&&alive(e))}
- get inSea(){return this.zone>=15&&this.task?.zone===this.zone}
+ get inSea(){return this.zone>=15&&this.zone<20&&this.task?.zone===this.zone}
  get beat(){return deep[this.s.q-30]?.[this.s.done.length]}
  get racing(){return this.inSea&&swimRace(this.s.q)}
  get step(){return sail(this.s.q)?.[this.s.done.length]}
@@ -220,6 +233,7 @@ export class Expedition {
   const s=this.s
   switch(p.kind){
    case 'passage':return s.q>=minQuest[p.n]
+   case 'stall':return p.n===s.q
    case 'dive':return s.q===Math.floor(p.n/10)&&(p.n%10>=s.done.length||s.q===36&&p.n%10%2===1)
    case 'boulder':return s.q===34&&s.done.length<=p.n
    case 'point':return s.q===Math.floor(p.n/10)
@@ -256,6 +270,7 @@ export class Expedition {
   const list=this.interactables()
   if(Math.floor(q.zone/5)>Math.floor(this.zone/5))return list.find(p=>p.kind===(this.zone%5===0?'passage':'west'))
   if(q.zone!==this.zone)return list.find(p=>p.kind===(this.zone<q.zone?'east':'west'))
+  if(s.q>=40)return list.find(p=>p.kind==='stall')
   if(s.q>=10){
    if(this.duel)return this.boss?enemyMark(this.boss):undefined
    return list.find(p=>p.kind===(s.q>=30?'dive':'point')&&p.n===s.q*10+s.done.length)
@@ -278,7 +293,7 @@ export class Expedition {
   if(this.following){this.cancel();return}
   const t=this.goal()
   if(t)this.headFor(t,true)
-  else if(this.s.q===tasks.length)this.travel(15,true)
+  else if(this.s.q===tasks.length)this.travel(20,true)
   else this.msg('잠시 뒤 새 괴물이 나타나요.')
  }
  headFor(t:Target,following=false){
@@ -365,7 +380,7 @@ export class Expedition {
   const due=s.mistakes.map(k=>Number(k)-1).filter(i=>i!==s.lastMail&&words[i])
   const fresh=words.filter(w=>!s.mastered.includes(w.id)&&w.no-1!==s.lastMail)
   const pick=(from:number[])=>from[Math.floor(Math.random()*from.length)]
-  const yet=s.q>=30?fresh.filter(w=>!s.met?.includes(w.no)):[]
+  const yet=s.q>=30?fresh.filter(w=>!s.met?.includes(w.no)&&!s.stamps?.includes(w.no)):[]
   const unseen=yet.length?yet:fresh
   const local=unseen.filter(w=>w.vol===s.zone%5+1)
   const pool=local.length&&Math.random()<.65?local:unseen
@@ -373,6 +388,48 @@ export class Expedition {
   s.mail=due.length?pick(due):pool.length?pick(pool.map(w=>w.no-1)):pickAll()
   this.mark()
   return s.mail
+ }
+ remember(n:number){
+  const list=this.s.stamps??=[]
+  if(!list.includes(n))list.push(n)
+ }
+ fan(round?:FairRecord){
+  const s=this.s,i=this.letter()
+  s.lastMail=i;s.mail=undefined
+  if(round)round.cheer=i
+  this.remember(i+1);this.mark()
+  return words[i]
+ }
+ breeze(){
+  if(this.s.q<40||this.surgeWait>0||this.stopped)return
+  const w=this.fan()
+  this.surgeWait=8;this.surgeTime=5;this.shield=Math.max(5,this.shield)
+  this.effect('burst',this.s.x,this.s.y-12,'#ffac66','',60,1)
+  this.notify('wave',w.word+'　·　'+w.meaning)
+ }
+ fairPoint(){
+  const s=this.s,d=s.booth
+  if(s.phase!=='fair'||!d||d.stage!==s.q-40||d.wins<=s.done.length)return
+  const n=tokens[d.stage][phraseAt(d.stage,d.wins)]
+  this.remember(n);s.done.push(n);this.mark()
+ }
+ finishFair(d:FairRecord,replay=false){
+  const s=this.s,i=d.stage
+  if(!stalls[i]||d.wins!==stalls[i].count)return false
+  if(replay){
+   if(s.phase!=='field'||i+40>=s.q)return false
+  }else if(s.phase!=='fair'||s.booth!==d||i!==s.q-40)return false
+  const scores=s.scores??=Array(10).fill(0)
+  scores[i]=Math.max(scores[i],d.points)
+  s.bonus=(badge(s.charm)===1?12:0)+Math.min(18,Math.floor(d.points/60))
+  s.gold+=s.bonus
+  if(!replay){
+   tokens[i].forEach((id,j)=>{this.remember(id);acquire(s,70+i*5+j)})
+   if(i===0&&s.charm==null)s.charm=70
+   s.take=d.points;s.cheer=d.cheer;s.booth=undefined
+   this.shorePrize()
+  }else this.mark()
+  return true
  }
  record(id:number){
   const met=this.s.met??=[]
@@ -512,6 +569,12 @@ export class Expedition {
   this.cancel()
   const {kind,n}=t
   if(kind==='east'||kind==='west'||kind==='passage'){this.travel(n);return}
+  if(kind==='stall'&&s.q===n&&s.phase==='field'){
+   s.phase='fair'
+   if(s.booth?.stage!==n-40)s.booth=fresh(n-40,s.charm)
+   this.remember(tokens[n-40][0])
+   this.notify('fair');this.mark();return
+  }
   if(kind==='dive'){
    if(s.q===32)this.attackAt=this.clock
    this.diveStep(t);return
@@ -532,7 +595,7 @@ export class Expedition {
   if(kind==='chest'){
    if(s.opened.includes(n))return
    s.opened.push(n);s.gold+=18
-   const gift=[5,15,20,12,17,23,28,29,29,28,29,28,29,29,29,29,28,29,27,28,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
+   const gift=[5,15,20,12,17,23,28,29,29,28,29,28,29,29,29,29,28,29,27,28,29,28,27,29,28,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
   }
   if(!q||s.phase!=='field')return
   if(kind==='bridge'){

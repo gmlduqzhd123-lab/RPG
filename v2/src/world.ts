@@ -1,3 +1,4 @@
+import {stalls} from './folk'
 import {deep,deepSites} from './deep'
 import {windSites} from './wind'
 import {tideSites,sail} from './tide'
@@ -38,6 +39,32 @@ export function makeWorld(id:number){
  const prev=id%5===0?id-5:id-1
  if(id>0)place('west',53,320,prev,areas[prev])
  if(id%5<4)place('east',907,320,id+1,areas[id+1])
+ if(id>=20){
+  const i=id-20
+  const stand=(kind:string,x:number,y:number,n:number,w:number,h:number)=>{
+   place(kind,x,y,n);block(x-w,y-h,w*2,h+4)
+  }
+  place('lesson',162,395,i,'우리말 '+(i+1)+'권')
+  place('chest',539,411,i+21,'도깨비 보물함')
+  for(let j=i*2;j<i*2+2;j++){
+   const a=stalls[j]
+   place('stall',a.x,a.y,j+40,a.place)
+  }
+  npc(262,257,i?29+i:28)
+  if(i===0){npc(754,278,29);npc(613,414,3);npc(334,397,9)}
+  else npc(782,407,29+i)
+  for(let j=0;j<7;j++){
+   stand('tree',98+j*125,164+rng()*10,j%3,10,12)
+   stand('tree',135+j*114,474-rng()*8,(j+i)%3,11,12)
+  }
+  for(let j=0;j<4;j++)stand(i===4&&j===2?'pavilion':'storefront',172+j*204,225+Math.sin(j)*9,(i+j)%5,43,40)
+  for(let j=0;j<4;j++)place('silk',196+j*188,421+Math.sin(j)*11,j)
+  if(i===1)stand('well',438,379,0,19,15)
+  if(i===2)for(let j=0;j<3;j++)place('bullseye',419+53*j,230,j)
+  if(i===3)for(let j=0;j<3;j++)place('drum',401+j*58,399,j)
+  if(i===4)stand('pavilion',463,442,0,49,39)
+  return {id,props,blocks,spawns}
+ }
  if(id>=15){
   const i=id-15
   for(const q of deepSites(id))deep[q-30].forEach((a,j)=>place('dive',a.x,a.y,q*10+j,a.label))
@@ -51,6 +78,7 @@ export function makeWorld(id:number){
    reef(j%2?'kelp':'reef',105+j*99,482-8*rng(),i+j)
   }
   if(!i){
+   place('passage',373,338,20,'해질녘 장터')
    reef('conch',237,235,0);reef('conch',535,216,1);reef('conch',813,400,2)
    npc(296,258,22);npc(743,246,23);npc(766,406,3);npc(387,395,9)
   }else{
@@ -276,4 +304,4 @@ export function route(zone:number,from:Point,to:Point,q:number){
  return res.reverse()
 }
 export const places=['마을 광장','들꽃 목장','나무다리','풍차 길','수정 제단']
-export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===15&&left?{x:213,y:339}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}
+export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===20&&left?{x:205,y:324}:z===15&&left?{x:213,y:339}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}

@@ -1,3 +1,4 @@
+import {stalls,actors,match,markColors,badge} from './folk'
 import {deep} from './deep'
 import {sail} from './tide'
 import {artIcon,character} from './actors'
@@ -15,7 +16,7 @@ function sprite(k:string,n:number,z:number,active:boolean){
  if(!p){p=scenery(k,n,z,active);art.set(id,p)}
  return p
 }
-const names=['모리','보리','솔아','상점','단비','별이','바람','새봄','돌돌','낱말 도감','여울','바다','이슬','나래','샘','보름','새하','다래','우람','봄이','누리','하늬','윤슬','물새','마루','두리','은별','한결']
+const names=['모리','보리','솔아','상점','단비','별이','바람','새봄','돌돌','낱말 도감','여울','바다','이슬','나래','샘','보름','새하','다래','우람','봄이','누리','하늬','윤슬','물새','마루','두리','은별','한결','두리번','바름','다정','해찬','소담','한빛']
 const cream='#fff5c2',ink='#141c36',yellow='#ffcf4c'
 function box(c:C,x:number,y:number,w:number,h:number,col:string){
  c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
@@ -150,7 +151,40 @@ export class Painter{
    }
    if(blooms===100)for(let i=0;i<12;i++)spark(c,417+i*8,240+16*Math.sin(t+i*13),sunshine,2)
   }
-  if(z>=15){
+  if(z>=20){
+   for(let i=0;i<18;i++){
+    const x=(i*151+37)%W,y=84+Math.sin(i+t)*17+(i*97)%382
+    const light=(i+Math.floor(z/2))%2?'#ffcd66':'#fc8c58'
+    const glow=13+Math.sin(t*2+i)*3
+    fire(c,x,y,light,glow);spark(c,x,y,cream,1)
+   }
+   add(238,()=>{
+    const total=Math.max(0,Math.min(10,s.q-40))
+    const cord=(x:number)=>195+Math.round(14*Math.sin((x-272)*Math.PI/408))
+    for(let x=272;x<680;x+=4)box(c,x,cord(x),4,2,'#512a45')
+    for(let j=0;j<10;j++){
+     const x=304+j*38,y=cord(x)+12,shine=j<total,col=shine?markColors[j%5]:'#70445e'
+     if(shine)fire(c,x,y,col,24)
+     box(c,x-1,y-12,2,26,'#572c43')
+     box(c,x-4,y-9,9,18,ink)
+     oval(c,x,y,8,8,ink);oval(c,x,y,6,7,col)
+     box(c,x-3,y-6,6,12,shine?'#ffe38e':'#4c3551')
+     box(c,x-2,y+9,4,2,shine?'#ffce68':'#944653')
+     if(shine)spark(c,x,y,cream,3)
+    }
+   })
+   if(z===20&&s.q===50){
+    for(let i=0;i<4;i++){
+     const x=297+i*100,y=347+Math.sin(t*2+i)*6
+     actor(c,actors[i],0,x,y,1.7,Math.floor(t*3)%2)
+    }
+    for(let k=0;k<6;k++)for(let j=0;j<18;j++){
+     const h=(t*.72+k*.35)%1,u=j*tau/18
+     spark(c,142+k*132+Math.cos(u)*h*52,180+Math.sin(u)*h*48+30*h*h,markColors[j%5],h<.85?2:1)
+    }
+   }
+  }
+  if(z>=15&&z<20){
    for(let j=0;j<46;j++){
     const x=(j*131+13*Math.sin(j+t))%W,y=H-(j*79+t*(10+j%11))%H
     if(!seen({x,y}))continue
@@ -253,7 +287,20 @@ export class Painter{
    add(y,()=>{
     const target=matches(a)
     let top=28
-    if(kind==='dive'){
+    if(kind==='stall'){
+     const a=stalls[n-40],y1=y-Math.sin(t*3)*3
+     fire(c,x,y1-15,'#ffc24d',38);shadow(c,x,y,22)
+     if(a.mode==='push')actor(c,actors[match(n-40)],0,x,y1,1.89,Math.floor(t*3)%2)
+     if(a.mode==='jegi'){
+      for(let i=-2;i<=2;i++)for(let j=0;j<19;j++)box(c,x+i*j*.31,y1-j-7,4,3,markColors[i+2])
+      oval(c,x,y1-7,9,5,ink);oval(c,x,y1-8,8,4,sunshine);spark(c,x,y1-8,cream)
+     }
+     if(a.mode==='toss')c.drawImage(sprite('jar',n,z,true),x-80,y1-132)
+     if(a.mode==='cake')for(let i=0;i<3;i++){
+      oval(c,x,y1-5-i*8,21-3*i,7,ink);oval(c,x,y1-6-i*8,19-3*i,5,['#ffadad','#b8f9b0',cream][i])
+     }
+     label(c,a.place,x,y-(a.mode==='push'?58:43),yellow,11);top=a.mode==='push'?79:62
+    }else if(kind==='dive'){
      const step=deep[s.q-30][n%10],ready=n%10<s.done.length
      const dy=y-15+Math.sin(t*3+n)*3
      if(target)fire(c,x,dy,'#ffde5b',36)
@@ -353,7 +400,7 @@ export class Painter{
      top=63
     }else{
      const active=kind==='chest'?s.opened.includes(n):kind==='gate'?s.q>=19:kind==='lantern'||s.q>=(Math.floor(z/5)+1)*10
-     const pic=sprite(kind==='passage'&&n===15?'arch':kind==='passage'&&n===10?'windgate':kind,n,z,active)
+     const pic=sprite(kind==='passage'&&n===20?'fairgate':kind==='passage'&&n===15?'arch':kind==='passage'&&n===10?'windgate':kind,n,z,active)
      c.save()
      if(['tree','shrine','house','mill','crystal','pavilion','gate'].includes(kind)&&s.y<y&&s.y>y-90&&Math.abs(s.x-x)<(['house','pavilion','gate'].includes(kind)?62:38))c.globalAlpha=.53
      c.drawImage(pic,Math.round(x)-80,Math.round(y)-132+(kind==='ferry'?Math.round(Math.sin(t*2+n)*2):0))
@@ -362,8 +409,8 @@ export class Painter{
       fire(c,x-48,y-38,'#ffa747',23);fire(c,x+48,y-38,'#ffa747',23)
      }
      if(kind==='passage'){
-      label(c,a.name,x,y-(n===15?96:n===10?67:48),'#90ffe6',10)
-      fire(c,x,y-15,'#75ecff',22);top=n===15?115:n===10?86:66
+      label(c,a.name,x,y-(n>=15?96:n===10?67:48),'#90ffe6',10)
+      fire(c,x,y-15,'#75ecff',22);top=n>=15?115:n===10?86:66
      }
      if(kind==='mill'){
       c.save();c.translate(x,y-68)
@@ -478,7 +525,12 @@ export class Painter{
     fire(c,xx,s.y-11,'#fff6a4',60);oval(c,xx,s.y-11,7,4,yellow);box(c,xx+6,s.y-14,4,6,'#ff8067')
    }
    actor(c,'hero',s.job,xx,yy-(g.racing?11:0)-(g.moving?0:Math.floor(Math.sin(t*3))),1.04,f,g.direction,s.gear)
-   if(z>=15&&!g.racing){
+   if(z>=20&&badge(s.charm)>=0){
+    const theme=markColors[badge(s.charm)]
+    const x=xx+Math.sin(t*2)*20,y=yy-30+Math.cos(t*2)*6
+    fire(c,x,y,theme,10);spark(c,x,y,theme,3)
+   }
+   if(z>=15&&z<20&&!g.racing){
     oval(c,xx,yy-19,13,13,'#aefbff26');oval(c,xx,yy-19,13,13,'#cbffff98',true,1)
     box(c,xx-8,yy-27,4,2,'#ecffff')
    }
@@ -510,7 +562,8 @@ export class Painter{
   // Drifting petal pixels and cave lights.
   for(let i=0;i<44;i++){
    const x=this.x+(i*137+t*7)%(this.w+25),y=this.y+(i*63+t*4+Math.sin(t+i)*4)%(this.h+20)
-   if(z>=15){if(i%2)spark(c,x,y,'#e7ffef80',1)}
+   if(z>=20){if(i%3===0)box(c,x,y,3,2,i%2?'#ffbd6f':'#ff91a0')}
+   else if(z>=15){if(i%2)spark(c,x,y,'#e7ffef80',1)}
    else if(z>=10){box(c,x,y,3,1,i%2?'#fff3ad':'#ff9cac');box(c,x+1,y-1,3,1,'#ffeccd')}
    else if(z>=4||s.q>=10){
     if(Math.sin(t*2+i)>0){if(z>=5)fire(c,x,y,'#9affe9',5);spark(c,x,y,z===4?'#b2aeff':'#fff0b6',1)}
