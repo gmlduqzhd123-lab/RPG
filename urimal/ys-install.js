@@ -29,7 +29,7 @@
         deferred = null;
         root.classList.remove('can-install');
         close();
-        toast('설치 완료! 홈 화면에서 바로 열 수 있어요 🎉');
+        toast('설치 완료! 기기 첫 화면에서 바로 열 수 있어요 🎉');
     });
 
     var css = 'html:not(.can-install) [data-ys-install]{display:none!important}' +
@@ -62,7 +62,7 @@
 
     function appName() {
         var m = document.querySelector('meta[name="apple-mobile-web-app-title"]') || document.querySelector('meta[name="application-name"]');
-        return (m && m.content) || document.title.split(/[|·—-]/)[0].trim() || '이 앱';
+        return (m && m.content) || document.title.split(/[|·—-]/)[0].trim() || '이 놀이';
     }
     function appIcon() {
         var l = document.querySelector('link[rel="apple-touch-icon"]') || document.querySelector('link[rel="icon"][sizes]') || document.querySelector('link[rel="icon"]');
@@ -70,50 +70,24 @@
     }
 
     function guide() {
-        var here = location.href.split('#')[0];
-        if (isKakao) {
-            return '<p style="margin:0">카카오톡 안에서 연 화면에서는 앱을 설치할 수 없어요. 아래 버튼으로 ' + (isIOS ? 'Safari' : '인터넷 브라우저') + '에서 다시 열어 주세요.</p>' +
-                '<a class="ysi-btn ysi-primary" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(here) + '">' + (isIOS ? 'Safari로 열기' : '브라우저로 열기') + '</a>' +
-                '<p class="ysi-note">버튼이 안 되면 카카오톡 화면의 <b>⋮ 메뉴</b>에서 <b>' + (isIOS ? 'Safari로 열기' : '다른 브라우저로 열기') + '</b>를 누른 뒤, 열린 화면에서 <b>📲 앱 설치</b>를 다시 눌러 주세요.</p>';
-        }
         if (isInApp) {
-            return '<p style="margin:0">이 앱(인앱 브라우저) 안에서는 설치할 수 없어요.</p><ol>' +
-                '<li>화면의 <b>⋮ 또는 ⋯ 메뉴</b>를 누르세요.</li>' +
-                '<li><b>' + (isIOS ? 'Safari로 열기' : '다른 브라우저로 열기') + '</b>를 누르세요.</li>' +
-                '<li>열린 화면에서 <b>📲 앱 설치</b>를 다시 눌러 주세요.</li></ol>';
+            var out = isKakao ? '<a class="ysi-btn ysi-primary" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]) + '">다른 창에서 열기</a>' : '';
+            return '<p>지금 보고 있는 창에서는 설치할 수 없어요.</p>' + out +
+                '<ol><li>화면 가장자리의 <b>⋮</b> 또는 <b>⋯</b>를 누르세요.</li><li>다른 창에서 열기를 고르세요.</li><li>새로 열린 곳에서 <b>설치</b>를 누르세요.</li></ol>';
         }
         if (isIOS) {
-            if (!isIOSSafari) {
-                return '<p style="margin:0">아이폰·아이패드는 <b>Safari</b>에서 설치하는 것이 가장 확실해요.</p><ol>' +
-                    '<li>이 주소를 <b>Safari</b>에서 열어 주세요.</li>' +
-                    '<li>아래쪽 <b>공유 버튼 (□↑)</b>을 누르세요.</li>' +
-                    '<li><b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b>를 누르세요.</li></ol>';
-            }
-            return '<ol>' +
-                '<li>Safari 아래쪽(아이패드는 위쪽) <b>공유 버튼 (□↑)</b>을 누르세요.</li>' +
-                '<li>목록을 내려 <b>홈 화면에 추가</b>를 누르세요.</li>' +
-                '<li>오른쪽 위 <b>추가</b>를 누르면 홈 화면에 아이콘이 생겨요.</li></ol>';
+            return (isIOSSafari ? '' : '<p>기기에서 처음부터 쓰던 탐색 창으로 이 주소를 열어 주세요.</p>') +
+                '<ol><li>위쪽이나 아래쪽의 <b>공유 (□↑)</b>를 누르세요.</li>' +
+                '<li>목록을 내려 기기의 첫 화면에 추가하는 항목을 고르세요.</li>' +
+                '<li>위쪽의 <b>추가</b>를 누르세요.</li></ol>';
         }
-        if (isAndroid) {
-            return '<ol>' +
-                '<li>브라우저 ' + (isSamsung ? '아래쪽 <b>≡ 메뉴</b>' : '오른쪽 위 <b>⋮ 메뉴</b>') + '를 누르세요.</li>' +
-                '<li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요.</li>' +
-                '<li><b>설치(추가)</b>를 누르면 홈 화면에 아이콘이 생겨요.</li></ol>' +
-                '<p class="ysi-note">메뉴에 설치 항목이 없으면 <b>크롬</b>이나 <b>삼성 인터넷</b>으로 열어 주세요.</p>';
+        if (isAndroid || isWhale) {
+            return '<ol><li>' + (isSamsung ? '아래쪽의 <b>≡</b>' : '위쪽의 <b>⋮</b> 또는 <b>⋯</b>') +
+                '를 누르세요.</li><li><b>설치</b> 또는 첫 화면에 추가하는 항목을 고르세요.</li><li>안내에 따라 설치나 추가를 마치세요.</li></ol>';
         }
-        if (isWhale) {
-            return '<ol><li>오른쪽 위 <b>⋯ 메뉴</b>를 누르세요.</li><li><b>앱 설치</b>(또는 <b>바로가기 만들기</b>)를 누르세요.</li></ol>';
-        }
-        if (/Safari/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua)) {
-            return '<ol><li>Safari 메뉴 막대의 <b>파일</b> 메뉴(또는 공유 버튼)를 누르세요.</li><li><b>Dock에 추가</b>를 누르세요.</li></ol>';
-        }
-        if (/Firefox/i.test(ua)) {
-            return '<p style="margin:0">파이어폭스는 앱 설치를 지원하지 않아요. <b>크롬</b>이나 <b>엣지</b>로 이 주소를 열고 다시 눌러 주세요.</p>';
-        }
-        return '<ol>' +
-            '<li>주소창 오른쪽의 <b>설치 아이콘 (⊕ 또는 🖥️)</b>을 누르세요.</li>' +
-            '<li>안 보이면 오른쪽 위 <b>⋮ 메뉴 → 앱 설치</b>(엣지는 <b>⋯ → 앱 → 이 사이트를 앱으로 설치</b>)를 누르세요.</li></ol>' +
-            '<p class="ysi-note">이미 설치했다면 바탕화면이나 시작 메뉴에서 열 수 있어요.</p>';
+        return '<ol><li>주소 옆의 설치 표시나 오른쪽 위의 <b>⋯</b> 또는 <b>⋮</b>를 누르세요.</li>' +
+            '<li><b>설치</b> 또는 <b>바로가기 만들기</b>를 고르세요.</li></ol>' +
+            '<p class="ysi-note">설치 항목이 보이지 않아도 이곳에서 바로 모험할 수 있어요.</p>';
     }
 
     var back = null, lastFocus = null;
@@ -135,10 +109,10 @@
         back.className = 'ysi-back';
         back.innerHTML = '<div class="ysi-card" role="dialog" aria-modal="true" aria-labelledby="ysi-title">' +
             '<div class="ysi-head">' + (icon ? '<img class="ysi-icon" alt="" src="' + icon + '">' : '') +
-            '<div><h2 class="ysi-title" id="ysi-title">📲 앱으로 설치하기</h2><p class="ysi-sub"></p></div></div>' +
+            '<div><h2 class="ysi-title" id="ysi-title">📲 기기에 설치하기</h2><p class="ysi-sub"></p></div></div>' +
             guide() +
             '<button type="button" class="ysi-btn ysi-ghost" data-ysi-close>닫기</button></div>';
-        back.querySelector('.ysi-sub').textContent = appName() + ' · 홈 화면에서 바로 열려요';
+        back.querySelector('.ysi-sub').textContent = appName() + ' · 기기 첫 화면에서 바로 열려요';
         back.addEventListener('click', function (e) {
             if (e.target === back || (e.target.closest && e.target.closest('[data-ysi-close]'))) close();
         });
