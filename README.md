@@ -30,3 +30,20 @@
 직업별로 한 칸씩 현재 브라우저에 저장합니다. 같은 위치의 파일을 같은 브라우저로 열어 이어서 플레이하세요. 브라우저의 저장 설정, 비공개 창, 파일 위치 변경, 사이트 데이터 삭제에 따라 기록을 불러오지 못할 수 있습니다. 다른 기기로 자동 전송되지 않습니다.
 
 마지막 축제를 본 뒤 **모험 일지**에서 완료한 퀘스트를 다시 고르면 금화를 더 모을 수 있습니다. 처음 고른 마음과 결말은 그대로 남습니다.
+
+## 기획과 수정 방법
+
+[게임 기획서](docs/plan.md)에서 초반 진행, 지역별 이야기, 직업 기술, 보상 구성과 설계 참고 자료를 볼 수 있습니다.
+
+| 수정할 부분 | 파일 |
+| --- | --- |
+| 50개 퀘스트와 현장 조사 | [chapters.js](src/chapters.js), [trails.js](src/trails.js) |
+| 아이템, 레벨, 전투 규칙, 결말 | [engine.js](src/engine.js) |
+| 도트 그림과 문자 그림 | [sprites.js](src/sprites.js), [landscape.js](src/landscape.js), [logo.js](src/logo.js), [ascii.js](src/ascii.js) |
+| 장면과 메뉴 | [view.js](src/view.js), [play.js](src/play.js), [panels.js](src/panels.js) |
+| 버튼 동작과 기록 저장 | [events.js](src/events.js) |
+
+소스를 바꿀 때는 `src/`를 수정한 뒤 Node.js로 `node scripts/build.js`를 실행해 배포용 `index.html`을 갱신합니다. 별도의 패키지 설치는 필요 없습니다.
+
+- `node scripts/build.js --check`로 소스와 배포 파일의 일치 여부를 확인합니다.
+- `node test/game.test.js`로 퀘스트와 아이템 수, 직업과 난이도별 완주, 장비 교체, 소모품 반환, 도감 수집과 결말을 검사합니다.

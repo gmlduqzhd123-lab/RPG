@@ -1,0 +1,89 @@
+#bell-quest {
+ --ink:#11172f;--back:#151e38;--back2:#202d4c;--back3:#2a395d;--edge:#42547a;--muted:#becde6;--paper:#fff5d5;--gold:#ffcf65;--mint:#7beaaf;--coral:#ff9b81;
+ --pixel:"DungGeunMo","둥근모꼴","Galmuri11","Malgun Gothic",sans-serif;
+ --body:"NanumSquareRound","나눔스퀘어라운드","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+ font:600 16px/1.5 var(--body);color:var(--paper);isolation:isolate;letter-spacing:-.02em;
+ container-type:inline-size;display:block;max-width:1060px;margin:0 auto;word-break:keep-all;
+ color-scheme:dark;
+}
+#bell-quest *{box-sizing:border-box}
+#bell-quest :where(h1,h2,h3,p,ul,li,pre,dl,dt,dd,figure){margin:0;padding:0;color:inherit;font:inherit}
+#bell-quest :where(button){color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;background:none;border:0;margin:0;padding:0;line-height:1.3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bell-quest button:disabled{cursor:default;opacity:.56}
+#bell-quest button:focus-visible{outline:3px solid #a4f7fe;outline-offset:2px}
+#bell-quest button:active:not(:disabled){translate:0 2px}
+#bell-quest canvas{display:block;image-rendering:pixelated;pointer-events:none}
+#bell-quest [data-glyph]{display:inline-block;vertical-align:middle;flex:none}
+#bell-quest .adventure{background:var(--ink);padding:4px;box-shadow:inset 0 0 0 2px #596b89;border:3px solid #0e1429;position:relative;border-radius:13px}
+#bell-quest .surface{overflow:hidden;border-radius:6px;background:var(--back)}
+#bell-quest .srnote{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#bell-quest .pic{font-family:var(--pixel);font-weight:400;letter-spacing:0}
+#bell-quest .sky{position:relative;isolation:isolate;overflow:hidden;height:clamp(188px,25.8cqw,274px);background:#5fbbf2}
+#bell-quest .landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#bell-quest .titlebox{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:1.3cqw;gap:1.1cqw}
+#bell-quest .logo{width:clamp(357px,49cqw,520px);filter:drop-shadow(0 4px 0 #16284436);max-width:95%}
+#bell-quest .ribbon{font:400 clamp(16px,2.2cqw,23px)/1.25 var(--pixel);position:relative;display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:.04em;background:#1b2a49;box-shadow:inset 0 0 0 2px #ffdd89,0 0 0 3px #18213e,0 4px 0 2px #151d37;padding:5px 16px 6px;color:#fff4c7;text-shadow:1px 2px #101d32}
+#bell-quest .ribbon:before,#bell-quest .ribbon:after{content:"";z-index:-1;background:linear-gradient(#19233e 8%,#f3bb5d 8% 14%,#26375a 14% 83%,#eeb75b 83% 90%,#15233d 90%);width:30px;height:95%;position:absolute;left:-24px;top:26%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+#bell-quest .ribbon:after{left:auto;right:-24px;transform:scaleX(-1)}
+#bell-quest .toolset{display:flex;align-items:center;gap:9px}
+#bell-quest .sky>.toolset{position:absolute;right:16px;top:14px;z-index:2}
+#bell-quest .square{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;background:#1d2b4cef;border:2px solid #101931;border-radius:7px;box-shadow:inset 0 0 0 2px #566787,0 2px #111a33;color:var(--paper);font:400 24px var(--pixel)}
+#bell-quest .square:hover{background:#344c73;box-shadow:inset 0 0 0 2px #90b6dc,0 2px #111a33}
+#bell-quest .lobby{position:relative;display:flex;align-items:center;flex-direction:column;padding:clamp(15px,2cqw,23px) 0 clamp(24px,3.2cqw,36px);gap:clamp(13px,1.7cqw,19px);background:radial-gradient(ellipse at 50% 0%,#263659 0%,#16213e 60%,#111931 100%);border-top:3px solid #0e1831}
+#bell-quest .ornate{display:flex;align-items:center;gap:12px;line-height:1.2;text-align:center;font:400 clamp(20px,2.6cqw,28px) var(--pixel);color:var(--paper);text-shadow:0 2px #0a0f28}
+#bell-quest .ornate:before,#bell-quest .ornate:after{content:'';background:linear-gradient(90deg,transparent,#cf9751);height:2px;width:clamp(22px,10cqw,112px)}
+#bell-quest .ornate:after{transform:rotate(180deg)}
+#bell-quest .roles{display:grid;width:min(83%,820px);gap:clamp(10px,2cqw,24px);grid-template-columns:repeat(3,minmax(0,1fr))}
+#bell-quest .role{position:relative;color:#fff7e2;display:flex;flex-direction:column;align-items:stretch;border-radius:9px;box-shadow:0 0 0 3px #0b1129,0 5px 0 2px #0b1129,inset 0 0 0 2px var(--edge);overflow:hidden;padding:4px;background:#1e2846;transition:transform .15s,box-shadow .15s}
+#bell-quest .role:hover{transform:translateY(-3px);box-shadow:0 0 0 3px #0b1129,0 5px 0 2px #0b1129,inset 0 0 0 2px #91a8ce}
+#bell-quest .role[aria-pressed=true]{box-shadow:0 0 0 3px #10132d,0 5px 0 2px #0b1129,inset 0 0 0 3px var(--gold),0 0 22px #ffbb4226;background:#322942}
+#bell-quest .role .chosen{display:none;position:absolute;top:10px;right:10px;background:#ffcb54;box-shadow:0 0 0 2px #352541,inset 0 2px #fff08f;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%}
+#bell-quest .role .chosen canvas{filter:brightness(.2)}
+#bell-quest .role[aria-pressed=true] .chosen{display:flex}
+#bell-quest .portrait{position:relative;aspect-ratio:110/64;display:flex;align-items:end;justify-content:center;overflow:hidden;border-radius:5px 5px 0 0}
+#bell-quest .portrait .mist{position:absolute;width:100%;height:100%;inset:0}
+#bell-quest .portraithero{width:56%;position:relative;margin-bottom:5%;filter:drop-shadow(0 3px #14112661)}
+#bell-quest .role[aria-pressed=true] .portraithero,#bell-quest .role:hover .portraithero{animation:bqfloat 1.9s steps(2) infinite}
+#bell-quest .role .class{display:block;font:400 clamp(23px,3cqw,32px)/1.15 var(--pixel);text-shadow:0 2px #0f1632;padding-top:clamp(7px,1cqw,11px);color:#ffae8f}
+#bell-quest .role:nth-child(2) .class{color:#d9b0ff}
+#bell-quest .role:nth-child(3) .class{color:#8ef3bc}
+#bell-quest .role .desc{padding:5px 0 11px;display:block;font:700 clamp(14px,1.6cqw,17px)/1.4 var(--body);color:#e6ecfa}
+#bell-quest .primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;font:400 clamp(21px,2.5cqw,26px)/1.15 var(--pixel);min-height:49px;padding:9px 20px;color:#392237;background:linear-gradient(#ffe07b 0 13%,#ffcf5b 13% 57%,#ffbe46 57% 100%);border:2px solid #ffdc74;border-radius:7px;box-shadow:inset 0 2px #fff2ac,0 4px #c3752d,0 0 0 3px #201730,0 5px 0 2px #101328;text-shadow:0 1px #fff2ac}
+#bell-quest .primary:not(:disabled):hover{filter:brightness(1.08)}
+#bell-quest .start{width:clamp(280px,35cqw,380px);font-size:clamp(24px,3cqw,32px);min-height:clamp(49px,5.6cqw,62px);margin-top:clamp(8px,1cqw,12px);position:relative;gap:22px}
+#bell-quest .start:before,#bell-quest .start:after{position:absolute;content:'';width:5px;height:5px;background:#bb6a34;box-shadow:0 2px #ffec95;left:12px;top:calc(50% - 2px)}
+#bell-quest .start:after{left:auto;right:12px}
+#bell-quest .shiny{position:absolute;animation:bqshine 2.6s steps(3) infinite;pointer-events:none}
+@keyframes bqfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bqshine{0%,100%{opacity:.35}55%{opacity:1;scale:1.2}}
+@container (max-width:780px){
+ #bell-quest .roles{width:90%}
+ #bell-quest .sky>.toolset{right:9px;top:9px}
+ #bell-quest .toolset{gap:6px}
+}
+@container (max-width:620px){
+ #bell-quest .adventure{border-width:2px;padding:2px}
+ #bell-quest .sky{height:clamp(186px,40cqw,214px)}
+ #bell-quest .sky .landscape{width:148%;left:-22%}
+ #bell-quest .titlebox{padding:33px 0 0;gap:10px}
+ #bell-quest .logo{width:68%;min-width:min(280px,90%)}
+ #bell-quest .ribbon{font-size:16px;gap:7px;padding:4px 9px}
+ #bell-quest .sky>.toolset{top:5px;right:6px}
+ #bell-quest .role .desc{font-size:14px;padding:4px 3px 8px;line-height:1.35;text-wrap:balance}
+ #bell-quest .role .chosen{width:20px;height:20px;top:7px;right:7px}
+ #bell-quest .roles{width:95%;gap:9px}
+ #bell-quest .role .class{font-size:22px}
+ #bell-quest .portrait{aspect-ratio:1/1}
+ #bell-quest .portrait .mist{width:170%;left:-35%}
+ #bell-quest .portraithero{width:93%;margin-bottom:9%}
+ #bell-quest .lobby{gap:14px}
+ #bell-quest .ornate{gap:7px}
+ #bell-quest .start{width:76%}
+}
+@container (max-width:370px){
+ #bell-quest .role .desc{font-size:13px}
+ #bell-quest .ornate{font-size:18px}
+ #bell-quest .role .class{font-size:20px}
+ #bell-quest .role{padding:3px}
+}
+@media(prefers-reduced-motion:reduce){#bell-quest *{animation:none!important;transition:none!important}}

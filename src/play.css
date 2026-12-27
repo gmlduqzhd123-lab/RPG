@@ -1,0 +1,163 @@
+#bell-quest .gold{color:var(--gold)}
+#bell-quest .approach{margin-top:5px;color:var(--muted)}
+#bell-quest .notes{list-style:none;margin:13px 0;padding:10px 14px;background:#121c34;border-radius:7px;color:#e2e9fc}
+#bell-quest .notes li{margin:4px 0;line-height:1.5}
+#bell-quest .notes strong{color:var(--mint);margin-right:7px}
+#bell-quest small{font:700 14px/1.35 var(--body);letter-spacing:-.02em;color:var(--muted)}
+#bell-quest .row,#bell-quest .hud,#bell-quest .who,#bell-quest .numbers,#bell-quest .xp,#bell-quest .counter,#bell-quest .prize,#bell-quest .itemgain,#bell-quest .foot,#bell-quest .fightrow,#bell-quest .stars,#bell-quest .rewardrow{display:flex;align-items:center;gap:10px}
+#bell-quest .hud{padding:11px clamp(12px,3cqw,33px);justify-content:space-between;background:linear-gradient(#243253,#1d294a);border-bottom:3px solid #111933;gap:12px}
+#bell-quest .who{font-size:23px;line-height:1.2}
+#bell-quest .tinyhero{width:62px}
+#bell-quest .xp{gap:5px;margin-top:3px}
+#bell-quest .xp small{font:400 14px var(--pixel)}
+#bell-quest .track{height:9px;background:#0d1429;border-radius:2px;display:block;overflow:hidden}
+#bell-quest .track span{display:block;height:100%;background:linear-gradient(#ff9f98 25%,#fa6377 25% 75%,#ce405b 75%)}
+#bell-quest .exp{width:72px;height:8px}
+#bell-quest .exp span{background:#77dbe4}
+#bell-quest .life{min-width:123px;width:19%;max-width:175px}
+#bell-quest .numbers{font-size:20px;gap:7px;margin:0 0 4px;line-height:1.23}
+#bell-quest .hp{height:11px}
+#bell-quest .counter{font-size:21px;color:var(--gold);gap:7px}
+#bell-quest .scene{height:clamp(178px,22cqw,236px);position:relative;isolation:isolate;overflow:hidden}
+#bell-quest .location{position:absolute;left:2%;top:9%;display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:18px;line-height:1.35;color:#fff2ba;background:#101934ed;box-shadow:0 2px #111731,inset 0 0 0 2px #536288;border-radius:5px}
+#bell-quest .player{position:absolute;left:21%;bottom:12%;width:clamp(100px,13cqw,141px);z-index:2}
+#bell-quest .player:after{content:"";position:absolute;background:#10163277;width:76%;height:10%;bottom:-2%;left:13%;border-radius:50%;z-index:-1}
+#bell-quest .walker{width:100%;animation:bqfloat 1.9s steps(2) infinite;filter:drop-shadow(0 2px #14112680)}
+#bell-quest .glyphbox{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:15%;left:65%;translate:-50% 0;box-shadow:0 0 0 3px #152039,0 5px 0 2px #1018287a;border:2px solid #eac882;background:#131a34f7;padding:clamp(7px,1.3cqw,13px) clamp(14px,2.2cqw,25px);color:#ffdf92;border-radius:7px}
+#bell-quest .glyphbox pre{font:700 clamp(16px,1.98cqw,21px)/1 'Consolas','Courier New',monospace;letter-spacing:0;white-space:pre;text-shadow:0 0 7px #f5b95e78;overflow:visible;background:transparent;border:none;margin:0;padding:0}
+#bell-quest .beast{color:#e2c3ff;border-color:#bc9bfe}
+#bell-quest .beast pre{text-shadow:0 0 8px #c28dff8a}
+#bell-quest .foename{font:400 clamp(16px,1.9cqw,20px) var(--pixel);color:var(--paper);margin-top:6px;text-align:center}
+#bell-quest .glyphbox{width:max-content}
+#bell-quest .foename{line-height:1.1;white-space:nowrap}
+#bell-quest .floatnum{position:absolute;left:70%;top:25%;font-size:36px;color:#fff8ab;text-shadow:2px 2px #452042,-2px -2px #452042;animation:bqpuff .9s ease-out forwards}
+@keyframes bqpuff{to{opacity:0;transform:translateY(-42px)}}
+#bell-quest .message{background:radial-gradient(ellipse at top left,#223052 0%,#17213d 80%);border-top:3px solid #101630;box-shadow:inset 0 2px #43527a;padding:clamp(16px,2cqw,24px) clamp(20px,4.5cqw,50px) clamp(22px,2.7cqw,30px)}
+#bell-quest .message h2,#bell-quest .panel h2{font-size:clamp(24px,3cqw,32px);color:var(--paper);line-height:1.23}
+#bell-quest .toptext{gap:14px}
+#bell-quest .qnum{flex:none;color:#ffd270;font-size:18px;line-height:1.25;border-right:2px solid #536382;padding-right:14px}
+#bell-quest .minor,#bell-quest .action,#bell-quest .tabbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid #53678e;box-shadow:inset 0 2px #53668c80,0 3px #0d152d;background:#2b3b60;color:#f6f5ff;font-weight:800;border-radius:7px;min-height:46px;padding:9px 14px}
+#bell-quest .minor{min-height:44px;padding:7px 13px;font-size:15px;background:#232f50;border-color:#44567c;box-shadow:0 2px #0f1733;color:#e9edff}
+#bell-quest .hintbtn{margin-left:auto;flex:none;color:#ffdc8a}
+#bell-quest .story{font:700 clamp(17px,1.95cqw,20px)/1.62 var(--body);color:#f0f2ff;letter-spacing:-.02em;margin:12px 0 16px;text-wrap:pretty}
+#bell-quest .mission{color:var(--gold);font-size:clamp(16px,1.8cqw,19px);gap:8px;line-height:1.5}
+#bell-quest .mission:before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none;margin:0 4px 0 2px}
+#bell-quest .mission .minor,#bell-quest .score{margin-left:auto;flex:none}
+#bell-quest .score{font-size:21px}
+#bell-quest .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+#bell-quest .action{font-size:clamp(16px,1.9cqw,19px);min-height:59px;line-height:1.4;padding:11px;gap:10px}
+#bell-quest .action:not(:disabled):hover,#bell-quest .minor:not(:disabled):hover,#bell-quest .tabbtn:not(:disabled):hover{border-color:var(--gold);color:var(--paper);background:#384c75}
+#bell-quest .count4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bell-quest .count5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bell-quest .two{grid-template-columns:1fr 1fr}
+#bell-quest .motive,#bell-quest .battleactions .action{flex-direction:column;gap:4px}
+#bell-quest .battleactions .action span{display:inline-flex;align-items:center;gap:8px}
+#bell-quest .index{display:inline-block;font-size:17px;background:#13213f;color:#b0dcff;padding:2px 7px;border-radius:4px;flex:none}
+#bell-quest .got,#bell-quest .minor.active,#bell-quest .minor.take{color:#94efbc;border-color:#4cba93;background:#1b4a4b;opacity:1}
+#bell-quest .lit,#bell-quest .special:not(:disabled){background:#634229;color:#fff1b0;border-color:var(--gold);box-shadow:0 3px #100c22}
+#bell-quest .special:not(:disabled) small{color:#ffdfac}
+#bell-quest .strike{background:#2b5182;border-color:#71b6ef}
+#bell-quest .lantern:not(.lit) canvas,#bell-quest .empty{opacity:.4;filter:grayscale(1)}
+#bell-quest .virtue{font-size:15px;color:#ffce76}
+#bell-quest .response,#bell-quest .battleTip{margin-top:12px;color:#ffcb88;line-height:1.5}
+#bell-quest .clue{background:#18213a;border-left:3px solid #5addb4;border-radius:3px;padding:10px 14px;color:#d5e9fa;margin:12px 0;line-height:1.55}
+#bell-quest .clue strong{color:#8ef1c2;margin-right:8px}
+#bell-quest .foot{background:#111a33;padding:10px 4%;justify-content:space-evenly;border-top:1px solid #34466a}
+#bell-quest .tabbtn{background:transparent;border:0;box-shadow:none;color:#d4def3;min-width:19%;padding:10px 12px;font-size:17px;line-height:1.3}
+#bell-quest .fightrow{gap:18px}
+#bell-quest .fog{width:32%;color:#dbc5ff}
+#bell-quest .fogbar{margin-top:4px}
+#bell-quest .fogbar span{background:#b889e6}
+#bell-quest .nextmove{font-weight:800;color:#ffdd96}
+#bell-quest .danger{color:#ff9f89}
+#bell-quest .stars{margin-left:auto;gap:4px}
+#bell-quest .reveal{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);font-size:clamp(24px,3cqw,32px);line-height:1.2}
+#bell-quest .won{text-align:center}
+#bell-quest .won .story{margin-inline:auto;max-width:40em}
+#bell-quest .prize{justify-content:center;flex-wrap:wrap;gap:9px 22px;color:#ffe49a;margin:14px auto 18px}
+#bell-quest .prize span{display:flex;align-items:center;gap:7px}
+#bell-quest .levelup{font-size:21px;color:#83edb6}
+#bell-quest .rewardrow{gap:22px;flex-wrap:wrap;justify-content:center}
+#bell-quest .itemgain{gap:13px;background:#121c34;padding:9px 14px;border-radius:7px;text-align:left;min-width:min(45%,350px)}
+#bell-quest .itemgain small{display:block}
+#bell-quest .take{margin-left:auto}
+#bell-quest .rewardrow .primary{min-width:30%;font-size:23px}
+@container (max-width:760px){
+ #bell-quest .hud{padding:10px 14px;gap:8px}
+ #bell-quest .tinyhero{width:48px}
+ #bell-quest .who{font-size:20px;gap:4px}
+ #bell-quest .life{min-width:112px}
+ #bell-quest .counter{font-size:18px}
+ #bell-quest .count5 .lantern{flex-direction:column;gap:4px}
+ #bell-quest .options{gap:9px}
+ #bell-quest .tabbtn{font-size:16px;padding-inline:8px}
+ #bell-quest .message{padding:16px 20px 23px}
+ #bell-quest .battleactions .action{padding:9px 5px}
+ #bell-quest .fightrow{gap:10px}
+}
+@container (max-width:605px){
+ #bell-quest .hud{display:grid;grid-template-columns:auto 1fr auto auto;gap:7px 12px;padding:8px 12px}
+ #bell-quest .who{grid-column:1/3}
+ #bell-quest .xp .exp{width:62px}
+ #bell-quest .life{grid-row:2;grid-column:1/-1;width:100%;display:flex;align-items:center;gap:9px;max-width:none}
+ #bell-quest .life .numbers{font-size:17px;line-height:1;margin:0}
+ #bell-quest .hp{flex:1}
+ #bell-quest .hud .toolset{grid-row:1;grid-column:4;gap:5px}
+ #bell-quest .counter{grid-row:1;grid-column:3;align-self:start;justify-self:start;font-size:17px;line-height:1.22;gap:5px}
+ #bell-quest .counter+.counter{align-self:end}
+ #bell-quest .scene{height:174px}
+ #bell-quest .scene .landscape{width:147%;left:-24%}
+ #bell-quest .player{left:12%;width:99px}
+ #bell-quest .location{left:8px;top:7px;gap:7px;font-size:16px;padding:5px 9px}
+ #bell-quest .glyphbox{left:74%;padding:8px 10px;bottom:12%}
+ #bell-quest .glyphbox pre{font-size:clamp(13px,3.55cqw,16px)}
+ #bell-quest .message{padding:14px 15px 19px}
+ #bell-quest .toptext{gap:8px;display:grid;grid-template-columns:1fr auto;row-gap:3px}
+ #bell-quest .qnum{padding-right:0;border:0;font-size:16px}
+ #bell-quest .hintbtn{grid-column:2;grid-row:1/3;padding:6px 9px;gap:5px}
+ #bell-quest .message h2{font-size:23px}
+ #bell-quest .story{margin:10px 0 13px;font-size:16px;line-height:1.53}
+ #bell-quest .mission{font-size:16px;gap:6px}
+ #bell-quest .options{gap:8px;margin-top:12px}
+ #bell-quest .options.find,#bell-quest .options.order,#bell-quest .options.choice{grid-template-columns:1fr}
+ #bell-quest .action{min-height:47px;padding:9px 7px;font-size:16px;gap:7px}
+ #bell-quest .options.find .action,#bell-quest .options.order .action,#bell-quest .motive{flex-direction:row;justify-content:start;text-align:left;padding:8px 14px;gap:13px}
+ #bell-quest .count4.weigh,#bell-quest .count4.order{grid-template-columns:1fr 1fr}
+ #bell-quest .lantern{flex-direction:column;font-size:15px;padding:8px 3px}
+ #bell-quest .index{min-width:26px;text-align:center}
+ #bell-quest .fightrow{flex-wrap:wrap;gap:6px}
+ #bell-quest .fog{width:100%;display:flex;align-items:center;gap:8px}
+ #bell-quest .fogbar{margin:0;flex:1}
+ #bell-quest .battleTip{font-size:15px;margin-top:8px}
+ #bell-quest .battleactions .action{justify-content:flex-start;gap:4px}
+ #bell-quest .battleactions .action span{flex-direction:column;gap:3px}
+ #bell-quest .battleactions small{font-size:13px;text-wrap:balance}
+ #bell-quest .tabbtn{flex-direction:column;gap:5px;padding:4px 6px;font-size:14px}
+ #bell-quest .foot{padding:9px 2%;gap:2px}
+ #bell-quest .rewardrow{gap:12px}
+ #bell-quest .itemgain,#bell-quest .rewardrow .primary{width:100%}
+ #bell-quest .itemgain{gap:8px;padding:8px 10px}
+ #bell-quest .prize{margin:12px 0;gap:6px 12px}
+ #bell-quest .prize span{font-size:15px}
+ #bell-quest .prize .levelup{font-size:18px}
+ #bell-quest .primary{padding:8px;font-size:20px}
+ #bell-quest .start{font-size:25px}
+}
+@container (max-width:444px){
+ #bell-quest .glyphbox{left:auto;right:5%;translate:none}
+ #bell-quest .location{font-size:15px;padding:5px 7px}
+ #bell-quest .location canvas{display:none}
+}
+@container (max-width:365px){
+ #bell-quest .hud{padding:8px 7px;gap:6px}
+ #bell-quest .who{font-size:18px}
+ #bell-quest .tinyhero{width:34px}
+ #bell-quest .xp .exp{width:43px}
+ #bell-quest .player{left:7%}
+ #bell-quest .message{padding:12px 11px 18px}
+ #bell-quest .glyphbox{right:4%;padding:7px}
+ #bell-quest .location{font-size:14px;letter-spacing:-.04em}
+ #bell-quest .foename{font-size:15px}
+ #bell-quest .tabbtn{font-size:13px}
+ #bell-quest .nextmove{font-size:14px}
+}
