@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10162b">
+<title>별빛 원정대 · 사라진 다섯 종소리</title>
+<style>
+html{background:#0e1428}body{min-height:100vh;min-height:100svh;margin:0;display:grid;align-items:center;background:radial-gradient(ellipse at center,#28375d 0%,#10162c 74%);padding:20px;box-sizing:border-box}
+#bell-quest{width:100%;filter:drop-shadow(0 18px 38px #05092075)}
+@media(max-width:700px){body{padding:6px}}
+@media(max-height:740px){body{padding-block:6px}}
+</style>
+</head>
+<body>
+<div id="bell-quest" lang="ko">
+  <div class="adventure">
+    <div class="surface"></div>
+    <div class="srnote" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<style>
+#bell-quest {
+ --ink:#11172f;--back:#151e38;--back2:#202d4c;--back3:#2a395d;--edge:#42547a;--muted:#becde6;--paper:#fff5d5;--gold:#ffcf65;--mint:#7beaaf;--coral:#ff9b81;
+ --pixel:"DungGeunMo","둥근모꼴","Galmuri11","Malgun Gothic",sans-serif;
+ --body:"NanumSquareRound","나눔스퀘어라운드","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+ font:600 16px/1.5 var(--body);color:var(--paper);isolation:isolate;letter-spacing:-.02em;
+ container-type:inline-size;display:block;max-width:1060px;margin:0 auto;word-break:keep-all;
+ color-scheme:dark;
+}
+#bell-quest *{box-sizing:border-box}
+#bell-quest :where(h1,h2,h3,p,ul,li,pre,dl,dt,dd,figure){margin:0;padding:0;color:inherit;font:inherit}
+#bell-quest :where(button){color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;background:none;border:0;margin:0;padding:0;line-height:1.3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bell-quest button:disabled{cursor:default;opacity:.56}
+#bell-quest button:focus-visible{outline:3px solid #a4f7fe;outline-offset:2px}
+#bell-quest button:active:not(:disabled){translate:0 2px}
+#bell-quest canvas{display:block;image-rendering:pixelated;pointer-events:none}
+#bell-quest [data-glyph]{display:inline-block;vertical-align:middle;flex:none}
+#bell-quest .adventure{background:var(--ink);padding:4px;box-shadow:inset 0 0 0 2px #596b89;border:3px solid #0e1429;position:relative;border-radius:13px}
+#bell-quest .surface{overflow:hidden;border-radius:6px;background:var(--back)}
+#bell-quest .srnote{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#bell-quest .pic{font-family:var(--pixel);font-weight:400;letter-spacing:0}
+#bell-quest .sky{position:relative;isolation:isolate;overflow:hidden;height:clamp(188px,25.8cqw,274px);background:#5fbbf2}
+#bell-quest .landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#bell-quest .titlebox{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:1.3cqw;gap:1.1cqw}
+#bell-quest .logo{width:clamp(357px,49cqw,520px);filter:drop-shadow(0 4px 0 #16284436);max-width:95%}
+#bell-quest .ribbon{font:400 clamp(16px,2.2cqw,23px)/1.25 var(--pixel);position:relative;display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:.04em;background:#1b2a49;box-shadow:inset 0 0 0 2px #ffdd89,0 0 0 3px #18213e,0 4px 0 2px #151d37;padding:5px 16px 6px;color:#fff4c7;text-shadow:1px 2px #101d32}
+#bell-quest .ribbon:before,#bell-quest .ribbon:after{content:"";z-index:-1;background:linear-gradient(#19233e 8%,#f3bb5d 8% 14%,#26375a 14% 83%,#eeb75b 83% 90%,#15233d 90%);width:30px;height:95%;position:absolute;left:-24px;top:26%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+#bell-quest .ribbon:after{left:auto;right:-24px;transform:scaleX(-1)}
+#bell-quest .toolset{display:flex;align-items:center;gap:9px}
+#bell-quest .sky>.toolset{position:absolute;right:16px;top:14px;z-index:2}
+#bell-quest .square{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;background:#1d2b4cef;border:2px solid #101931;border-radius:7px;box-shadow:inset 0 0 0 2px #566787,0 2px #111a33;color:var(--paper);font:400 24px var(--pixel)}
+#bell-quest .square:hover{background:#344c73;box-shadow:inset 0 0 0 2px #90b6dc,0 2px #111a33}
+#bell-quest .lobby{position:relative;display:flex;align-items:center;flex-direction:column;padding:clamp(15px,2cqw,23px) 0 clamp(24px,3.2cqw,36px);gap:clamp(13px,1.7cqw,19px);background:radial-gradient(ellipse at 50% 0%,#263659 0%,#16213e 60%,#111931 100%);border-top:3px solid #0e1831}
+#bell-quest .ornate{display:flex;align-items:center;gap:12px;line-height:1.2;text-align:center;font:400 clamp(20px,2.6cqw,28px) var(--pixel);color:var(--paper);text-shadow:0 2px #0a0f28}
+#bell-quest .ornate:before,#bell-quest .ornate:after{content:'';background:linear-gradient(90deg,transparent,#cf9751);height:2px;width:clamp(22px,10cqw,112px)}
+#bell-quest .ornate:after{transform:rotate(180deg)}
+#bell-quest .roles{display:grid;width:min(83%,820px);gap:clamp(10px,2cqw,24px);grid-template-columns:repeat(3,minmax(0,1fr))}
+#bell-quest .role{position:relative;color:#fff7e2;display:flex;flex-direction:column;align-items:stretch;border-radius:9px;box-shadow:0 0 0 3px #0b1129,0 5px 0 2px #0b1129,inset 0 0 0 2px var(--edge);overflow:hidden;padding:4px;background:#1e2846;transition:transform .15s,box-shadow .15s}
+#bell-quest .role:hover{transform:translateY(-3px);box-shadow:0 0 0 3px #0b1129,0 5px 0 2px #0b1129,inset 0 0 0 2px #91a8ce}
+#bell-quest .role[aria-pressed=true]{box-shadow:0 0 0 3px #10132d,0 5px 0 2px #0b1129,inset 0 0 0 3px var(--gold),0 0 22px #ffbb4226;background:#322942}
+#bell-quest .role .chosen{display:none;position:absolute;top:10px;right:10px;background:#ffcb54;box-shadow:0 0 0 2px #352541,inset 0 2px #fff08f;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%}
+#bell-quest .role .chosen canvas{filter:brightness(.2)}
+#bell-quest .role[aria-pressed=true] .chosen{display:flex}
+#bell-quest .portrait{position:relative;aspect-ratio:110/64;display:flex;align-items:end;justify-content:center;overflow:hidden;border-radius:5px 5px 0 0}
+#bell-quest .portrait .mist{position:absolute;width:100%;height:100%;inset:0}
+#bell-quest .portraithero{width:56%;position:relative;margin-bottom:5%;filter:drop-shadow(0 3px #14112661)}
+#bell-quest .role[aria-pressed=true] .portraithero,#bell-quest .role:hover .portraithero{animation:bqfloat 1.9s steps(2) infinite}
+#bell-quest .role .class{display:block;font:400 clamp(23px,3cqw,32px)/1.15 var(--pixel);text-shadow:0 2px #0f1632;padding-top:clamp(7px,1cqw,11px);color:#ffae8f}
+#bell-quest .role:nth-child(2) .class{color:#d9b0ff}
+#bell-quest .role:nth-child(3) .class{color:#8ef3bc}
+#bell-quest .role .desc{padding:5px 0 11px;display:block;font:700 clamp(14px,1.6cqw,17px)/1.4 var(--body);color:#e6ecfa}
+#bell-quest .primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;font:400 clamp(21px,2.5cqw,26px)/1.15 var(--pixel);min-height:49px;padding:9px 20px;color:#392237;background:linear-gradient(#ffe07b 0 13%,#ffcf5b 13% 57%,#ffbe46 57% 100%);border:2px solid #ffdc74;border-radius:7px;box-shadow:inset 0 2px #fff2ac,0 4px #c3752d,0 0 0 3px #201730,0 5px 0 2px #101328;text-shadow:0 1px #fff2ac}
+#bell-quest .primary:not(:disabled):hover{filter:brightness(1.08)}
+#bell-quest .start{width:clamp(280px,35cqw,380px);font-size:clamp(24px,3cqw,32px);min-height:clamp(49px,5.6cqw,62px);margin-top:clamp(8px,1cqw,12px);position:relative;gap:22px}
+#bell-quest .start:before,#bell-quest .start:after{position:absolute;content:'';width:5px;height:5px;background:#bb6a34;box-shadow:0 2px #ffec95;left:12px;top:calc(50% - 2px)}
+#bell-quest .start:after{left:auto;right:12px}
+#bell-quest .shiny{position:absolute;animation:bqshine 2.6s steps(3) infinite;pointer-events:none}
+@keyframes bqfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bqshine{0%,100%{opacity:.35}55%{opacity:1;scale:1.2}}
+@container (max-width:780px){
+ #bell-quest .roles{width:90%}
+ #bell-quest .sky>.toolset{right:9px;top:9px}
+ #bell-quest .toolset{gap:6px}
+}
+@container (max-width:620px){
+ #bell-quest .adventure{border-width:2px;padding:2px}
+ #bell-quest .sky{height:clamp(186px,40cqw,214px)}
+ #bell-quest .sky .landscape{width:148%;left:-22%}
+ #bell-quest .titlebox{padding:33px 0 0;gap:10px}
+ #bell-quest .logo{width:68%;min-width:min(280px,90%)}
+ #bell-quest .ribbon{font-size:16px;gap:7px;padding:4px 9px}
+ #bell-quest .sky>.toolset{top:5px;right:6px}
+ #bell-quest .role .desc{font-size:14px;padding:4px 3px 8px;line-height:1.35;text-wrap:balance}
+ #bell-quest .role .chosen{width:20px;height:20px;top:7px;right:7px}
+ #bell-quest .roles{width:95%;gap:9px}
+ #bell-quest .role .class{font-size:22px}
+ #bell-quest .portrait{aspect-ratio:1/1}
+ #bell-quest .portrait .mist{width:170%;left:-35%}
+ #bell-quest .portraithero{width:93%;margin-bottom:9%}
+ #bell-quest .lobby{gap:14px}
+ #bell-quest .ornate{gap:7px}
+ #bell-quest .start{width:76%}
+}
+@container (max-width:370px){
+ #bell-quest .role .desc{font-size:13px}
+ #bell-quest .ornate{font-size:18px}
+ #bell-quest .role .class{font-size:20px}
+ #bell-quest .role{padding:3px}
+}
+@media(prefers-reduced-motion:reduce){#bell-quest *{animation:none!important;transition:none!important}}
+
+#bell-quest .gold{color:var(--gold)}
+#bell-quest .approach{margin-top:5px;color:var(--muted)}
+#bell-quest .notes{list-style:none;margin:13px 0;padding:10px 14px;background:#121c34;border-radius:7px;color:#e2e9fc}
+#bell-quest .notes li{margin:4px 0;line-height:1.5}
+#bell-quest .notes strong{color:var(--mint);margin-right:7px}
+#bell-quest small{font:700 14px/1.35 var(--body);letter-spacing:-.02em;color:var(--muted)}
+#bell-quest .row,#bell-quest .hud,#bell-quest .who,#bell-quest .numbers,#bell-quest .xp,#bell-quest .counter,#bell-quest .prize,#bell-quest .itemgain,#bell-quest .foot,#bell-quest .fightrow,#bell-quest .stars,#bell-quest .rewardrow{display:flex;align-items:center;gap:10px}
+#bell-quest .hud{padding:11px clamp(12px,3cqw,33px);justify-content:space-between;background:linear-gradient(#243253,#1d294a);border-bottom:3px solid #111933;gap:12px}
+#bell-quest .who{font-size:23px;line-height:1.2}
+#bell-quest .tinyhero{width:62px}
+#bell-quest .xp{gap:5px;margin-top:3px}
+#bell-quest .xp small{font:400 14px var(--pixel)}
+#bell-quest .track{height:9px;background:#0d1429;border-radius:2px;display:block;overflow:hidden}
+#bell-quest .track span{display:block;height:100%;background:linear-gradient(#ff9f98 25%,#fa6377 25% 75%,#ce405b 75%)}
+#bell-quest .exp{width:72px;height:8px}
+#bell-quest .exp span{background:#77dbe4}
+#bell-quest .life{min-width:123px;width:19%;max-width:175px}
+#bell-quest .numbers{font-size:20px;gap:7px;margin:0 0 4px;line-height:1.23}
+#bell-quest .hp{height:11px}
+#bell-quest .counter{font-size:21px;color:var(--gold);gap:7px}
+#bell-quest .scene{height:clamp(178px,22cqw,236px);position:relative;isolation:isolate;overflow:hidden}
+#bell-quest .location{position:absolute;left:2%;top:9%;display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:18px;line-height:1.35;color:#fff2ba;background:#101934ed;box-shadow:0 2px #111731,inset 0 0 0 2px #536288;border-radius:5px}
+#bell-quest .player{position:absolute;left:21%;bottom:12%;width:clamp(100px,13cqw,141px);z-index:2}
+#bell-quest .player:after{content:"";position:absolute;background:#10163277;width:76%;height:10%;bottom:-2%;left:13%;border-radius:50%;z-index:-1}
+#bell-quest .walker{width:100%;animation:bqfloat 1.9s steps(2) infinite;filter:drop-shadow(0 2px #14112680)}
+#bell-quest .glyphbox{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:15%;left:65%;translate:-50% 0;box-shadow:0 0 0 3px #152039,0 5px 0 2px #1018287a;border:2px solid #eac882;background:#131a34f7;padding:clamp(7px,1.3cqw,13px) clamp(14px,2.2cqw,25px);color:#ffdf92;border-radius:7px}
+#bell-quest .glyphbox pre{font:700 clamp(16px,1.98cqw,21px)/1 'Consolas','Courier New',monospace;letter-spacing:0;white-space:pre;text-shadow:0 0 7px #f5b95e78;overflow:visible;background:transparent;border:none;margin:0;padding:0}
+#bell-quest .beast{color:#e2c3ff;border-color:#bc9bfe}
+#bell-quest .beast pre{text-shadow:0 0 8px #c28dff8a}
+#bell-quest .foename{font:400 clamp(16px,1.9cqw,20px) var(--pixel);color:var(--paper);margin-top:6px;text-align:center}
+#bell-quest .glyphbox{width:max-content}
+#bell-quest .foename{line-height:1.1;white-space:nowrap}
+#bell-quest .floatnum{position:absolute;left:70%;top:25%;font-size:36px;color:#fff8ab;text-shadow:2px 2px #452042,-2px -2px #452042;animation:bqpuff .9s ease-out forwards}
+@keyframes bqpuff{to{opacity:0;transform:translateY(-42px)}}
+#bell-quest .message{background:radial-gradient(ellipse at top left,#223052 0%,#17213d 80%);border-top:3px solid #101630;box-shadow:inset 0 2px #43527a;padding:clamp(16px,2cqw,24px) clamp(20px,4.5cqw,50px) clamp(22px,2.7cqw,30px)}
+#bell-quest .message h2,#bell-quest .panel h2{font-size:clamp(24px,3cqw,32px);color:var(--paper);line-height:1.23}
+#bell-quest .toptext{gap:14px}
+#bell-quest .qnum{flex:none;color:#ffd270;font-size:18px;line-height:1.25;border-right:2px solid #536382;padding-right:14px}
+#bell-quest .minor,#bell-quest .action,#bell-quest .tabbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid #53678e;box-shadow:inset 0 2px #53668c80,0 3px #0d152d;background:#2b3b60;color:#f6f5ff;font-weight:800;border-radius:7px;min-height:46px;padding:9px 14px}
+#bell-quest .minor{min-height:44px;padding:7px 13px;font-size:15px;background:#232f50;border-color:#44567c;box-shadow:0 2px #0f1733;color:#e9edff}
+#bell-quest .hintbtn{margin-left:auto;flex:none;color:#ffdc8a}
+#bell-quest .story{font:700 clamp(17px,1.95cqw,20px)/1.62 var(--body);color:#f0f2ff;letter-spacing:-.02em;margin:12px 0 16px;text-wrap:pretty}
+#bell-quest .mission{color:var(--gold);font-size:clamp(16px,1.8cqw,19px);gap:8px;line-height:1.5}
+#bell-quest .mission:before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none;margin:0 4px 0 2px}
+#bell-quest .mission .minor,#bell-quest .score{margin-left:auto;flex:none}
+#bell-quest .score{font-size:21px}
+#bell-quest .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+#bell-quest .action{font-size:clamp(16px,1.9cqw,19px);min-height:59px;line-height:1.4;padding:11px;gap:10px}
+#bell-quest .action:not(:disabled):hover,#bell-quest .minor:not(:disabled):hover,#bell-quest .tabbtn:not(:disabled):hover{border-color:var(--gold);color:var(--paper);background:#384c75}
+#bell-quest .count4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bell-quest .count5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bell-quest .two{grid-template-columns:1fr 1fr}
+#bell-quest .motive,#bell-quest .battleactions .action{flex-direction:column;gap:4px}
+#bell-quest .battleactions .action span{display:inline-flex;align-items:center;gap:8px}
+#bell-quest .index{display:inline-block;font-size:17px;background:#13213f;color:#b0dcff;padding:2px 7px;border-radius:4px;flex:none}
+#bell-quest .got,#bell-quest .minor.active,#bell-quest .minor.take{color:#94efbc;border-color:#4cba93;background:#1b4a4b;opacity:1}
+#bell-quest .lit,#bell-quest .special:not(:disabled){background:#634229;color:#fff1b0;border-color:var(--gold);box-shadow:0 3px #100c22}
+#bell-quest .special:not(:disabled) small{color:#ffdfac}
+#bell-quest .strike{background:#2b5182;border-color:#71b6ef}
+#bell-quest .lantern:not(.lit) canvas,#bell-quest .empty{opacity:.4;filter:grayscale(1)}
+#bell-quest .virtue{font-size:15px;color:#ffce76}
+#bell-quest .response,#bell-quest .battleTip{margin-top:12px;color:#ffcb88;line-height:1.5}
+#bell-quest .clue{background:#18213a;border-left:3px solid #5addb4;border-radius:3px;padding:10px 14px;color:#d5e9fa;margin:12px 0;line-height:1.55}
+#bell-quest .clue strong{color:#8ef1c2;margin-right:8px}
+#bell-quest .foot{background:#111a33;padding:10px 4%;justify-content:space-evenly;border-top:1px solid #34466a}
+#bell-quest .tabbtn{background:transparent;border:0;box-shadow:none;color:#d4def3;min-width:19%;padding:10px 12px;font-size:17px;line-height:1.3}
+#bell-quest .fightrow{gap:18px}
+#bell-quest .fog{width:32%;color:#dbc5ff}
+#bell-quest .fogbar{margin-top:4px}
+#bell-quest .fogbar span{background:#b889e6}
+#bell-quest .nextmove{font-weight:800;color:#ffdd96}
+#bell-quest .danger{color:#ff9f89}
+#bell-quest .stars{margin-left:auto;gap:4px}
+#bell-quest .reveal{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);font-size:clamp(24px,3cqw,32px);line-height:1.2}
+#bell-quest .won{text-align:center}
+#bell-quest .won .story{margin-inline:auto;max-width:40em}
+#bell-quest .prize{justify-content:center;flex-wrap:wrap;gap:9px 22px;color:#ffe49a;margin:14px auto 18px}
+#bell-quest .prize span{display:flex;align-items:center;gap:7px}
+#bell-quest .levelup{font-size:21px;color:#83edb6}
+#bell-quest .rewardrow{gap:22px;flex-wrap:wrap;justify-content:center}
+#bell-quest .itemgain{gap:13px;background:#121c34;padding:9px 14px;border-radius:7px;text-align:left;min-width:min(45%,350px)}
+#bell-quest .itemgain small{display:block}
+#bell-quest .take{margin-left:auto}
+#bell-quest .rewardrow .primary{min-width:30%;font-size:23px}
+@container (max-width:760px){
+ #bell-quest .hud{padding:10px 14px;gap:8px}
+ #bell-quest .tinyhero{width:48px}
+ #bell-quest .who{font-size:20px;gap:4px}
+ #bell-quest .life{min-width:112px}
+ #bell-quest .counter{font-size:18px}
+ #bell-quest .count5 .lantern{flex-direction:column;gap:4px}
+ #bell-quest .options{gap:9px}
+ #bell-quest .tabbtn{font-size:16px;padding-inline:8px}
+ #bell-quest .message{padding:16px 20px 23px}
+ #bell-quest .battleactions .action{padding:9px 5px}
+ #bell-quest .fightrow{gap:10px}
+}
+@container (max-width:605px){
+ #bell-quest .hud{display:grid;grid-template-columns:auto 1fr auto auto;gap:7px 12px;padding:8px 12px}
+ #bell-quest .who{grid-column:1/3}
+ #bell-quest .xp .exp{width:62px}
+ #bell-quest .life{grid-row:2;grid-column:1/-1;width:100%;display:flex;align-items:center;gap:9px;max-width:none}
+ #bell-quest .life .numbers{font-size:17px;line-height:1;margin:0}
+ #bell-quest .hp{flex:1}
+ #bell-quest .hud .toolset{grid-row:1;grid-column:4;gap:5px}
+ #bell-quest .counter{grid-row:1;grid-column:3;align-self:start;justify-self:start;font-size:17px;line-height:1.22;gap:5px}
+ #bell-quest .counter+.counter{align-self:end}
+ #bell-quest .scene{height:174px}
+ #bell-quest .scene .landscape{width:147%;left:-24%}
+ #bell-quest .player{left:12%;width:99px}
+ #bell-quest .location{left:8px;top:7px;gap:7px;font-size:16px;padding:5px 9px}
+ #bell-quest .glyphbox{left:74%;padding:8px 10px;bottom:12%}
+ #bell-quest .glyphbox pre{font-size:clamp(13px,3.55cqw,16px)}
+ #bell-quest .message{padding:14px 15px 19px}
+ #bell-quest .toptext{gap:8px;display:grid;grid-template-columns:1fr auto;row-gap:3px}
+ #bell-quest .qnum{padding-right:0;border:0;font-size:16px}
+ #bell-quest .hintbtn{grid-column:2;grid-row:1/3;padding:6px 9px;gap:5px}
+ #bell-quest .message h2{font-size:23px}
+ #bell-quest .story{margin:10px 0 13px;font-size:16px;line-height:1.53}
+ #bell-quest .mission{font-size:16px;gap:6px}
+ #bell-quest .options{gap:8px;margin-top:12px}
+ #bell-quest .options.find,#bell-quest .options.order,#bell-quest .options.choice{grid-template-columns:1fr}
+ #bell-quest .action{min-height:47px;padding:9px 7px;font-size:16px;gap:7px}
+ #bell-quest .options.find .action,#bell-quest .options.order .action,#bell-quest .motive{flex-direction:row;justify-content:start;text-align:left;padding:8px 14px;gap:13px}
+ #bell-quest .count4.weigh,#bell-quest .count4.order{grid-template-columns:1fr 1fr}
+ #bell-quest .lantern{flex-direction:column;font-size:15px;padding:8px 3px}
+ #bell-quest .index{min-width:26px;text-align:center}
+ #bell-quest .fightrow{flex-wrap:wrap;gap:6px}
+ #bell-quest .fog{width:100%;display:flex;align-items:center;gap:8px}
+ #bell-quest .fogbar{margin:0;flex:1}
+ #bell-quest .battleTip{font-size:15px;margin-top:8px}
+ #bell-quest .battleactions .action{justify-content:flex-start;gap:4px}
+ #bell-quest .battleactions .action span{flex-direction:column;gap:3px}
+ #bell-quest .battleactions small{font-size:13px;text-wrap:balance}
+ #bell-quest .tabbtn{flex-direction:column;gap:5px;padding:4px 6px;font-size:14px}
+ #bell-quest .foot{padding:9px 2%;gap:2px}
+ #bell-quest .rewardrow{gap:12px}
+ #bell-quest .itemgain,#bell-quest .rewardrow .primary{width:100%}
+ #bell-quest .itemgain{gap:8px;padding:8px 10px}
+ #bell-quest .prize{margin:12px 0;gap:6px 12px}
+ #bell-quest .prize span{font-size:15px}
+ #bell-quest .prize .levelup{font-size:18px}
+ #bell-quest .primary{padding:8px;font-size:20px}
+ #bell-quest .start{font-size:25px}
+}
+@container (max-width:444px){
+ #bell-quest .glyphbox{left:auto;right:5%;translate:none}
+ #bell-quest .location{font-size:15px;padding:5px 7px}
+ #bell-quest .location canvas{display:none}
+}
+@container (max-width:365px){
+ #bell-quest .hud{padding:8px 7px;gap:6px}
+ #bell-quest .who{font-size:18px}
+ #bell-quest .tinyhero{width:34px}
+ #bell-quest .xp .exp{width:43px}
+ #bell-quest .player{left:7%}
+ #bell-quest .message{padding:12px 11px 18px}
+ #bell-quest .glyphbox{right:4%;padding:7px}
+ #bell-quest .location{font-size:14px;letter-spacing:-.04em}
+ #bell-quest .foename{font-size:15px}
+ #bell-quest .tabbtn{font-size:13px}
+ #bell-quest .nextmove{font-size:14px}
+}
+
+#bell-quest .panel{background:linear-gradient(160deg,#223256,#141d36 85%);min-height:min(560px,76cqw)}
+#bell-quest .paneltop{padding:16px clamp(14px,4cqw,40px);gap:14px;border-bottom:2px solid #495c80;background:#1a2644}
+#bell-quest .back{margin-left:auto}
+#bell-quest .panelbody{max-width:925px;margin:0 auto;padding:clamp(16px,2.7cqw,32px) clamp(15px,4cqw,44px)}
+#bell-quest .pager{justify-content:center;gap:22px;margin:0 auto 18px}
+#bell-quest .items+.pager{margin:13px auto 3px}
+#bell-quest .pager .pic{font-size:23px;text-align:center;min-width:7.2em}
+#bell-quest .pager .square{font:700 30px/1 var(--body)}
+#bell-quest .panel h3{font-size:22px;line-height:1.35;color:var(--gold)}
+#bell-quest .categories,#bell-quest .bells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:0 0 12px}
+#bell-quest .bells{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bell-quest .categories button,#bell-quest .bells button{padding:6px}
+#bell-quest .dimmed{opacity:.45;filter:grayscale(1)}
+#bell-quest .statusline{margin-bottom:20px;gap:13px}
+#bell-quest .statusdata{font-size:16px}
+#bell-quest .tone,#bell-quest .logtip,#bell-quest .details{color:var(--muted);font-size:15px;line-height:1.5}
+#bell-quest .details{padding:6px 0 12px;justify-content:space-between}
+#bell-quest .details strong{color:var(--paper)}
+#bell-quest .items{display:grid;gap:9px}
+#bell-quest .itemline{padding:10px 14px;gap:15px;background:#243454;border-radius:7px;border:1px solid #3d4f70}
+#bell-quest .itemline.equipped{background:#1f414c;border-color:#377870}
+#bell-quest .itdata{margin-right:auto}
+#bell-quest .itdata small{display:block;margin-top:1px}
+#bell-quest .better,#bell-quest .feedback{color:var(--mint)}
+#bell-quest .worse,#bell-quest .reset{color:var(--coral)}
+#bell-quest .lowrow,#bell-quest .chaphead{margin:18px 0 10px;justify-content:space-between}
+#bell-quest .emptybag{padding:24px 14px;text-align:center;background:#14203a;border-radius:6px}
+#bell-quest .collection{font-size:17px;color:var(--gold)}
+#bell-quest .feedback{padding:7px 4px 1px}
+#bell-quest .entries{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}
+#bell-quest .questrow{justify-content:flex-start;text-align:left;line-height:1.32;gap:9px;padding:11px 12px}
+#bell-quest .questrow .flag{margin-left:auto;flex:none;color:var(--muted);font-size:14px}
+#bell-quest .questrow.cleared .flag{color:var(--mint)}
+#bell-quest .questrow .num{font-size:18px;color:#c7dcff}
+#bell-quest .logtip{margin:17px 0 12px}
+#bell-quest .entry h3,#bell-quest .guide h3{display:flex;gap:9px;align-items:center;margin:20px 0 7px}
+#bell-quest .entry .details{justify-content:flex-start}
+#bell-quest .guide h3:first-child{margin:0 0 7px}
+#bell-quest .guide p{line-height:1.6}
+#bell-quest .diff{margin:9px 0}
+#bell-quest .guide b{color:#ffe4a0}
+@container(max-width:700px){
+ #bell-quest .categories button,#bell-quest .bells button{gap:4px;font-size:14px;flex-direction:column}
+ #bell-quest .categories,#bell-quest .bells{gap:6px}
+ #bell-quest .statusline{gap:7px;flex-wrap:wrap;margin-bottom:14px}
+ #bell-quest .entries{grid-template-columns:1fr;gap:6px}
+ #bell-quest .questrow{padding:8px 12px}
+ #bell-quest .panel h2{font-size:22px}
+ #bell-quest .paneltop{padding:12px 14px;gap:9px}
+ #bell-quest .itdata{font-size:15px}
+ #bell-quest .itemline{padding:8px 9px;gap:9px}
+ #bell-quest .itemline .minor{padding:7px 9px;gap:6px;flex:none}
+ #bell-quest .details{font-size:14px;flex-wrap:wrap}
+ #bell-quest .statusdata{font-size:14px}
+ #bell-quest .statusline .take{font-size:14px;padding:6px 9px}
+ #bell-quest .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bell-quest .categories button{flex-direction:row;gap:6px}
+ #bell-quest .pager .pic{font-size:20px}
+}
+@container(max-width:460px){
+ #bell-quest .statusline .take{width:100%}
+ #bell-quest .itdata small{font-size:13px}
+ #bell-quest .itemline .minor{font-size:14px;padding:6px 8px}
+ #bell-quest .pager{gap:12px}
+ #bell-quest .panel h3{font-size:20px}
+ #bell-quest .bells button{padding:5px 0;font-size:13px}
+ #bell-quest .paneltop .minor{padding:7px 9px;flex:none}
+ #bell-quest .panelbody{padding:14px 12px}
+ #bell-quest .guide .lowrow{flex-wrap:wrap}
+}
+</style>
+<script>
+(()=>{
+"use strict";
+// The five bells. All story text and interactions are local.
+const lands = ['종달새 마을','속삭임 숲','거울 호수','구름 광산','별시계 성']
+const bells = ['새싹','나뭇잎','물방울','불꽃','별빛']
+const jobs = [
+ {name:'전사',line:'방패로 막고 반격해요',hp:48,power:9,skill:'방패 돌진',basic:'검 휘두르기',special:'한 번 막으면서 강하게 공격해요.'},
+ {name:'마법사',line:'강력한 마법을 쏴요',hp:36,power:11,skill:'별똥별',basic:'마법 화살',special:'힘을 모아 아주 강한 별똥별을 날려요.'},
+ {name:'힐러',line:'공격하며 체력을 채워요',hp:42,power:9,skill:'햇살 치유',basic:'빛 쏘기',special:'빛으로 공격하고 체력도 채워요.'}
+]
+const paths=['용기','지혜','다정함']
+const boons=['첫 공격이 두 배로 강해져요.','첫 피해를 한 번 피할 수 있어요.','매 턴이 끝날 때 체력이 조금씩 차요.']
+const qlist=[]
+function quest(type,art,title,intro,task,options,answer,hint,end,extra={}){
+ const id=qlist.length
+ qlist.push({id,region:Math.floor(id/10),type,art,title,intro,task,options:options?options.split('|'):[],answer,hint,end,...extra})
+}
+const find=(...a)=>quest('find',...a)
+const order=(...a)=>quest('order',...a)
+function choice(art,title,intro,task,a,b,c,end){
+ const opts=[a,b,c].map(x=>x.split('~'))
+ quest('choice',art,title,intro,task,opts.map(x=>x[0]).join('|'),null,'어느 쪽이든 좋아요. 고른 마음의 힘이 다음 전투에서 도와줘요.',end,{outcome:opts.map(x=>x[1])})
+}
+function light(art,title,intro,start,goal,hint,end){
+ quest('light',art,title,intro,'하나를 누르면 양옆도 함께 바뀌어요. 불을 모두 켜세요.',null,goal,hint,end,{start})
+}
+function weigh(art,title,intro,values,goal,hint,end){
+ quest('weigh',art,title,intro,'돌을 골라 무게를 딱 '+goal+'에 맞춰요.',values,goal,hint,end)
+}
+function fight(art,title,intro,enemy,pattern,hint,end){
+ quest('fight',art,title,intro,'검은 안개를 걷어 내세요.',null,null,hint,end,{enemy,pattern,boss:qlist.length%10===9})
+}
+// 01–10
+find('cat','야옹, 종이 안 울려!','왕국의 종 다섯 개가 소리를 잃었어요. 종지기 고양이 모리의 꼬리만 덤불 밖으로 삐죽 나왔어요.','모리가 숨은 곳을 눌러 보세요.','우물 안|꽃 덤불|지붕 위','1','살랑살랑 움직이는 꽃 사이를 살펴봐요.','“찾았다냥! 종을 삼킨 말랑이를 봤어. 나랑 소리를 되찾으러 가자!” 모리가 낡은 가방을 건네요.')
+order('bread','달아난 아침 빵','빵에 발이 달려 달아났대요. 마지막 빵을 구워 친구들을 불러 보세요.','밀가루를 반죽하고, 구운 뒤, 꿀을 발라요.','꿀 바르기|반죽하기|오븐에 굽기','120','말랑한 반죽이 먼저예요. 꿀은 맨 마지막이에요.','쫄깃한 빵들이 줄지어 돌아왔어요. 맨 뒤에 작은 젤리 발자국이 찍혔네요.')
+choice('bridge','외나무다리의 양','젤리 자국을 따라가니 양 한 마리가 다리 한가운데서 벌벌 떨고 있어요.','양을 어떻게 도와줄까요?','앞장서서 건너기~내 발자국에 양의 발굽이 쏙쏙 포개져요.','널빤지로 길 넓히기~널찍해진 다리 위로 양들이 우르르 뛰어와요.','옆에서 기다려 주기~양이 코끝으로 내 손을 톡 건드리더니 한 걸음 내딛어요.','양치기가 건너편의 푸른 웅덩이를 가리켰어요.')
+fight('blob','웅덩이가 꼬물꼬물','푸른 웅덩이가 벌떡 일어났어요! 말랑이에게 붙은 안개만 톡톡 털어 줘요.','물방울 말랑이','nwn','기본 공격을 하면 별이 차요. 별 두 개로 특별한 기술을 써 봐요.','맑아진 말랑이가 폴짝! 우물 쪽을 가리키며 길을 비켜 줬어요.')
+weigh('well','거꾸로 가는 두레박','빈 두레박이 우물 아래로 쑥 내려갔어요. 반대쪽 바구니에 돌을 올려 균형을 맞춰요.','1|3|6|4',5,'가장 가벼운 돌을 고르고, 얼마가 더 필요한지 세어 봐요.','두레박 속에서 하얀 수염이 삐져나왔어요. 생쥐 기사가 젖은 지도를 건네요.')
+find('map','빗물이 지운 지도','“물이 닿아도 지워지지 않는 잉크가 필요해!” 생쥐 기사가 주머니 세 개를 내밀어요.','검은색이면서 물에 녹지 않는 재료를 골라요.','눈처럼 흰 소금|달콤한 설탕|새까만 숯','2','모닥불을 피우고 남은 까만 조각을 찾아요.','기사의 숯 그림에 세 개의 가로등과 샛길이 나타났어요.')
+light('lamp','반딧불이 가로등','불빛을 나눠 쓰는 가로등 세 개예요. 반딧불이가 가운데서 윙윙대요.','000','111','가운데 등을 누르면 양쪽 끝까지 빛이 닿아요.','세 불빛이 이어져 풍차로 가는 작은 길이 열렸어요.')
+fight('bat','풍차 날개에 붙은 밤','낮인데도 풍차가 깜깜해요. 박쥐 망토에 안개가 엉겨 붙었어요.','졸린 망토박쥐','nhw','강한 공격이 올 때 방어하면 피해가 크게 줄고 별이 차요.','박쥐가 눈을 뜨고 재채기를 하자 풍차가 다시 돌기 시작했어요.')
+order('mill','제멋대로 도는 풍차','풍차지기가 쪽지를 남겼어요. “작은 날개부터 큰 날개까지, 차례로 바람을 보내 줘.”','짧은 날개부터 긴 날개 순서로 눌러요.','세 뼘|한 뼘|네 뼘|두 뼘','1302','한 뼘 다음은 두 뼘이에요. 네 뼘이 가장 길어요.','풍차가 후우 불자 밀가루가 날리며 투명한 거인의 윤곽이 드러났어요!')
+fight('blob','종을 삼킨 꿀꺽이','거대한 말랑이 배 속에 새싹 종이 보여요. 검은 안개가 꿀꺽이의 딸꾹질을 멈추지 못하게 해요.','거대 말랑이 꿀꺽이','wnhgn','몸을 웅크릴 때는 별을 모아 두고, 쿵 내려칠 땐 방어해요.','“딸꾹… 댕!” 새싹 종이 튀어나왔어요. 모리가 종에 붙은 초록 깃털 냄새를 킁킁 맡아요. “숲 냄새다냥!”')
+// 11–20
+find('owl','초록 깃털의 주인','숲 입구에 “밤에 편지를 나르고 낮에는 눈을 감아요”라고 적힌 작은 우체통이 있어요.','우편배달부의 집을 찾아요.','부엉이 둥지|다람쥐 집|나비 온실','0','큰 눈으로 밤에 사냥하는 새예요.','부엉이 보리가 우편 가방을 열었어요. 편지에 주소 대신 버섯 그림이 있네요.')
+order('mush','버섯 우체국','“지붕 무늬를 잘 봐. 점, 줄, 별이 계속 반복돼.” 보리가 편지를 세 통 내밀어요.','점 → 줄 → 별 → 점 다음의 무늬 세 개를 골라요.','줄|점|별','021','이미 점까지 왔으니 줄부터 시작해요.','세 번째 편지를 넣으니 버섯집이 꼬물대며 숲 한가운데로 걸어갔어요.')
+choice('fox','여우가 빌린 그림자','햇빛을 무서워하는 여우가 버섯집의 그림자를 빌려 갔어요. 버섯은 발이 뜨겁대요.','모두 시원해지려면 어떻게 할까요?','큰 잎을 들고 달리기~내가 만든 그늘 아래에서 여우와 버섯이 경주를 해요.','잎으로 양산 만들기~덩굴로 잎을 꿰니 두 친구가 딱 들어가는 양산이 됐어요.','내 망토를 덮어 주기~망토 안에서 살랑이는 꼬리가 부드러워요.','여우가 자기 발에 붙어 있던 이상한 검은 가시를 보여 줘요.')
+fight('thorn','휘파람 부는 가시','가시를 땅에 놓자 덩굴이 자라 길을 휘감아요. 휘파람 소리가 점점 높아져요.','휘파람 가시덩굴','ghwn','웅크릴 때 받는 피해가 줄어요. 별을 모아 그다음에 기술을 써요.','덩굴이 풀리자 달팽이 한 마리가 쏙 나와요. “내 집은 어디 갔지?”')
+weigh('mush','달팽이의 이삿짐','달팽이 집은 버섯 저울 위에 있었어요. 반대편 접시의 무게를 맞추면 살며시 내려올 거예요.','2|5|4|8',7,'돌 두 개면 돼요. 2와 짝이 되는 돌을 골라요.','달팽이가 새집 창문을 열고 작은 은빛 나침반을 건네줘요.')
+find('fox','두 꼬리의 발자국','나침반이 빙글빙글 돌아요. 진짜 길에는 여우 발자국과 깃털이 둘 다 있어야 한대요.','두 흔적이 모두 있는 길을 찾아요.','깃털과 도토리|발자국과 꽃|깃털과 발자국','2','여우는 발자국을, 보리는 깃털을 남겼어요.','낮은 가지에 유리병이 매달려 있어요. 안에서 무언가 쿵쿵 뛰어요.')
+light('lamp','병 속의 별 네 개','유리병 속 별들이 바깥에서 불어오는 바람에 하나씩 꺼졌어요.','0011','1111','맨 왼쪽 별을 누르면 첫째와 둘째만 바뀌어요.','유리병이 활짝 열리며 반딧불이들이 작은 다리를 놓았어요.')
+order('bridge','메아리 징검다리','숲이 돌 이름을 불러요. “솔, 잎, 꽃!” 반대편에서는 거꾸로 대답해야 해요.','들은 순서의 반대로 세 돌을 밟아요.','잎|솔|꽃','201','마지막에 들은 꽃을 먼저 밟아요.','물결에 비친 모리가 고개를 끄덕여요. 어라, 모리가 두 마리예요!')
+fight('cat','내가 진짜 모리야','그림자 모리가 발을 구르자 안개가 퍼져요. 진짜 모리가 콧수염으로 신호를 보내요.','흉내쟁이 그림자','nngh','안개가 웅크리면 다음에 강한 공격이 와요.','그림자가 납작해지더니 나무에 붙어 길고 긴 귀가 됐어요.')
+fight('owl','백 년 나무의 귀','숲의 소리를 모두 듣던 부엉이 왕이 귀를 막았어요. 안개를 걷어 내고 작은 소리를 들려줘요.','부엉이 왕 밤눈','hwnrg','첫 공격이 강해요. 방어하고, 상대가 숨을 고를 때 힘을 내요.','나뭇잎 종이 사각사각 울려요. “용이 울면 호수도 운단다.” 밤눈이 눈물 한 방울을 건넸어요.')
+// 21–30
+order('boat','종이배 선착장','눈물방울이 커다란 호수로 퐁당! 뱃사공이 종이 한 장을 내밀어요.','종이를 반으로 접고, 모서리를 접고, 바닥을 펼쳐요.','바닥 펼치기|모서리 접기|반으로 접기','210','가장 큰 종이를 먼저 반으로 줄여요.','종이배가 커다란 돛단배로 변했어요. 뱃머리에 작은 오리 선장이 앉아 있네요.')
+choice('boat','선장님의 첫 항해','오리 선장이 지도 한 장 없이 출항했어요. 바람이 배를 빙빙 돌려요.','어떤 방법으로 길을 찾을까요?','돛대에 올라가기~멀리 하얀 등대가 보여요. “왼쪽으로!”','해가 뜬 쪽 살피기~동쪽을 찾으니 선장이 지도를 그리기 시작해요.','철새에게 물어보기~기러기들이 배 앞에서 화살표 모양으로 날아 줘요.','갑자기 물 위에서 집게 두 개가 쑥 올라왔어요.')
+fight('crab','통행료는 웃음 한 번','다리 지킴이 게가 웃기는 표정을 지으려다 얼굴이 굳었어요. 콧잔등의 안개를 걷어 줘요.','똑딱 집게 대장','gnnh','집게를 닫으면 몸이 단단해져요. 열린 순간을 노려요.','쫙 벌어진 집게에 물고기 콧수염이 달렸어요. 다 같이 참지 못하고 웃었지요.')
+weigh('boat','갑판 위의 물통','배 한쪽에 빗물이 가득 차 기울었어요. 반대쪽 물통에 돌을 넣어 균형을 잡아요.','3|4|6|8',10,'짝수 두 개의 합이에요. 4를 골라 보세요.','배가 똑바로 서자 물 밑에서 작은 불빛이 반짝여요.')
+light('fish','해파리 등대','해파리 등대의 왼쪽과 오른쪽 끝에만 불이 들어와요.','10001','11111','세 번째 불을 누르면 한가운데 세 칸이 바뀌어요.','불 켜진 등대를 따라 유리 비늘을 단 물고기가 헤엄쳐 와요.')
+find('fish','거울 속 글자','유리 물고기에는 “문 은 숨”이 새겨져 있어요. 이곳에서는 글자의 순서가 거꾸로 비쳐요.','뒤에서부터 읽으면 무슨 말일까요?','숨은 문|문은 숨|은빛 문','0','숨으로 시작해서 문으로 끝나요.','물고기 비늘 사이로 문이 열리며 물속 도서관이 나타났어요.')
+order('book','젖지 않는 책','책을 펼치자 세 장면이 섞여 있어요. 한 방울의 물이 하늘로 떠났다가 돌아오는 이야기예요.','물이 위로 올라가 구름이 되고 비가 되어 내려와요.','비|수증기|구름','120','처음엔 눈에 보이지 않는 수증기예요.','마지막 그림에서 조개 한 개가 통 하고 떨어졌어요. 조개 안에서 한숨이 들려요.')
+fight('shell','한숨을 모은 조개','검은 진주가 걱정스러운 생각을 자꾸 불려요. 단단한 껍데기 틈으로 빛을 보내요.','한숨 진주조개','grhn','회복하기 전에 큰 기술을 쓰거나, 껍데기가 열릴 때를 기다려요.','진주에서 아기 용의 목소리가 나와요. “제발, 조금만 조용히 해 줘.”')
+find('well','파도 밑의 소원','가장 조용한 소리를 찾아 달라는 소원이에요. 모리가 작은 병 세 개에 귀를 대 봐요.','잠자는 아기 용에게 보낼 소리를 골라요.','천둥소리|솜털 스치는 소리|징 소리','1','솜털이 이불에 내려앉는 모습을 떠올려 봐요.','솜털 같은 파도가 길을 열어 줘요. 바닥에 커다란 꼬리가 보여요.')
+fight('fish','파도를 묶은 고래','고래 등에 밧줄처럼 안개가 엉켜 있어요. 고래가 숨을 쉴 때마다 물결이 높아져요.','거울등 고래','nhwhr','높은 파도가 올 때는 방어해요. 남은 체력이 적으면 가방의 간식도 좋아요.','물방울 종이 퐁퐁 울려요. 고래가 물기둥을 뿜어 배를 구름 위 광산에 사뿐 내려놨어요.')
+// 31–40
+find('mine','하늘에 난 굴','광산 입구가 셋이에요. 광부의 편지에는 “바람이 나오는 굴만 마을과 이어져요”라고 적혀 있어요.','바람이 부는 입구를 골라요.','멈춘 바람개비|고요한 연못|펄럭이는 깃발','2','바람에 흔들리는 천을 찾아요.','깃발 뒤로 아이 키만 한 대장장이가 망치를 흔들어요.')
+weigh('anvil','대장장이의 새 망치','대장장이 단비가 공중에 둥둥 뜨는 망치를 만들었어요. 알맞은 무게추가 필요해요.','2|5|7|9',14,'가장 무거운 돌과 5를 골라요.','퐁! 망치가 내려앉자 작은 광산 수레가 튀어나왔어요.')
+order('mine','수레를 세워라','바퀴가 덜컹거려요. 단비가 외쳐요. “노랑으로 천천히! 빨강으로 멈춰! 마지막은 잠금!”','수레를 안전하게 세우는 순서대로 눌러요.','빨강|잠금|노랑','201','노랑 손잡이로 먼저 속도를 줄여요.','끼이익! 딱 멈춘 곳에 작은 바위가 코를 골고 있어요.')
+fight('rock','돌멩이의 잠꼬대','바위가 뒤척일 때마다 광산이 흔들려요. 꿈속에서 굴러다니는 안개를 몰아내요.','구르는 잠꾸러기','ghhwn','강한 공격이 연달아 와요. 두 번 막아 별을 채우는 방법도 있어요.','작은 돌이 눈을 비비며 일어나요. “내 꿈을 누가 가져갔어.”')
+choice('rock','꿈을 고치는 가게','단비의 상점에는 꿈을 만드는 도구가 가득해요. 돌멩이가 한 번만 날아 보고 싶대요.','어떤 꿈을 선물할까요?','용 타고 하늘 날기~돌멩이는 용의 머리 위에서 두 팔을 벌렸어요.','종이 날개 발명하기~재고 접고 붙인 날개가 살랑살랑 날아올라요.','친구와 구름 산책하기~손을 잡고 폭신한 구름 위를 둥실둥실 걸었어요.','잠에서 깬 돌멩이가 자기 꿈에서 찾은 용의 비늘을 줬어요.')
+light('lamp','녹아 버린 별자리','비늘을 광산 벽에 대자 수정 네 개가 빛나요. 가운데 불 둘만 켜져 있어요.','0110','1111','가운데 두 칸을 한 번씩 눌러 보세요.','불빛이 이어지자 광산 깊은 곳의 뜨거운 화덕이 보여요.')
+fight('bat','재채기 불씨','화덕 속 박쥐가 재채기할 때마다 불씨가 날려요. 코에 들어간 안개를 쏙 빼 줘요.','불씨박쥐','nhrwn','재채기를 막은 뒤, 안개가 다시 불어나기 전에 기술을 써요.','박쥐가 고맙다며 빈 상자를 줘요. 상자에는 “조용함을 담으세요”라고 쓰여 있어요.')
+find('box','세상에서 제일 조용한 상자','용의 귀를 감싸 줄 귀마개를 만들어요. 딱딱한 물건끼리 부딪치면 큰 소리가 나겠죠?','귀마개 속에 넣을 부드러운 재료를 골라요.','양털|유리구슬|쇳조각','0','마을에서 만난 양을 떠올려 봐요.','양털이 포근해요. 단비가 귀마개에 붙일 금속 테를 달궈 줘요.')
+order('anvil','불꽃 무늬 귀마개','단비가 별 모양 집게를 내밀어요. “달군 테를 두드리고 식힌 뒤에 양털을 붙여 줘.”','달군 테를 받았어요. 다음 세 일을 순서대로 해요.','식히기|양털 붙이기|두드리기','201','망치가 가장 먼저, 양털은 가장 나중이에요.','귀마개가 다 됐어요! 그 순간 화덕이 벌떡 일어나 길을 막아요.')
+fight('rock','걸어 다니는 화덕','화덕지기 골렘이 안개를 석탄으로 착각했대요. 불꽃이 새까맣게 변하기 전에 서둘러요.','화덕지기 골렘','gnhhrw','잇따르는 강한 공격에 대비해요. 별 두 개를 채우면 직업 기술을 쓸 수 있어요.','불꽃 종이 타닥타닥 울려요. 종 아래 쪽지에는 “별시계 성 꼭대기, 아기 용 루루에게”라고 쓰여 있어요.')
+// 41–50
+order('castle','시곗바늘 계단','성이 한 시간에 한 칸씩 돌아요. 11시 발판에 서자 다음 세 발판이 떠올라요.','벽시계에서 11시 다음 세 시간을 순서대로 골라요.','1시|2시|12시','201','12시를 지나면 1시가 돼요.','12시를 밟자 모리의 수염이 시곗바늘처럼 빙글 돌았어요. “어지럽다냥!”')
+light('lamp','문지기의 등불','성문 위 다섯 등불 가운데 하나만 켜져 있어요.','00100','11111','양쪽 맨 끝을 한 번씩 누르면 돼요.','다섯 불이 켜지자 갑옷만 남은 기사가 고개를 꾸벅 숙여요.')
+fight('armor','텅 빈 갑옷의 행진','기사는 한 걸음 걷고 두 걸음 미끄러져요. 안개가 빈 갑옷 속에서 발을 구르고 있어요.','태엽 갑옷','hgnhr','첫 발구르기를 막고, 웅크린 갑옷이 다시 펼쳐지는 순간을 노려요.','갑옷에서 열쇠가 후두둑 떨어져요. 딱 하나만 별시계에 맞는대요.')
+find('key','거짓말하는 열쇠','모리가 열쇠를 살펴봐요. “진짜는 은색이고 이가 세 개야. 다른 건 전부 사탕이래.”','두 조건에 맞는 열쇠를 찾아요.','금색 이 3개|은색 이 3개|은색 이 2개','1','색깔도, 이의 개수도 맞아야 해요.','문이 열렸어요. 뒤에서 바삭 소리가 들려요. 모리가 사탕을 먹었나 봐요.')
+weigh('castle','멈춘 별시계','별시계의 추가 사라졌어요. 유리 돌 세 개를 모아 빈자리에 넣어 봐요.','2|4|5|8',15,'가장 큰 8에 7을 더해요. 7은 2와 5로 만들 수 있어요.','똑, 딱. 시계가 움직이자 루루의 일기장이 책장에서 미끄러져 나와요.')
+choice('book','루루가 쓰다 만 편지','“종소리가 너무 커서 무서워. 소리를 모두 숨겼더니 안개가 자라났어. 미안해.” 편지 끝이 젖어 있어요.','루루에게 뭐라고 답할까요?','“같이 안개를 걷어 내자.”~루루가 고개를 들고 작은 주먹을 꼭 쥐어요.','“종의 크기를 줄일 수 있어.”~루루가 종 안에 천을 대는 그림을 그려 보내요.','“많이 놀랐구나. 곁에 있을게.”~루루의 꼬리가 살금살금 다가와 내 손을 감싸요.','계단 위쪽에서 부드러운 숨소리가 들려요.')
+fight('thorn','복도를 덮은 쉿','“쉿, 쉿!” 검은 가시가 속삭이며 루루를 감싸요. 편지에 담긴 마음을 모아 길을 뚫어요.','침묵의 울타리','rgnhh','강한 공격이 두 번 이어져요. 첫 턴부터 별을 모으거나 기술을 써 봐요.','가시가 사라졌어요. 귀마개를 받은 루루가 용기를 내어 고개를 내밀어요.')
+order('bell','네 소리의 약속','루루가 작은 소리로 따라 해 보고 싶대요. “새싹, 나뭇잎, 물방울, 불꽃.”','먼저 찾은 종부터 차례대로 울려요.','불꽃|물방울|새싹|나뭇잎','2310','마을에서 숲으로, 호수에서 광산으로 갔어요.','루루가 네 소리를 작은 숨결에 담았어요. 그 숨이 마지막 계단에 별을 그려요.')
+light('castle','마지막 별의 문','문에 새겨진 별들이 깜빡여요. 모리가 작은 앞발로 첫째와 셋째를 짚어요.','01001','11111','왼쪽부터 첫째와 셋째를 한 번씩 눌러요. 누른 순서는 상관없어요.','문 뒤에서 검은 안개가 용의 모양으로 부풀어요. “저건 내 무서운 마음이야. 함께 가 줄래?”')
+fight('dragon','소리를 삼킨 밤','루루가 귀마개를 쓰고 내 옆에 섰어요. 마지막 종을 덮은 안개를 걷고 우리만의 축제를 열어요!','침묵의 안개용','nhghnrhw','큰 공격을 막고, 상대가 웅크리는 동안 별을 모아 두세요. 간식과 장비도 확인해요.','새벽빛에 안개가 녹아내려요. 루루의 작은 숨과 함께 다섯 번째 별빛 종이 울렸어요!')
+
+// Original hand-pixelled characters and UI glyphs
+const colors={
+ k:'#17152c',j:'#322541',z:'#2f3356',m:'#565981',n:'#838bb5',s:'#becfec',w:'#fff9e8',W:'#ffffff',
+ g:'#924524',o:'#db7c2e',y:'#ffbd39',l:'#ffe777',i:'#fff6bb',u:'#773644',r:'#bf2a3d',R:'#fa4a43',p:'#ff9470',
+ h:'#733a32',b:'#aa5539',t:'#df8753',a:'#ffc28c',f:'#ffe3b2',x:'#fd8983',
+ V:'#42216a',v:'#6632ad',P:'#9752e6',L:'#c888ff',d:'#6146be',e:'#a9efff',B:'#3282ee',c:'#3bdbff',
+ D:'#125258',G:'#12836c',q:'#24bc81',E:'#65e799',F:'#beffb3',H:'#b6e560'
+}
+function brush(canvas,width,height){
+ canvas.width=width; canvas.height=height
+ const c=canvas.getContext('2d'); c.imageSmoothingEnabled=false
+ const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ function disk(x,y,rx,ry,col){
+  for(let i=-ry;i<=ry;i++){const dx=Math.round(rx*Math.sqrt(Math.max(0,1-i*i/((ry+.35)**2))));rect(x-dx,y+i,2*dx+1,1,col)}
+ }
+ function draw(sprite,x=0,y=0,pal=colors){
+  const rows=Array.isArray(sprite)?sprite:sprite.trim().split(/\s+/)
+  rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(pal[row[i]])rect(x+i,y+j,1,1,pal[row[i]])})
+ }
+ const plus=(x,y,r,col)=>{rect(x-r,y,2*r+1,1,col);rect(x,y-r,1,2*r+1,col);if(r>2)rect(x-1,y-1,3,3,col)}
+ return {c,rect,disk,draw,plus}
+}
+const heads=[
+`
+...kkkkkk
+..kuRRRRrkk
+.kuRppRRRRrk
+.krRkkkrrRRk
+.krk..kkrRrk
+.kk..kkogggkkk
+....kmsnyyynsmkk
+...kmmnswyyswwwsk
+..kmnnswwlyyswwssk
+..kmnsswwlyyswsssk
+.kmnmmmnslyynsnnnmk
+.kmnnsssslyyssssssk
+.kmnsswwwwlwwwwwwwk
+.kmmnzkkkkkkkkkkzzk
+.kmmnzkkiikkkkiikzk
+.kmnnzkkyykkkkyykzk
+..kmsnzkkkkkkkkkzkk
+..kmnsnmsnmsnmsnmk
+...kkmnmsnmsnmsmk
+.....kkmmnnnmmkk
+`,
+`
+..........kkkkkk
+........kkPLLLPPkk
+.......kPLLPvvvVPPk
+......kPLPvvVkkkVVk
+.....kPLPvvvVk..kk
+....kPLPvvvvVPk
+....kPPvvvvlvVPk
+...kPLvvvvlilvPk
+...kVgggggglgggVk
+..kVoyyyyyyyyyyoVk
+.kvPLLLLLLLLLLLLLPvk
+kPLPPPPPPPPPPPPPPPPvk
+.kVVVVVVVVVVVVVVVVVk
+..kkhbtttthaaffabkk
+...kbbthaaffffffabk
+...khbhaffkfffkfabk
+...khhxaafkfffkfxxk
+..khbhtaaxxffffxaaak
+..khbthhaaaaaaaaabk
+...kkhbhkkbbbbkkhk
+`,
+`
+..........kk
+........kkqEk
+.......kGEFEk
+.......kqEEGk.kkk
+........kGqkkqEEk
+.......kkGqGqGGk
+.....kkqEEEFEkk
+....kqEFFFEEEqqkk
+...kqEFEEEEEEqqGk
+..kqEEEEqqqEqEEqGk
+..kqEGiiwwwwiiiGGk
+.kqEGiwyylllylyiGGk
+.kGGiyyllyyoyyylGGk
+.kDGilyyoyafffoyyGk
+.kDGiyyoaffffffaoGk
+.kDGiolaafkfffkfiyk
+.kGDyyoaafkfffkfoyk
+.kGGyyoaaxxffffxayk
+..kDoyygaaaaaaaoyyk
+...kkyygkkbbbbkoyk
+`
+]
+const bodies=[
+`
+..kkkuuuuuurrkk
+.kmskrRRppRRRukkk
+kmssnkrRRRRrrkssnk
+knsssmkrrrrkmswwsk
+kmmnnnsooyonsnsnmkk
+.kzmmsnmsnsnsnmmzk
+kmsnkmmmmnmmmkkmmnk
+kmnmkgggylygghksnmk
+.kkkmnnngogmnnkkkk
+...knssnkkknssnmk
+..kmnnmk..kmmnnnk
+..kzzzzk..kzzzzzk
+..kkkkkk..kkkkkkk
+`,
+`
+...kVVVkkkVVVkk
+..kPLLPPllllPPPk
+.kPLPvvgicigvvPPk
+.kPPvVvvgygvvVvPPk
+kLPvvVvvoyovvvVvPk
+kPPvVvvvoyovvVVPvk
+kyygVvvvoyovvVgyyk
+kaakVvvvoyovvvVkaak
+.kkvPvvvoyovvvPvkk
+.kvPPvvylllyvvPPvk
+.koyyyyoVVVoyyyyok
+..kkkhhk...khhkkk
+...kkkkk...kkkkk
+`,
+`
+..koyGDDkkkDDGokk
+..kyyoqEEEFEqoyyk
+.kooywwqoyoqwwyogk
+.kGkgiwqiiiEGwikGk
+kiwGiwwEoyoEGwwGwik
+kiwGiwqqwwiqqiwGwik
+kyyGiqEqwwiGEqigyyk
+kaakqEqGwwiGqEqkaak
+.kkqEEqiwwiiqEqqkk
+.kGEEqyiwwiiyqEEGk
+.koyyoiiiiwwioyyok
+..kkkhhk...khhkkk
+...kkkkk...kkkkk
+`
+]
+const weapons=[
+`
+.kk
+.kwk
+.kswk
+.knswk
+..knswk
+...knswk
+....knswk
+.....knswk..k
+......knswkkok
+.......knkyyk
+.......kklyk
+......kyykoak
+.....kookkaak
+......kk.kkhgk
+...........kok
+............k
+`,
+`
+......k
+.....kck
+....kcek
+...kcWecBk
+..kocceBok
+..kyBccByk
+..kolBBlyok
+...koyyyok
+....kogok
+....kyyk
+....kok
+...kyyk
+...kok
+...kyk
+..kok
+..kyk
+..kok
+.kyk
+.kok
+.kk
+`,
+`
+........kk
+...kk..kEk
+...kqkkqk
+..kkkllkk
+.kliywiyik
+.kwiiyiwlk
+..kliyilk
+..koiiyok
+.kEqkyyGqk
+.kqqkyGEEk
+..kkoykkk
+...kyk
+...kok
+...kyk
+..kok
+..kyk
+..kok
+.kyk
+.kok
+.kk
+`]
+function hero(canvas,job){
+ const {draw}=brush(canvas,40,36)
+ if(job===0)draw(`
+............kkk
+..kkkk...kkkRRrk
+.kuRrrkkkrRRprrk
+krRRRRRppRRrrrk
+.kkkrrRRRRrukk
+..kRrruuukk
+.krukk
+.kk`,2,19)
+ draw(bodies[job],job===0?10:10,20)
+ draw(heads[job],job===1?8:9,1)
+ if(job===0){
+  draw(weapons[0],0,14)
+  draw(`
+....kkk
+.kkklyykkk
+kyylrrryyyk
+kylrRRRroyk
+kyrrRlRrryk
+kyrRlllrryk
+kyrRrlrruyk
+.kyrrlruyk
+.kyrrruuyk
+..kyruuyk
+...kyoyk
+....kyk
+.....k`,24,22)
+ }else{
+  draw(weapons[job],27,12)
+  draw('kaak kttk .kk',26,26)
+ }
+}
+const glyphs={
+ heart:'..rr...rr. .rRRr.rRRr rRpRRRRRRR rRRRRRRRRr rRRRRRRRrr .rRRRRRrr. ..rRRRrr.. ...rRrr... ....rr....',
+ coin:'...oooo... .ooyllloo. .oyyyiyyo. oyllgoyyyo oyligoyyyo oyllgoyyyo oyyygoyyyo .oyloyyyo. .ooyyyooo. ...oooo...',
+ star:'....yy.... ....ly.... ...yily... yyylillyyy .ylllllly. ..oyyyyo.. ..ylllyy.. .oyyyyyyo. .yo....oy.',
+ bell:'....oy.... ...oyyo... ..oylllo.. ..oyilyo.. ..oyilyo.. ..oyllyo.. .oyyyyyyo. olllllllly ....oo....',
+ sword:'........ww .......wsw ......wsn. .....wsn.. .y..wsn... .oywsn.... ..oyn..... ..hoy..... .hb.oy.... oh........',
+ shield:'....yy.... ..yyssyy.. yysweessyy ysweeeessy yseccccsny .yscccsny. .ysBBBsny. ..ynBBny.. ...ynny... ....yy....',
+ hat:'....sss... ..sswwwn.. .snsswwwn. .snssnswn. .nsnnnnnn. swwwwwwwwn snnnnnnnmn sn......mn sn..sn..mn .n..sn..m.',
+ body:'ysn....nsy wwsnyynsww snssssssns .nswwsssn. .nsnnnnsm. .nsnssnsm. .msnnnnnm. .oyyylyyo. .nnsnnnnm. .nnn..nnm.',
+ boot:'...ooyyyyo ...gboootb ...gbtbtbb ...gbbtbbh ...goyyyyb ..goootbhh .gttbtbbhb gbbtbbbbhh gggggggggg',
+ ring:'....ec.... ...ecBc... ..oyccyo.. .yylboyyo. oyb....oyb oy.....oyb oyb....oyb .oyb..oyo. ..oyyyyo.. ...boob...',
+ pot:'...oooo... ...ybyb... ...ssss... ...w..n... ..ws..sn.. .ssRppRsn. sspRRRRRsn swRRRRrrsn .snnnnnns. ..ssssss..',
+ bag:'...ooo.... ..ohhbo... .oyyyyyo.. oytyyytyo. ottoootto. obbblybbo. ooyyylyoo. obbhhbbbo. obtyyybbo. .ggggggg..',
+ map:'.ll..oo.ll iylyyylily illyyylily ilcllycily ilclcccilr ilcllycirl ilcllyclly illyyyclly illyyyoily ll..oo..oo',
+ shop:'.RRwwRRww. .RRwwRRww. RRwwRRwwRR rrssrrssrr .g......g. .g..yy..g. .g.oyyo.g. yyyyyyyyyy .tbtbbtbt. .bbbbbbbb.',
+ book:'..yyyyyyy. .ollllllo. otiiwyiio. obbbbbbbb. obyybbbbo. obylllybo. obbbbbbbo. obyybbbbo. obbbbbbbo. gooooooog.',
+ home:'....ll.... ...ylll... ..yllyly.. .ylyyylyy. ylllyyylyy .iwiiiiio. .iwibboio. .iwibbobo. .iiibbbio.',
+ help:'..iiiiii.. .ii....ii. .ii....ii. ......iii. .....ii... ....ii.... ....ii.... .......... ....ii.... ....ii....',
+ on:'....i..... ...ii..i.. ..iii...i. iiiii.i..i iiiii..i.i iiiii..i.i iiiii.i..i ..iii...i. ...ii..i.. ....i.....',
+ off:'....i..... ...ii..... ..iii..... iiiii.i..i iiiii..ii. iiiii..ii. iiiii.i..i ..iii..... ...ii..... ....i.....',
+ check:'.........i ........ii .......ii. ......ii.. i....ii... ii..ii.... .iiii..... ..ii......',
+ arrow:'..kk...... ..kkk..... ...kkk.... ....kkk... .....kkk.. ....kkk... ...kkk.... ..kkk..... ..kk......',
+ spark:'....ll.... ....ll.... ...yllo... ..yllilo.. ylliiiilly ylliiiilly ..oliily.. ...olly... ....ll.... ....oo....',
+ bulb:'...llll... ..liiwll.. .liiwwill. .liiiiiil. .yllllily. ..oyyyyo.. ...oyyo... ...ssss... ....nn....'
+}
+function icon(type,sz=20){return `<canvas data-glyph="${type}" width="10" height="10" style="width:${sz}px;height:${sz}px" aria-hidden="true"></canvas>`}
+function drawIcon(node){
+ const t=node.dataset.glyph
+ brush(node,10,10).draw(glyphs[t]||glyphs.spark)
+}
+
+function seeded(seed){
+ let v=seed
+ return n=>{v=(Math.imul(v,1664525)+1013904223)>>>0;return n?v%Math.floor(n):v/4294967296}
+}
+const palettes=[
+ ['#3784d9','#69bcf3','#b4e9f6','#fff1c6','#c3dcfb','#fcffef','#92cceb','#629dd7','#487eaf','#377f92','#205f75','#14445e','#1f364f','#3c866b','#73ac56','#bcda5d','#17425a','#276c58','#80c94d'],
+ ['#388eae','#59bec2','#b3ecc0','#fff3ad','#c1ebc3','#fffcdc','#8ad9c7','#55b2a8','#348688','#297a72','#1d5f5e','#145464','#162f49','#278168','#5ca953','#cbdf50','#124056','#267660','#9ed849'],
+ ['#6254c4','#9475d9','#f19cbc','#ffde94','#f4b2cb','#ffe1cb','#ba93cd','#827ecc','#5e68ad','#495d9c','#394881','#2a3870','#262248','#456492','#8b7fa8','#ffc28a','#2b305b','#4d5b9a','#ec9f9a'],
+ ['#484ab2','#767de1','#b9c6fc','#ffe7e9','#cadbff','#fffbf4','#a9bef5','#748add','#5862b4','#505592','#383976','#2b2b66','#201f4b','#5369a6','#afbee6','#f5fcff','#263362','#494c92','#d3dafa'],
+ ['#121842','#28337e','#6158b6','#f492a5','#7260b0','#a49bd4','#8d73bf','#4e4c9f','#373679','#363379','#252960','#202153','#161535','#374083','#796ac4','#f6b8ce','#201947','#363176','#a58ae8']]
+function paintLand(canvas,r,cover=false,night=false){
+ const W=400,H=108
+ const {rect:R,disk:D,plus:star,c}=brush(canvas,W,H)
+ const rnd=seeded(1163+r*93)
+ const pal=palettes[r]
+ const [top,sky,glow,haze,cc,cw,far,peak,shade,woods,pine1,pine2,black,leaf,lit,sun,ground1,ground2,grass]=pal
+ const bg=c.createLinearGradient(0,0,0,84)
+ ;[top,sky,glow,haze].forEach((v,i)=>bg.addColorStop([0,.38,.78,1][i],v))
+ R(0,0,W,H,bg)
+ if(r>=2&&!cover){
+  for(let n=0;n<89;n++){
+   const x=rnd(W),y=rnd(60)
+   c.globalAlpha=.25+rnd()*.72
+   if(n<11)star(x,y,1,cw);else R(x,y,1,1,cw)
+  }
+  c.globalAlpha=1;D(259,23,12,12,'#fff5d6')
+  if(r===4)D(255,20,11,11,'#36428b')
+ }
+ function cloud(x,y,a){
+  for(let i=0;i<2;i++){
+   const col=i?cw:cc
+   let tx=x+i*2,ty=y-3*i
+   R(tx-a,ty,2*a,3,col)
+   for(let [mx,sz] of [[-.78,.15],[-.5,.31],[-.24,.39],[0,.66],[.31,.4],[.51,.31],[.78,.15]]){
+    const w=Math.round(a*sz*.59)
+    D(Math.round(tx+mx*a),ty-Math.floor(w*.4),w+1,Math.round(w*.93),col)
+   }
+   R(tx-a+5,ty+4,a*1.5,1,col)
+   R(tx-a-7,ty+2,9,1,col)
+  }
+ }
+ c.globalAlpha=r===4?.36:.92
+ for(const [x,y,w] of [[8,18,22],[68,33,35],[18,39,51],[112,22,12],[144,12,11],[211,7,11],[257,16,16],[291,31,27],[342,40,42],[388,19,34],[166,60,53],[235,55,33],[80,57,40]])cloud(x,y,w)
+ c.globalAlpha=1
+ // Folds and lit faces of distant peaks
+ function ridge(x,y,w,colA,colB,snow){
+  const edge=w/Math.max(1,84-y)
+  let seam=0
+  for(let h=0;h<85-y;h++){
+   const dx=Math.floor(h*edge)+rnd(3), split=Math.floor(h*edge*.42)+seam
+   seam=Math.max(-3,Math.min(3,seam+rnd(3)-1))
+   R(x-dx,y+h,dx*2+1,1,colA)
+   R(x+split,y+h,dx-split+1,1,colB)
+   if(h>5&&h%3!==1)R(x-dx*.55,y+h,dx*.22,1,colB)
+   if(snow&&h<snow+2){
+    for(let j=-dx;j<=dx;j++)if(h<Math.round(snow+1.9*Math.sin(j*.66)-Math.abs(j*.18)))R(x+j,y+h,1,1,j<split?cw:cc)
+   }
+  }
+ }
+ ;[[-2,36],[42,46],[88,36],[114,50],[154,40],[202,52],[244,40],[274,42],[356,35],[402,42]].forEach(([x,y])=>ridge(x,y-(r===3?15:0),57,far,peak,r===3?14:7))
+ ;[[7,48],[60,46],[125,53],[172,60],[250,50],[329,51],[394,34]].forEach(([x,y])=>ridge(x,y-(r===3?8:0),51,peak,shade,r===3?11:0))
+ function trees(x,y,w,base,col,b=1){
+  for(let j=0;j<w;j+=b){
+   const top=y+Math.round(4*Math.sin((j+x)*.064))+rnd(4)
+   R(x+j,top,b,Math.max(base-top,1),col)
+   if(!rnd(3))R(x+j,top-2,b,3,col)
+  }
+ }
+ trees(0,69,400,108,woods)
+ function wall(x,y,w,h){
+  const stone=r>=3?'#ccc0ec':'#f9e2bb',side=r>=3?'#8377cb':'#ad99a1'
+  R(x-1,y,w+2,h,shade);R(x,y,w,h,stone)
+  R(x+Math.floor(w*.61),y,Math.ceil(w*.39),h,side)
+  R(x,y+1,w,1,'#bb8877')
+  for(let i=0;i<w*h/21;i++)R(x+rnd(w-1),y+rnd(h),2,1,rnd(2)?'#fff8d4':side)
+  for(let j=0;j<w;j+=4){R(x+j,y-2,2,3,stone);R(x+j+2,y-2,1,3,side)}
+  for(let u=0;u<Math.floor(h/9);u++)for(let j=0;j<Math.floor(w/5);j++){
+   let xx=x+2+5*j, yy=y+3+8*u
+   R(xx,yy,1,4,shade)
+   if(r>=2)R(xx,yy+1,1,2,'#fff19f')
+  }
+ }
+ function turret(x,y,w,height,roof,flag=false){
+  let d=Math.floor(w/2),xx=x-d
+  wall(xx,y,w,height)
+  R(xx-1,y,w+2,1,'#fcf3ce')
+  R(xx-1,y-1,w+2,1,'#61344a')
+  for(let j=0;j<roof;j++){
+   let a=Math.floor((j/roof)**1.32*(d+2))
+   R(x-a,y-roof+j,1+a*2,1,r===4?'#4a409c':'#932942')
+   R(x-a,y-roof+j,a+1,1,r===4?'#9a83f9':'#ed4c43')
+   if(a>=2)R(x-a,y-roof+j,1,1,r===4?'#ffdf90':'#ffac67')
+  }
+  R(x,y-roof-3,1,4,'#72485d');R(x,y-roof-3,1,1,'#ffe46d')
+  if(flag){R(x+1,y-roof-3,5,3,'#f3483f');R(x+6,y-roof-2,4,3,'#bf3547');R(x+9,y-roof-1,3,1,'#ff5b4d')}
+ }
+ function castle(x,y){
+  for(let j=0;j<38;j++){let w=28+Math.round(6*Math.sqrt(j)+rnd(5));R(x-w,y+j,w*2,1,pine2);R(x-w+1,y+j,w/2,1,woods)}
+  turret(x+8,y-37,7,31,12)
+  turret(x-8,y-26,7,20,12)
+  turret(x+1,y-39,11,28,17,true)
+  turret(x+14,y-26,9,23,12,true)
+  wall(x-17,y-18,35,18)
+  turret(x-19,y-23,7,24,12,true)
+  turret(x-9,y-15,9,16,11)
+  turret(x+22,y-17,7,18,10)
+  wall(x-23,y-7,48,8)
+  turret(x+10,y-13,7,14,10)
+  D(x+1,y-4,3,4,'#594665');R(x-2,y-4,7,6,'#594665')
+  R(x-23,y+1,47,1,lit)
+  for(let i=0;i<10;i++)R(x-32+rnd(70),y+1+rnd(6),2,7+rnd(7),woods)
+ }
+ if(r===0||r===4)castle(cover?315:r===4?181:172,74)
+ if(r===2){turret(171,46,10,34,13,true);R(165,52,12,6,'#b54459');R(165,65,12,6,'#b54459');R(167,47,8,4,'#fff782')}
+ function pine(x,y,h,col,bright){
+  R(x-1,y-h,2,h,col)
+  for(let j=0;j<4;j++){
+   let step=Math.max(3,Math.floor(h/4)), a=Math.floor(y-h+j*h/6)
+   for(let k=1;k<=step+2;k++){
+    const w=Math.floor((k/step)*(.10+.024*j)*h)
+    R(x-w,a+k,2*w+1,1,col)
+    if(bright&&k<step)R(x-w,a+k,Math.max(1,w*.62),1,bright)
+   }
+  }
+ }
+ for(let j=0;j<138;j++){
+  let x=rnd(W),y=78+rnd(8)
+  if(cover?x>261&&x<346:(r===0||r===4||r===2)&&x>146&&x<207)continue
+  pine(x,y,6+rnd(r===1?38:16),rnd(2)?woods:pine1)
+ }
+ // The river and broken reflections
+ R(0,81,W,26,r===2?'#706ed0':r===4?'#5851a8':'#5bbade')
+ for(let j=0;j<164;j++)R(rnd(W),81+rnd(23),1+rnd(11),1,[cc,cw,peak,woods][rnd(4)])
+ for(let side of [-1,1]){
+  let at=side<0?0:399
+  for(let i=0;i<201;i++){
+   const x=at-side*i, y=Math.round(65+30*(i/184)+Math.sin(i*.071)*2)+rnd(2)
+   R(x,y,1,108-y,leaf)
+   R(x,y,1,4,lit);R(x,y,1,1,sun)
+   if(i%7===0)pine(x,y+3,Math.floor((1-i/204)*23)+rnd(6),pine2,pine1)
+  }
+ }
+ function house(x,y,w){
+  let a=w>>1
+  R(x-a,y-w,w,w,'#f9cf88');R(x+1,y-w,a,w,'#c88664')
+  R(x-1,y-4,3,4,black)
+  for(let k=0;k<=a+1;k++){R(x-k,y-w+k-4,k*2+1,1,'#a53646');R(x-k,y-w+k-4,k+1,1,'#ef5840')}
+  R(x+a-2,y-w-4,1,4,'#78495c')
+ }
+ if(r===0){house(100,79,9);house(86,78,13);house(71,78,9);house(118,83,8)}
+ if(r===3){R(78,66,25,14,black);R(77,64,27,3,'#87597a');R(79,66,3,14,'#b98074');R(99,66,3,14,'#b98074');R(83,70,2,3,'#ffbb63')}
+ for(let side of [-1,1]){
+  for(let i=0;i<17;i++){
+   let x=rnd(63);if(side===1)x=399-x
+   pine(x,92,14+rnd(24),pine2,leaf)
+  }
+  for(let [xx,h] of [[51,36],[38,53],[21,43],[9,77],[0,86]])pine(side<0?xx:399-xx,93,h+(r===1?13:0)+rnd(9),black,pine2)
+ }
+ function bush(x,y,s){
+  D(x,y,s,s,ground1)
+  D(x,y-s*.2,Math.round(s*.97),Math.floor(s*.69),ground2)
+  for(let j=0;j<20;j++){
+   let dx=rnd(2*s)-s,dy=-Math.floor(Math.sqrt(s*s-dx*dx))
+   D(x+dx,y+dy+rnd(4),2,1,rnd(3)?leaf:lit)
+  }
+ }
+ for(let j=0;j<47;j++){let x=rnd(110);bush(j%2?x:399-x,93+rnd(7),4+rnd(9))}
+ for(let x=0;x<W;x++){
+  let y=(cover?97:91)+Math.floor(2*Math.sin(x*.068)+2*Math.cos(x*.018))
+  R(x,y,1,H-y,ground1);R(x,y,1,rnd(4)+4,ground2);R(x,y,1,rnd(4)+1,grass)
+  if(!rnd(2))R(x,y-rnd(3),1,3,grass)
+  if(!rnd(3))R(x,y,1,1,sun)
+  if(!rnd(8)){let a=y-rnd(6)-1;R(x,a,1,y-a+1,leaf);star(x,a,1,['#fff2b0','#ffaf43','#ff7594','#fffbde'][rnd(4)]);R(x,a,1,1,'#ffd153')}
+ }
+ if(cover){
+  for(let x=0;x<W;x++)R(x,103+rnd(5),1,5,black)
+ }
+ for(let [x,y] of [[94,19],[86,15],[104,12],[271,23],[281,19],[52,37]]){
+  R(x-2,y,2,1,pine2);R(x,y+1,1,1,pine2);R(x+1,y,2,1,pine2)
+ }
+}
+
+function logo(canvas){
+ const {rect:R,c}=brush(canvas,228,50)
+ const glyph=document.createElement('canvas')
+ const {rect:q,c:g}=brush(glyph,228,50)
+ let ox=0
+ const line=(x,y,w,h)=>q(ox+x*2,6+y*2,w*2,h*2,'white')
+ const b=()=>{line(0,0,2,8);line(6,0,2,8);line(2,2,4,2);line(2,6,4,2)}
+ const v=()=>line(12,0,2,9)
+ const oo=(x,y,w,h)=>{line(x+1,y,w-2,2);line(x,y+1,2,h-2);line(x+1,y+h-2,w-2,2);line(x+w-2,y+1,2,h-2)}
+ const jj=(x,y,w)=>{line(x,y,w,2);line(x+(w>>1)-1,y+2,2,1);for(let i=0;i<3;i++){line(x+(w>>1)-3-i,y+3+i,3,1);line(x+(w>>1)+i,y+3+i,3,1)}}
+ ox=25;b();v();line(9,2,3,2);line(9,5,3,2)
+ line(2,9,12,2);line(12,11,2,1);line(2,12,12,1.5);line(2,13.5,2,1);line(2,14.5,12,1.5)
+ ox=61;b();v();line(6,9,4,1.5);line(2,11,12,1.5);line(7,12,2,1.5)
+ for(let i=0;i<3;i++){line(5-i*1.5,13+i,3,1);line(8+i*1.5,13+i,3,1)}
+ ox=101;oo(1,0,8,6);line(0,7,10,2);line(5,9,2,3);line(9,10,4,1.5);line(12,0,2,13);line(2,12,2,4);line(4,14,10,2)
+ ox=137;jj(0,1,9);v();line(8,3,4,2);oo(3,9,10,7)
+ ox=173;line(0,2,7,2);line(0,4,2,9);line(2,11,5,2);line(8,0,2,16);line(12,0,2,16);line(10,6,2,2)
+ const mask=g.getImageData(0,0,228,50).data
+ let spots=[]
+ for(let i=0;i<mask.length;i+=4)if(mask[i+3])spots.push([i/4%228,Math.floor(i/912)])
+ const coat=(radius,y,col)=>{for(let [xx,yy] of spots)R(xx-radius,yy+y-radius,radius*2+1,radius*2+1,col)}
+ coat(4,4,'#142442');coat(4,0,'#142442');coat(2,4,'#49283d');coat(1,3,'#b36432');coat(1,0,'#713e2b')
+ for(const [x,y] of spots)R(x,y,1,1,!mask[((y-1)*228+x)*4+3]?'#ffffff':!mask[((y+1)*228+x)*4+3]?'#f39c35':y<18?'#fffbdc':y<24?'#fff2a5':y<31?'#ffdf69':'#ffc345')
+ function glint(x,y,s){
+  for(let j=-s;j<=s;j++){
+   let a=Math.floor(s*.75*(1-Math.pow(Math.abs(j/s),.39)))
+   R(x-a-1,y+j,2*a+3,1,'#283059')
+   R(x-a,y+j,2*a+1,1,'#ffb225')
+   R(x-a,y+j,a+1,1,'#ffec74')
+   if(a>1)R(x-a+1,y+j,a+1,1,'#fffbe4')
+  }
+ }
+ glint(12,22,12);glint(215,24,12);glint(203,9,5);glint(7,37,5)
+}
+function cardArt(canvas,index){
+ const {rect:R,disk:D,plus:P,c}=brush(canvas,110,65)
+ const [bg,mid,glow,stars,base]=[['#41243f','#983f50','#f89750','#ffcf7a','#321e35'],['#2b2559','#6741a4','#b280f6','#ecd4ff','#261c45'],['#103943','#197772','#6cce88','#d1ff9e','#132f37']][index]
+ const gd=c.createRadialGradient(55,42,6,55,39,59);gd.addColorStop(0,glow);gd.addColorStop(.56,mid);gd.addColorStop(1,bg);R(0,0,110,65,gd)
+ const rand=seeded(43223+index)
+ c.globalAlpha=.56
+ for(let i=0;i<88;i++){
+  let x=rand(109),y=rand(60)
+  if(i%11===1)P(x,y,1,stars);else R(x,y,1,1,i%3?glow:stars)
+ }
+ c.globalAlpha=1
+ for(let k=0;k<2;k++){
+  for(let x=0;x<110;x++){
+   let y=56+Math.floor(Math.sin(x*.09+index)*2-Math.abs(x-55)*.19)+k*6+rand(2)
+   R(x,y,1,65-y,k===0?bg:base)
+   if(!rand(5)){let size=4+rand(7);for(let i=0;i<size;i++){let a=Math.floor(i/4);R(x-a,y-size+i,a*2+1,1,k===0?bg:base)}}
+  }
+ }
+ R(0,59,110,6,base)
+ D(55,58,30,3,mid);D(55,58,25,2,bg);D(55,58,19,2,base)
+ for(let [x,y] of [[22,26],[80,18],[85,42],[28,42]]){P(x+rand(6)-3,y+rand(6),rand(2)+1,stars)}
+}
+
+// Literal monospace ASCII cards, separate from the landscape layer
+const drawings={
+ cat:String.raw`
+  /\___/\
+ ( o   o )
+ (   ^   )  )
+  |  ~  |  /
+ (__)_(__)/
+`,
+ bread:String.raw`
+    )  )  )
+   .-------.
+  / / / / / \
+ (___________)
+  '---------'
+`,
+ bridge:String.raw`
+ |           |
+ |\_________/|
+ |=|=|=|=|=|=|
+ |           |
+ ~~~ ~~~ ~~~ ~
+`,
+ blob:String.raw`
+      .--.
+   .-'    '-.
+  /  o    o  \
+ (     --     )
+  '----------'
+`,
+ well:String.raw`
+     /^^^\
+   /_______\
+    |--O--|
+    |  U  |
+   [_|_|_|_]
+   [|_|_|_|]
+`,
+ map:String.raw`
+  __    ____
+ /  \__/   /
+/ X..   . /
+\   :../  \
+ \___/\___/
+`,
+ lamp:String.raw`
+   .---.
+  /_____\
+   | * |
+   |(*)|
+  '-----'
+     |
+`,
+ bat:String.raw`
+ .-._     _.-.
+ /    \^/    \
+ |/\/ o o \/\\
+     \_v_/
+      ^ ^
+`,
+ mill:String.raw`
+  \\    //
+   \\  //
+  ---()---
+   //[]\\
+  //|  |\\
+  __|__|__
+`,
+ owl:String.raw`
+  /\_____ /\
+ ( (o) (o) )
+  \   V   /
+  /|_____|\ 
+   \_____/
+    ^^ ^^
+`,
+ mush:String.raw`
+    .-----.
+  .' o  O  '.
+ ( O .--. o  )
+  '-|o  o|--'
+    | __ |
+    '----'
+`,
+ fox:String.raw`
+  /\     /\
+ /  '---'  \
+ \  o   o  /
+  '.  Y  .'  /|
+  / '---' \_/ /
+  (_)___(_)__/
+`,
+ thorn:String.raw`
+  \/   ,   \/
+  /\_ /|\ _/\
+     (o o)
+  ><--\_/--><
+    \_| |_/
+`,
+ boat:String.raw`
+      |>
+     /|\
+    / | \
+   /__|__\
+  \_______/
+ ~~ ~~~ ~~~
+`,
+ crab:String.raw`
+  (\/)   (\/)
+   \\ o o //
+   /-------\
+  =|   ^   |=
+  /'-------'\
+ / /       \ \
+`,
+ fish:String.raw`
+     _/|_
+   .'    '.  /|
+  / o   )) \/ |
+  \     )) /\ |
+   '.___.'   \|
+`,
+ book:String.raw`
+  ____  ____
+ /___ \/ ___\
+ | -- || -- |
+ | -- || -- |
+ |____||____|
+      \/
+`,
+ shell:String.raw`
+   .------.
+  /\\ || //\
+ (  \\||//  )
+  \  (oo)  /
+   '-.__.-'
+`,
+ mine:String.raw`
+    /\/\/\
+   /______\
+  / |    | \
+ /  |_|__|  \
+    /====\
+   /======\
+`,
+ anvil:String.raw`
+      ___
+     |___|
+   *   | *
+===========
+  \_____/
+   /___\
+`,
+ rock:String.raw`
+    ______
+   /_____/\
+  | o  o | |
+ [|  __  |/]
+  /______\
+  [_]  [_]
+`,
+ box:String.raw`
+   _________
+  /_______/|
+  |===@===||
+  |   |   |/
+  '-------'
+`,
+ castle:String.raw`
+      |>
+     /_\
+ |~| | | |~|
+ | |_| |_| |
+ |   ___   |
+ |__|   |__|
+`,
+ armor:String.raw`
+    _____
+   /__|__\
+   |=====|
+    \|||/
+  /|__V__|\
+ [_|_____|_]
+`,
+ key:String.raw`
+   __
+  /  \______
+ ( () ____  |
+  \__/   |_|'
+`,
+ bell:String.raw`
+      o
+    /---\
+   |     |
+  /       \
+ '---------'
+     (_)
+`,
+ dragon:String.raw`
+  /\_/\    /|
+ < o o >  /_|
+  \_^_/  /  |
+  /   \_/__/
+ (     )  /)
+  ^^ ^^~~-'
+`,
+ win:String.raw`
+    *   *
+  .-------.
+  |   *   |
+  |===#===|
+  |   |   |
+  '-------'
+`,
+ camp:String.raw`
+   (   )  )
+    ) (  (
+   (  ( ) )
+    \_V__/
+   ==/ \==
+`
+}
+function artBox(key,reverse,caption){
+ const label={cat:'고양이',bread:'갓 구운 빵',bridge:'다리',blob:'말랑이',well:'우물',map:'지도',lamp:'등불',bat:'박쥐',mill:'풍차',owl:'부엉이',mush:'버섯',fox:'여우',thorn:'가시덩굴',boat:'돛단배',crab:'게',fish:'물고기',book:'책',shell:'조개',mine:'광산',anvil:'망치',rock:'바위',box:'상자',castle:'성',armor:'갑옷',key:'열쇠',bell:'종',dragon:'용',win:'보물 상자',camp:'모닥불'}
+ const rows=drawings[key].trimEnd().split(String.fromCharCode(10)).slice(1).map(x=>x.trimEnd())
+ const w=Math.max(...rows.map(x=>x.length))
+ const text=rows.map(row=>row.padEnd(w).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')).join(String.fromCharCode(10))
+ return `<div class="glyphbox${reverse?' beast':''}"><pre role="img" aria-label="${label[key]} 문자 그림">${text}</pre>${caption?`<div class="foename">${caption}</div>`:''}</div>`
+}
+
+const parts=['무기','모자','옷','신발','반지','간식','별 음료','안개탄']
+const icons=['sword','hat','body','boot','ring','pot','pot','spark']
+const gear=[
+ '연습용 목검|민들레 검|장미 가시창|풍차 창|밤나무 지팡이|벌꿀 도끼|참나무 활|나이테 망치|물결 단검|산호 지팡이|진주 삼지창|고래 요술봉|수정 망치|구름 도끼|불씨 장검|태양 지팡이|은하 장궁|유성 대검|시곗바늘 창|새벽의 검',
+ '밀짚모자|종달새 투구|빨강 두건|딸기 베레모|참나무 왕관|고사리 모자|여우 두건|깃털 관|산호 관|물방울 모자|선장 모자|진주 왕관|구름 투구|불꽃 두건|광부 모자|얼음 왕관|초승달 투구|은별 관|혜성 모자|새벽 왕관',
+ '누빈 조끼|단풍 망토|목동 외투|풍차 갑옷|담쟁이 망토|가죽 갑옷|솔잎 로브|고목 갑옷|물비늘 옷|해초 망토|파도 로브|거울 갑옷|구름 외투|불씨 갑옷|수정 망토|용비늘 갑옷|달그림자 옷|은하 갑옷|별빛 로브|새벽 갑옷',
+ '짚신|토끼 신발|산책 구두|바람 장화|이끼 신발|나뭇잎 장화|도토리 구두|여우 신발|갈대 짚신|물갈퀴 신발|해마 장화|물안개 구두|광부 장화|번개 신발|불길 장화|구름 신발|유성 구두|달빛 장화|별무리 신발|새벽 장화',
+ '풀잎 반지|꽃잎 반지|종소리 반지|호박석 반지|버섯 반지|솔방울 반지|숲의 반지|반딧불 반지|소라 반지|거품 반지|은빛 반지|진주 반지|화산석 반지|수정 반지|불씨 반지|용의 반지|별자리 반지|혜성 반지|태엽 반지|새벽 반지'
+]
+const goods=[]
+gear.forEach((row,slot)=>row.split('|').forEach((name,i)=>{
+ const rank=i+1,value=[rank,2*rank,Math.ceil(rank/2),rank,2*rank][slot]
+ const effect=['공격력 +'+value,'최대 체력 +'+value,'받는 피해 −'+value,'방어할 때 체력 +'+value,'기술 공격력 +'+value][slot]
+ goods.push({id:goods.length,name,slot,rank,value,effect,zone:Math.floor(i/4),cost:12+2*i})
+}))
+;['사과 한 쪽','꿀빵','도토리 과자','밤 파이','배 잼 토스트','산호 젤리','호두 타르트','구름 솜사탕','달빛 푸딩','축제 케이크',
+'딸기 별차','숲속 별차','물빛 별차','구름 별차','은하 별차','새싹 안개탄','솔잎 안개탄','파도 안개탄','불꽃 안개탄','별빛 안개탄'].forEach((name,i)=>{
+ const slot=i<10?5:i<15?6:7,zone=slot===5?Math.floor(i/2):i%5
+ const value=slot===5?30+6*i:slot===6?10+10*zone:12+4*zone
+ goods.push({id:100+i,name,slot,zone,value,cost:6+zone*3+(slot-5)*3+(slot===5?i%2:0),effect:slot===5?'체력 '+value+'% 회복':slot===6?'별 2개와 체력 '+value+'% 회복':'안개 전체의 '+value+'% 제거'})
+})
+const owned=(s,id)=>s.bag[id]||0
+const addItem=(s,id,n=1)=>{s.bag[id]=owned(s,id)+n}
+const seen=s=>Object.keys(s.bag).length
+const xp=i=>i===0?100:i===24||i%10===9?80:40
+const total=d=>qlist.slice(0,d).reduce((acc,q)=>acc+xp(q.id),0)
+const level=s=>1+Math.floor(total(s.done)/100)
+const area=s=>Math.min(4,Math.floor(s.done/10))
+const current=s=>qlist[s.run.id]
+const earnings=q=>24+q.region*5+(q.boss?30:0)
+const reward=q=>[0,1,3,2,4][q.id%5]*20+Math.floor(q.id/5)*2+1
+const categories={find:'단서 찾기',order:'순서 맞추기',light:'등불 켜기',weigh:'저울 맞추기',fight:'안개 전투',choice:'마음 선택'}
+const difficulties=['산책','모험','도전']
+function stats(s,eq=s.eq){
+ const j=jobs[s.job],lv=level(s)-1,b=eq.map(id=>goods[id]?.value||0)
+ const hp=j.hp+lv*3+b[1],atk=j.power+Math.floor(lv*1.25)+b[0]
+ return {hp,atk,def:b[2],heal:b[3],power:Math.round(atk*[1.85,2.7,1.65][s.job])+b[4]}
+}
+function bestGear(s){
+ const eq=s.eq.slice()
+ goods.forEach(it=>{if(it.slot<5&&owned(s,it.id)&&it.rank>(goods[eq[it.slot]]?.rank||0))eq[it.slot]=it.id})
+ return eq
+}
+function fresh(job){
+ const s={job,done:0,eq:[0,-1,40,-1,-1],bag:{0:1,40:1,100:3,110:1},coins:32,choices:[],boost:-1,diff:1,run:null}
+ begin(s,0);return s
+}
+function begin(s,id,replay=false,assist=false){
+ const q=qlist[id]
+ const r=s.run={id,phase:'go',msg:'',inputs:[],lights:q.start||'',hint:false,replay,assist}
+ if(q.type==='fight'){
+  const max=Math.round((10+id*.89)*(3.15+q.region*.45+(q.boss?2+q.region*.26:0))*[.75,1,1.18][s.diff])
+  r.fight={max,enemy:max,hp:stats(s).hp,star:1,turn:0,used:false,first:true,dodge:s.boost===1,spent:{},hits:[]}
+ }
+}
+function equip(s,slot,id){
+ if(slot<0||slot>4||!Number.isInteger(slot))return
+ if(id!==-1&&(goods[id]?.slot!==slot||!owned(s,id)))return
+ let old=stats(s).hp;s.eq[slot]=id
+ const f=s.run.fight
+ if(f&&s.run.phase==='go'){
+  const now=stats(s).hp
+  const effective=f.hp+(now-old)-(f.debt||0)
+  f.debt=Math.max(0,1-effective)
+  f.hp=Math.max(1,Math.min(now,effective))
+ }
+}
+function buy(s,id){
+ const it=goods[id]
+ if(!it||it.zone>area(s)||s.coins<it.cost||it.slot<5&&owned(s,id))return false
+ s.coins-=it.cost;addItem(s,id);return true
+}
+function finish(s,txt=''){
+ const r=s.run,q=current(s)
+ if(r.phase!=='go')return
+ r.phase='win';r.msg=txt;r.hint=false
+ if(r.replay){s.coins+=12;return}
+ s.done++
+ if(q.type==='fight')s.boost=-1
+ s.coins+=earnings(q)
+ const prize=reward(q)
+ if(owned(s,prize)){r.refund=goods[prize].cost;s.coins+=r.refund}
+ else addItem(s,prize)
+ if(q.boss)addItem(s,101+q.region*2)
+}
+function decide(s,index){
+ const r=s.run,q=current(s)
+ if(q.type!=='choice'||r.phase!=='go'||!q.outcome[index])return
+ if(!r.replay){s.boost=index;s.choices.push(index)}
+ r.inputs=[index];finish(s,q.outcome[index])
+}
+function flip(str,i){
+ return [...str].map((n,j)=>Math.abs(i-j)<=1?(n==='1'?'0':'1'):n).join('')
+}
+function resetPuzzle(s){s.run.msg='';s.run.inputs=[];s.run.lights=current(s).start||''}
+function puzzle(s,i){
+ const r=s.run,q=current(s)
+ if(r.phase!=='go'||q.survey&&r.clues?.length!==3)return
+ r.msg=''
+ if(q.type==='light'){
+  if(i<0||i>=r.lights.length)return
+  r.lights=flip(r.lights,i)
+  if(r.lights===q.answer)finish(s)
+ }else if(q.type==='weigh'){
+  if(!q.options[i])return
+  r.inputs=r.inputs.includes(i)?r.inputs.filter(n=>n!==i):[...r.inputs,i]
+  const sum=r.inputs.reduce((v,k)=>v+Number(q.options[k]),0)
+  if(sum===q.answer)finish(s)
+  else if(sum>q.answer)r.msg='조금 무거워요. 고른 돌을 다시 누르면 뺄 수 있어요.'
+ }else if(q.type==='find'||q.type==='order'){
+  if(!q.options[i])return
+  if(i===+q.answer[r.inputs.length]){
+   r.inputs.push(i)
+   if(r.inputs.length===q.answer.length)finish(s)
+  }else r.msg=q.type==='find'?'단서를 다시 읽고 다른 답을 골라 봐요.':'아직 그 차례가 아니에요. 맞힌 부분은 그대로예요.'
+ }
+}
+function intent(s){
+ const q=current(s),f=s.run.fight
+ const move=q.pattern[f.turn%q.pattern.length]
+ const atk=(7+q.id*.51)*[.61,1,1.29][s.diff]*(s.run.assist?.23:1)
+ const hit=move==='h'||move==='n'?Math.max(1,Math.round(atk*(move==='h'?1.85:1))-stats(s).def):0
+ const text={n:'공격',h:'강한 공격',g:'웅크리기 · 피해 절반',r:'안개 회복',w:'한 턴 쉬기'}[move]
+ return {move,hit,text:text+(hit?' '+hit:move==='r'?' +'+Math.ceil(f.max*.09):'')}
+}
+function powerOf(s,cmd){
+ const f=s.run.fight,m=stats(s),guard=intent(s).move==='g'
+ const bonus=s.boost===0&&f.first?2:1
+ return cmd==='guard'?0:Math.ceil((cmd==='skill'?m.power:m.atk)*(guard?.5:1)*bonus*(s.run.assist?1.6:1))
+}
+function restoreSpent(s){
+ const f=s.run.fight
+ if(f){for(const [id,n] of Object.entries(f.spent))addItem(s,+id,n);f.spent={}}
+}
+function repeatFight(s,assist=s.run.assist){
+ const r=s.run;if(r.phase==='win'||!r.fight)return
+ restoreSpent(s);begin(s,r.id,r.replay,assist)
+}
+function battle(s,cmd){
+ const r=s.run,q=current(s),f=r.fight
+ if(r.phase!=='go'||!f||!['hit','skill','guard'].includes(cmd))return
+ if(cmd==='skill'&&f.star<2)return
+ const st=stats(s),a=intent(s),guard=cmd==='guard',special=cmd==='skill'
+ const dmg=powerOf(s,cmd)
+ const log=[]
+ if(!guard){f.first=false;f.enemy=Math.max(0,f.enemy-dmg);log.push((special?jobs[s.job].skill:'공격')+' −'+dmg)}
+ else log.push('방어')
+ f.star=special?0:Math.min(2,f.star+1)
+ if(f.enemy===0){finish(s);return}
+ let incoming=a.hit
+ if(guard)incoming=Math.floor(incoming*.2)
+ if(special&&s.job===0)incoming=0
+ if(f.dodge&&incoming){incoming=0;f.dodge=false;log.push('피하기!')}
+ if(incoming)log.push('내 체력 −'+incoming)
+ else if(a.hit)log.push('막았어요!')
+ if(a.move==='r'){
+  const h=Math.min(Math.ceil(f.max*.09),f.max-f.enemy)
+  f.enemy+=h;log.push('안개 +'+h)
+ }
+ const h=(special&&s.job===2?Math.ceil(st.hp*.34):guard?st.heal:0)+(s.boost===2?Math.ceil(st.hp*.08):0)
+ const healed=Math.min(st.hp-f.hp,h)
+ if(healed)log.push('회복 +'+healed)
+ f.hp=Math.max(0,f.hp+healed-incoming)
+ f.turn++;f.used=false;r.msg=log.join('  ·  ');f.hits=[dmg,incoming]
+ if(f.hp===0){r.phase='lost';restoreSpent(s)}
+}
+function useItem(s,id){
+ const r=s.run,f=r.fight,it=goods[id]
+ if(!f||f.used||r.phase!=='go'||!owned(s,id)||!it||it.slot<5)return false
+ const st=stats(s)
+ if(it.slot!==7&&f.hp===st.hp&&(it.slot===5||f.star===2))return false
+ f.used=true
+ f.spent[id]=(f.spent[id]||0)+1;addItem(s,id,-1)
+ r.msg=it.name+' 사용 · '+it.effect
+ if(it.slot===7){
+  f.enemy=Math.max(0,f.enemy-Math.ceil(f.max*it.value/100))
+  if(!f.enemy)finish(s)
+ }else{
+  if(it.slot===6)f.star=2
+  f.hp=Math.min(st.hp,f.hp+Math.ceil(st.hp*it.value/100))
+ }
+ return true
+}
+function ending(s){
+ const counts=paths.map((_,i)=>s.choices.filter(n=>n===i).length)
+ const p=s.choices.slice().reverse().find(n=>counts[n]===Math.max(...counts))??0
+ return [
+ ['하늘을 나는 행진','“이번엔 내가 앞장설래!” 루루가 날개를 폈어요. 모리는 내 어깨에 올라탔고, 마을의 양들이 행진 맨 앞에서 깡충깡충 뛰었어요.'],
+ ['작은 소리 발명회','루루와 나는 손잡이를 돌리면 소리가 작아지는 종을 만들었어요. 모리의 앞발 딱 한 뼘 크기예요. 첫 손님은 잠꾸러기 돌멩이였어요.'],
+ ['이불 속 작은 축제','마을 사람들이 광장에 푹신한 이불을 폈어요. 모리는 가르랑거리고 루루는 내 옆에서 다섯 종소리를 듣다가 새근새근 잠이 들었어요.']
+ ][p]
+}
+
+// Each investigation reveals observations before the answer choices.
+function caseFile(no,task,sites,clues,choices,question,hint){
+ const q=qlist[no-1]
+ q.survey={task,sites:sites.split('|'),clues:clues.split('|')}
+ q.options=choices.split('|');q.task=question;q.hint=hint
+}
+caseFile(6,'세 곳을 조사해서 지도에 쓸 재료를 찾아요.',
+ '부엌|빵 선반|벽난로',
+ '소금으로 그은 선은 빗물에 녹아 사라졌어요.|설탕으로 쓴 글은 빵과 같은 색이라 안 보여요.|숯으로 그린 까만 고양이는 물을 뿌려도 남아 있어요.',
+ '소금|설탕|숯','젖어도 글씨가 남았던 재료는 무엇일까요?','벽난로에 남은 검은 조각을 살펴봐요.')
+caseFile(16,'세 갈래 길에서 보리와 여우의 흔적을 찾아요.',
+ '왼쪽 길|가운데 길|오른쪽 길',
+ '작은 깃털 옆에 다람쥐가 도토리를 묻고 있어요.|여우 발자국은 있지만 옆에는 꽃잎만 쌓였어요.|여우 발자국 한가운데에 초록 깃털이 꽂혀 있어요.',
+ '왼쪽 길|가운데 길|오른쪽 길','보리와 여우가 모두 지나간 길은 어디일까요?','깃털은 보리가, 발자국은 여우가 남겼어요. 두 흔적이 겹친 곳을 골라요.')
+caseFile(26,'비늘 세 조각을 살펴보고 숨은 글자를 찾아요.',
+ '머리 비늘|몸통 비늘|꼬리 비늘',
+ '머리에는 ‘문’이 새겨져 있어요.|몸통에는 ‘은’이 보여요.|꼬리에는 ‘숨’이 있어요. “거울 속에선 꼬리가 먼저야!”',
+ '숨은 문|문은 숨|은빛 문','꼬리부터 머리까지 글자를 차례로 읽어 봐요.','꼬리, 몸통, 머리 순서로 한 글자씩 읽어요.')
+qlist[25].intro='해파리 등대의 빛을 받은 물고기가 몸을 뒤집어요. 유리 비늘마다 글자가 하나씩 숨어 있어요.'
+caseFile(38,'세 상자를 흔들어 귀마개 속에 넣을 재료를 찾아요.',
+ '나무 상자|유리 상자|쇠 상자',
+ '포슬포슬한 흰 뭉치가 가득해요. 흔들어도 조용해요.|동그란 구슬이 데굴데굴, 딱딱! 소리를 내요.|얇은 쇳조각들이 서로 부딪치며 쨍쨍 울려요.',
+ '나무 상자|유리 상자|쇠 상자','부드럽고 소리가 나지 않는 양털이 든 상자는요?','조용하고 폭신한 상자를 찾아요.')
+caseFile(44,'세 열쇠를 꺼내 색깔과 이의 개수를 확인해요.',
+ '해 열쇠|달 열쇠|별 열쇠',
+ '해 열쇠는 금색이에요. 이가 세 개예요.|달 열쇠는 은색이에요. 이가 세 개예요.|별 열쇠는 은색이에요. 이가 두 개예요.',
+ '해 열쇠|달 열쇠|별 열쇠','은색이고 이가 세 개인 열쇠는요?','달빛을 닮은 열쇠를 자세히 살펴봐요.')
+const trailActions=[
+ ['방패로 빗방울을 막고','지팡이 끝에 불을 켜고','종이를 살살 말리며'],
+ ['검으로 긴 풀을 젖히고','바람으로 낙엽을 날리고','풀잎에 맺힌 이슬을 걷으며'],
+ ['방패에 빛을 반사해','작은 빛을 띄워','물고기를 안심시키며'],
+ ['두 팔로 상자를 들고','상자를 공중에 띄워','천을 깔고 조심스럽게'],
+ ['갑옷에 열쇠를 비춰','마법으로 열쇠를 키워','손수건으로 열쇠를 닦아']
+]
+function inspect(s,i){
+ const r=s.run,q=current(s)
+ if(!q.survey?.sites[i]||r.phase!=='go')return
+ if(!r.clues)r.clues=[]
+ if(!r.clues.includes(i))r.clues.push(i)
+ r.msg=''
+}
+function detective(s){
+ const r=s.run,q=current(s),sc=q.survey,clues=r.clues||[]
+ if(!sc)return ''
+ const before=clues.length<3
+ const actions=sc.sites.map((name,i)=>btn('inspect:'+i,(clues.includes(i)?'✓ ':'')+name,'action '+(clues.includes(i)?'got':''),clues.includes(i)?'disabled':'')).join('')
+ const notes=clues.map(i=>`<li><strong>${sc.sites[i]}</strong> ${sc.clues[i]}</li>`).join('')
+ return `<div class="survey">${before?`<div class="row mission"><strong>${sc.task}</strong><span class="score pic">${clues.length} / 3</span></div>
+ <p class="approach">${jobs[s.job].name} · ${trailActions[q.region][s.job]} 조사해요.</p>
+ <div class="options find">${actions}</div>`:''}
+ ${notes?`<ul class="notes">${notes}</ul>`:''}</div>`
+}
+
+const root=document.getElementById('bell-quest')
+const screen=root.querySelector('.surface')
+const say=msg=>{root.querySelector('.srnote').textContent=msg}
+const pad=n=>String(n).padStart(2,'0')
+function btn(cmd,label,cl='action',more=''){
+ return `<button type="button" class="${cl}" data-do="${cmd}" ${more}>${label}</button>`
+}
+function tool(cmd,t,label){return btn(cmd,icon(t,20),'square',`aria-label="${label}" title="${label}"`)}
+function controls(){return `<div class="toolset">${tool('sound',cfg.sound?'on':'off',cfg.sound?'효과음 끄기':'효과음 켜기')}${tool('help','help','놀이 방법과 설정')}</div>`}
+function human(j,cl=''){return `<canvas class="${cl}" data-hero="${j}" width="40" height="36" aria-hidden="true"></canvas>`}
+function sparkles(){
+ return [[13,32,12],[31,14,11],[72,23,12],[84,56,15],[19,56,18],[63,62,13]].map(([x,y,s],i)=>`<span class="shiny" aria-hidden="true" style="left:${x}%;top:${y}%;animation-delay:-${i*.45}s">${icon('spark',s)}</span>`).join('')
+}
+function homeView(){
+ const saved=cfg.slots[cfg.sel]
+ return `<div class="sky">
+ <canvas class="landscape" data-land="0" data-cover aria-hidden="true"></canvas>
+ ${sparkles()}
+ <div class="titlebox"><canvas class="logo" aria-hidden="true"></canvas>
+ <h1 class="ribbon"><span class="srnote">별빛 원정대 </span>${icon('spark',14)}사라진 다섯 종소리${icon('spark',14)}</h1></div>
+ ${controls()}
+ </div>
+ <section class="lobby" aria-label="직업 선택">
+ <h2 class="ornate">${icon('spark',16)}직업을 골라 주세요${icon('spark',16)}</h2>
+ <div class="roles">${jobs.map((j,i)=>btn('pick:'+i,`<span class="portrait">
+ <canvas class="mist" data-mist="${i}" aria-hidden="true"></canvas>${human(i,'portraithero')}
+ </span><span class="class">${j.name}</span><span class="desc">${cfg.slots[i]?'Lv.'+level(cfg.slots[i])+'  ·  '+cfg.slots[i].done+'/50 완료':j.line}</span>
+ <span class="chosen">${icon('check',14)}</span>`,'role',`aria-pressed="${cfg.sel===i}"`)).join('')}</div>
+ ${btn('start',(saved?'이어하기':'모험 시작')+icon('arrow',20),'primary start')}
+ </section>`
+}
+function decorate(){
+ for(let n of screen.querySelectorAll('canvas')){
+  if(n.dataset.land)paintLand(n,+n.dataset.land,n.hasAttribute('data-cover'))
+  if(n.dataset.mist)cardArt(n,+n.dataset.mist)
+  if(n.dataset.hero)hero(n,+n.dataset.hero)
+  if(n.classList.contains('logo'))logo(n)
+  if(n.dataset.glyph)drawIcon(n)
+  if(n.dataset.foe)foeArt(n,n.dataset.foe)
+ }
+}
+
+function bar(val,max,style,label){
+ return `<span class="track ${style}" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${val}"><span style="width:${100*val/max}%"></span></span>`
+}
+function hud(s){
+ const r=s.run,st=stats(s),f=r.fight,hp=f&&(r.phase==='go'||r.phase==='lost')?f.hp:st.hp
+ const xpNow=s.done===50?100:total(s.done)%100
+ return `<header class="hud">
+ <div class="who">${human(s.job,'tinyhero')}<div><div class="pic">${jobs[s.job].name} <span class="gold">Lv.${level(s)}</span></div>
+ <div class="xp">${bar(xpNow,100,'exp','경험치')}<small>${s.done===50?'최고':xpNow+'/100'}</small></div></div></div>
+ <div class="life"><div class="numbers">${icon('heart')}<span class="pic">${hp} / ${st.hp}</span></div>${bar(hp,st.hp,'hp','내 체력')}</div>
+ <span class="counter pic" aria-label="종 ${Math.floor(s.done/10)}개">${icon('bell',22)}${Math.floor(s.done/10)}/5</span>
+ <span class="counter pic" aria-label="금화 ${s.coins}개">${icon('coin',21)}${s.coins}</span>
+ <div class="toolset">${tool('help','help','놀이 방법과 설정')}${tool('home','home','직업 선택으로 돌아가기')}</div>
+ </header>`
+}
+function scene(s,end=false){
+ const r=s.run,q=current(s),f=r.fight,won=r.phase==='win'
+ const combat=f&&r.phase==='go'&&!end
+ return `<div class="scene ${combat?'duel':''}">
+ <canvas class="landscape" data-land="${end?0:q.region}" aria-hidden="true"></canvas>
+ ${won||end?sparkles():''}
+ <span class="location pic">${icon('map',18)}${end?'새벽 축제':(q.region+1)+'장 · '+lands[q.region]}</span>
+ <div class="player">${human(s.job,'walker')}</div>
+ ${artBox(end?'dragon':won?q.boss?'bell':'win':r.phase==='lost'?'camp':q.art,!!combat,combat?q.enemy:'')}
+ ${combat&&f.hits[0]&&flash?`<span class="floatnum pic" aria-hidden="true">−${f.hits[0]}</span>`:''}
+ </div>`
+}
+function nav(s){
+ return `<nav class="foot" aria-label="모험 메뉴">
+ ${btn('bag',icon('bag',23)+'가방','tabbtn')}
+ ${btn('shop',icon('shop',23)+'상점','tabbtn')}
+ ${btn('journal',icon('book',21)+'모험 일지','tabbtn')}
+ ${btn('sound',icon(cfg.sound?'on':'off',20)+(cfg.sound?'효과음 켜짐':'효과음 꺼짐'),'tabbtn soundtext',`aria-pressed="${cfg.sound}"`)}
+ </nav>`
+}
+function heading(s){
+ const r=s.run,q=current(s)
+ return `<div class="row toptext"><span class="qnum pic">${r.replay?'다시':'퀘스트'} ${pad(q.id+1)}</span><h2 class="pic">${q.title}</h2>
+ ${btn('hint',icon('bulb',18)+(r.hint?'접기':'힌트'),'minor hintbtn',`aria-expanded="${r.hint}"`)}</div>`
+}
+function hintBlock(s){
+ const q=current(s),r=s.run
+ return !r.hint?'':`<div class="clue"><strong>모리의 힌트</strong> ${q.hint}${q.type==='light'?' 처음 모양에서 시작해요.':''}</div>`
+}
+function puzzleView(s){
+ const r=s.run,q=current(s),a=r.inputs
+ if(q.survey&&r.clues?.length!==3)return `<section class="message">${heading(s)}<p class="story">${q.intro}</p>${hintBlock(s)}${detective(s)}</section>`
+ let extra='',actions='',num=3,task=q.task
+ if(q.type==='light'){
+  num=r.lights.length
+  extra=btn('undo','처음 모양','minor')
+  actions=[...r.lights].map((it,i)=>btn('pickq:'+i,icon('bulb',22)+'<span>'+(i+1)+'번 '+(it==='1'?'켜짐':'꺼짐')+'</span>','action lantern '+(it==='1'?'lit':''),`aria-pressed="${it==='1'}"`)).join('')
+ }else{
+  num=q.options.length
+  const type=q.type
+  if(type==='weigh'){
+   const sum=a.reduce((v,x)=>v+Number(q.options[x]),0)
+   extra=`<span class="score pic">${sum} / ${q.answer}</span>`
+  }
+  if(type==='order')extra=`<span class="score pic">${a.length} / ${q.answer.length}</span>`
+  actions=q.options.map((text,i)=>{
+   const got=a.includes(i),ord=type==='order',weight=type==='weigh'
+   const prefix=weight?'':ord&&got?`<span class="index">${a.indexOf(i)+1}번째</span>`:type==='choice'?`<span class="virtue">${paths[i]}</span>`:`<span class="index pic">${i+1}</span>`
+   return btn('pickq:'+i,prefix+(weight?(got?'✓ ':'')+text+' 돌':text),'action '+(got?'got ':'')+(type==='choice'?'motive':''),got&&ord?'disabled':weight?`aria-pressed="${got}"`:'')
+  }).join('')
+ }
+ return `<section class="message">
+ ${heading(s)}
+ ${q.survey?detective(s):`<p class="story">${q.intro}</p>`}
+ ${hintBlock(s)}
+ <div class="row mission"><strong>${task}</strong>${extra}</div>
+ <div class="options count${num} ${q.type}">${actions}</div>
+ ${r.msg?`<p class="response">${r.msg}</p>`:''}
+ </section>`
+}
+function combatView(s){
+ const q=current(s),r=s.run,f=r.fight,j=jobs[s.job],st=stats(s),a=intent(s)
+ const training=q.id===3&&f.turn<2
+ const note=training?(f.star<2?'기본 공격으로 별을 하나 더 모아요.':'별이 다 찼어요! '+j.skill+' 기술을 써 보세요.'):''
+ const stars=[0,1].map(i=>`<span class="${f.star>i?'':'empty'}">${icon('star',21)}</span>`).join('')
+ const gearBonus=r.assist?'모리와 함께 · 공격이 강해지고 피해가 줄어요.':s.boost!==-1&&((s.boost===0&&f.first)||(s.boost===1&&f.dodge)||s.boost===2)?boons[s.boost]:''
+ return `<section class="message battle">
+ ${heading(s)}
+ <p class="story">${f.turn===0&&!r.msg?q.intro:r.msg||q.intro}</p>
+ ${hintBlock(s)}
+ <div class="fightrow">
+ <div class="fog"><span>안개 ${f.enemy} / ${f.max}</span>${bar(f.enemy,f.max,'fogbar','남은 안개')}</div>
+ <div class="nextmove ${a.move==='h'?'danger':''}">상대 행동 · ${a.text}${f.dodge&&a.hit?' (피하기)':''}</div>
+ <span class="stars" aria-label="별 ${f.star}개">${stars}</span></div>
+ ${note||gearBonus?`<div class="battleTip">${note} ${gearBonus}</div>`:''}
+ <div class="options battleactions">
+ ${btn('hit',`<span>${icon('sword')}${j.basic}</span><small>공격 ${powerOf(s,'hit')} · 별 +1</small>`,'action strike')}
+ ${btn('skill',`<span>${icon('star')}${j.skill}</span><small>${f.star<2?'별 2개 필요':'공격 '+powerOf(s,'skill')+[' · 막기','',' · 회복 '+Math.ceil(st.hp*.34)][s.job]}</small>`,'action special',f.star<2?'disabled':'')}
+ ${btn('guard',`<span>${icon('shield')}방어</span><small>피해 80%↓ · 별 +1${st.heal?' · 회복 '+st.heal:''}</small>`,'action')}
+ </div>
+ </section>`
+}
+function itemSymbol(id,size=26){return icon(icons[goods[id].slot],size)}
+function resultView(s){
+ const q=current(s),r=s.run,jump=level(s)>level({done:s.done-1})
+ const it=goods[reward(q)],equipped=s.eq.includes(it.id)
+ const next=q.id===49?'축제 보러 가기':q.boss?'다음 지역으로':'다음 퀘스트'
+ return `<section class="message won">
+ <div class="reveal pic">${icon('spark',24)}${q.boss?bells[q.region]+' 종을 되찾았어요!':'퀘스트 완료!'}${icon('spark',24)}</div>
+ <p class="story">${r.msg?r.msg+' ':''}${q.end}</p>
+ ${q.type==='choice'&&!r.replay?`<p class="battleTip">${paths[s.boost]}의 힘 · ${boons[s.boost]}</p>`:''}
+ <div class="prize">
+ <span>${icon('coin',19)}+${r.replay?12:earnings(q)}</span>
+ ${r.refund?`<span>미리 산 장비 값 +${r.refund}</span>`:''}
+ ${r.replay?'':`<span>경험치 +${xp(q.id)}</span>${jump?`<span class="levelup pic">Lv.${level(s)} 달성!</span>`:''}
+ ${q.boss?`<span>${icon('pot')}${goods[101+q.region*2].name}</span>`:''}`}
+ </div>
+ <div class="rewardrow">
+ ${r.replay?'':`<div class="itemgain">${itemSymbol(it.id)}<div>${it.name}<small>${it.effect}</small></div>
+ ${btn('wear:'+it.id,equipped?'착용 중':'착용하기','minor take',equipped?'disabled':'')}</div>`}
+ ${btn('next',(r.replay?'일지로 돌아가기':next)+icon('arrow',16),'primary')}
+ </div>
+ </section>`
+}
+function defeat(s){
+ return `<section class="message lost"><h2 class="pic">모닥불 옆에서 잠깐 쉬어요</h2>
+ <p class="story">모리가 간식을 챙겨 왔어요. 이번 전투에 쓴 물건은 가방으로 돌아갔어요. 모리와 함께하면 더 쉽게 이길 수 있어요.</p>
+ <div class="options two">${btn('assist','모리와 다시 도전','primary')}${btn('retry','혼자 다시 도전')}</div></section>`
+}
+function festival(s){
+ const [title,story]=ending(s)
+ return `<section class="message won">
+ <div class="reveal pic">${icon('bell',26)}${title}${icon('bell',26)}</div>
+ <p class="story">${story}</p>
+ <div class="prize"><span>퀘스트 50 / 50</span><span>아이템 도감 ${seen(s)} / 120</span><span>Lv.24 ${jobs[s.job].name}</span></div>
+ <div class="options two">${btn('journal','다시 놀기','primary')}${btn('home','직업 선택')}</div>
+ </section>`
+}
+function mainView(s){
+ const r=s.run,end=r.phase==='end'
+ return hud(s)+scene(s,end)+(end?festival(s):r.phase==='win'?resultView(s):r.phase==='lost'?defeat(s):r.fight?combatView(s):puzzleView(s))+nav(s)
+}
+
+function panelShell(title,ico,content,note=''){
+ return `<section class="panel">
+ <header class="paneltop row">${icon(ico,28)}<h2 class="pic">${title}</h2>${note}
+ ${btn('close','닫기 ×','minor back')}</header>
+ <div class="panelbody">${content}</div>
+ </section>`
+}
+function pager(idx,max,form,label){
+ return `<div class="pager row">${btn(form+':'+(idx-1),'‹','square',`aria-label="이전" ${idx?'':'disabled'}`)}
+ <span class="pic">${label}</span>
+ ${btn(form+':'+(idx+1),'›','square',`aria-label="다음" ${idx<max?'':'disabled'}`)}</div>`
+}
+function tabs(s,store){
+ return `<div class="categories">${['무기','모자','옷','신발','반지','소모품'].map((label,i)=>
+ btn('cat:'+i,icon(icons[i],19)+label,'minor '+(cat===i?'active':''),`aria-pressed="${cat===i}"`)).join('')}</div>`
+}
+function statusLine(s){
+ const t=stats(s),better=bestGear(s).some((it,k)=>it!==s.eq[k])
+ return `<div class="statusline row">${human(s.job,'tinyhero')}<div><h3 class="pic">Lv.${level(s)} ${jobs[s.job].name}</h3>
+ <div class="statusdata">${icon('sword',16)} 공격 ${t.atk}　${icon('shield',16)} 방어 ${t.def}　${icon('heart',16)} 체력 ${t.hp}</div>
+ </div>${btn('quick',better?'좋은 장비 한 번에 착용':'최고 장비 착용 중','minor take',better?'':'disabled')}</div>`
+}
+function itemLine(s,it,store){
+ const id=it.id,n=owned(s,id),slot=it.slot,gear=slot<5,worn=s.eq.includes(id)
+ const other=goods[s.eq[slot]]
+ const r=s.run,f=r.fight,empty=!n,has=gear&&n>0,afford=it.cost<=s.coins,locked=store&&it.zone>area(s)
+ let info=it.effect,control='',flag=''
+ if(gear&&!worn){
+  const diff=it.value-(other?.value||0)
+  if(diff!==0)flag=` <span class="${diff>0?'better':'worse'}">${diff>0?'▲':'▼'}${Math.abs(diff)}</span>`
+ }
+ if(store){
+  if(locked)control=`<span class="tone">${it.zone+1}장에 열림</span>`
+  else if(has)control=`<span class="better">${worn?'착용 중':'보유 중'}</span>`
+  else if(!afford)control=`<span class="tone">${it.cost-s.coins}개 부족</span>`
+  else control=btn('buy:'+id,icon('coin',17)+it.cost+' 구매','minor',`aria-label="${it.name} 금화 ${it.cost}개로 구매"`)
+ }else if(gear)control=btn((worn?'remove:':'wear:')+id,worn?'벗기':'착용','minor '+(worn?'':'take'),`aria-label="${it.name} ${worn?'벗기':'착용'}"`)
+ else{
+  const playable=f&&r.phase==='go',can=playable&&!empty&&!f.used&&(slot===7||f.hp<stats(s).hp||slot===6&&f.star<2)
+  control=btn('use:'+id,!playable?'전투용':f.used?'다음 턴':can?'사용':'가득 참','minor '+(can?'take':''),`aria-label="${it.name} 사용" ${can?'':'disabled'}`)
+ }
+ return `<div class="itemline row ${worn?'equipped':''}">${itemSymbol(id)}
+ <div class="itdata"><strong>${worn?'<span class="better">착용 중 </span>':''}${it.name}${gear?'':' ×'+n}</strong>
+ <small>${info}${flag}</small></div>${control}</div>`
+}
+function inventory(s,store=false){
+ const items=goods.filter(it=>Math.min(5,it.slot)===cat&&(store?it.zone===sub:owned(s,it.id)>0))
+ if(!store)items.sort((a,b)=>cat===5?a.id-b.id:b.rank-a.rank)
+ const per=4,maxPg=Math.max(0,Math.ceil(items.length/per)-1)
+ pg=Math.min(pg,maxPg)
+ const chapter=store?pager(sub,4,'place',`${sub+1}장 · ${lands[sub]}`):statusLine(s)
+ const currentItem=goods[s.eq[cat]]
+ const tip=cat===5?(store?'소모품은 전투에서만 쓸 수 있어요.':'전투 중 한 턴에 한 번, 공격 전에 쓸 수 있어요.'):currentItem?
+ `지금 착용한 ${parts[cat]} · <strong>${currentItem.name}</strong> (${currentItem.effect})`:
+ parts[cat]+' 자리 · 아직 비어 있어요'
+ return panelShell(store?'상점':'가방',store?'shop':'bag',`
+ ${chapter}
+ ${tabs(s,store)}
+ <div class="details row"><span>${tip}</span>${!store&&cat===5&&s.run.fight&&s.run.phase==='go'?`<span>체력 ${s.run.fight.hp}/${stats(s).hp}</span>`:''}</div>
+ <div class="items">${items.slice(per*pg,per*pg+per).map(i=>itemLine(s,i,store)).join('')||'<div class="emptybag">아직 가진 물건이 없어요. 퀘스트를 깨거나 상점에서 살 수 있어요.</div>'}</div>
+ ${maxPg?pager(pg,maxPg,'turn',(pg+1)+' / '+(maxPg+1)):''}
+ <div class="lowrow row"><span class="collection">도감 ${seen(s)} / 120</span>
+ ${btn(store?'tobag':'toshop',icon(store?'bag':'shop')+(store?'가방 보기':'상점 보기'),'minor')}
+ </div>
+ ${notice?`<div role="status" class="feedback">${notice}</div>`:''}`,
+ `<span class="counter pic">${icon('coin')}${s.coins}</span>`)
+}
+function journal(s){
+ const region=sub,list=qlist.slice(region*10,region*10+10)
+ if(selected!==-1){
+  const q=qlist[selected],i=qlist.filter(x=>x.type==='choice'&&x.id<q.id).length
+  return panelShell('모험 일지','book',`<div class="entry">
+   <div class="row">${btn('entries','‹ 목록','minor')}<span class="gold">${q.region+1}장 · ${lands[q.region]}　${categories[q.type]}</span></div>
+   <h3 class="pic">${pad(q.id+1)}. ${q.title}</h3>
+   <p class="story">${q.intro}</p>
+   ${q.type==='choice'?`<div class="clue">내 선택 · ${q.options[s.choices[i]]}<br>${q.outcome[s.choices[i]]}</div>`:''}
+   <p class="story">${q.end}</p>
+   <div class="details row">${itemSymbol(reward(q))}${goods[reward(q)].name}　경험치 +${xp(q.id)}</div>
+   ${s.done===50&&s.run.phase==='end'?`<p class="story">다시 놀면 금화 12개를 받아요. 처음 고른 마음과 결말은 그대로예요.</p>${btn('replay:'+q.id,'다시 놀기','primary')}`:''}
+   </div>`)
+ }
+ return panelShell('모험 일지','book',`
+ <div class="bells">${bells.map((name,i)=>btn('place:'+i,`<span class="${s.done>=(i+1)*10?'':'dimmed'}">${icon('bell',23)}</span>${name}`,'minor '+(i===region?'active':''),`aria-pressed="${i===region}" aria-label="${i+1}장 ${name} 종 ${s.done>=(i+1)*10?'찾음':'찾는 중'}"`)).join('')}</div>
+ <div class="chaphead row"><h3 class="pic">${region+1}장 · ${lands[region]}</h3><span class="tone">${Math.min(10,Math.max(0,s.done-region*10))} / 10 완료</span></div>
+ <div class="entries">${list.map(q=>{
+ const done=q.id<s.done,now=q.id===s.run.id&&s.run.phase==='go'
+ return btn(done?'entry:'+q.id:'close',`<span class="num pic">${pad(q.id+1)}</span><span>${q.title}</span><span class="flag">${done?'완료':now?'진행 중':'잠김'}</span>`,'minor questrow '+(now?'active':done?'cleared':''),!now&&!done?'disabled':'')
+ }).join('')}</div>
+ <p class="logtip">${s.run.phase==='end'?'완료한 이야기를 골라 다시 놀 수 있어요.':s.run.replay?'다시 노는 중이에요. 원래 기록은 그대로예요.':'완료한 이야기를 누르면 모험을 다시 읽을 수 있어요.'}</p>
+ ${s.run.replay&&s.run.phase!=='end'?btn('toend','축제로 돌아가기','minor'):''}`,`<span class="counter pic">${s.done} / 50</span>`)
+}
+function settings(active){
+ const s=active||cfg.slots[cfg.sel],diff=s?.diff??cfg.pref??1
+ const name=jobs[cfg.sel].name
+ if(page==='confirm'){
+  return panelShell('처음부터 시작할까요?','help',`<p class="story">${name}의 레벨과 가방, 퀘스트 기록이 모두 사라져요. 다른 직업의 기록은 그대로 남아요.</p><div class="options two">${btn('help','기록 지키기','primary')}${btn('erase','지우고 새로 시작')}</div>`)
+ }
+ if(page==='difficulty'){
+  return panelShell('난이도 바꾸기','shield',`<p class="story">이 전투를 ‘${difficulties[retryDiff]}’ 난이도로 처음부터 다시 해요. 사용한 물건은 돌려받아요.</p><div class="options two">${btn('apply','바꾸기','primary')}${btn('help','그대로 두기')}</div>`)
+ }
+ return panelShell('놀이 방법과 설정','help',`
+ <div class="guide">
+ <h3 class="pic">${icon('bell',21)} 다섯 종의 소리를 되찾아요</h3>
+ <p>모리와 함께 5개 지역을 여행해요. 노란 글을 읽고 답을 눌러요. 시간이 넉넉하니 천천히 골라도 돼요. 막히면 <b>힌트</b>를 눌러요.</p>
+ <h3 class="pic">${icon('sword',21)} 전투는 한 턴씩</h3>
+ <p>상대가 할 행동을 보고 골라요. 공격하거나 방어하면 별이 하나씩 차요. 별 두 개로 기술을 써서 안개를 0으로 만들어요.</p>
+ <div class="clue">${name}의 ${jobs[cfg.sel].skill} · ${jobs[cfg.sel].special}</div>
+ <p><b>가방</b>에서 장비를 바꾸고, 전투 중에는 한 턴에 한 번 소모품도 써요. 장비는 어느 직업이든 입을 수 있어요.</p>
+ <h3 class="pic">전투 난이도</h3>
+ <div class="options diff">${difficulties.map((d,i)=>btn('diff:'+i,d,'minor '+(diff===i?'active':''),`aria-pressed="${diff===i}"`)).join('')}</div>
+ <p class="tone">산책은 안개가 약해요. 모험은 보통, 도전은 강해요. 언제든 바꿀 수 있어요.</p>
+ <div class="lowrow row">${btn('sound',icon(cfg.sound?'on':'off')+(cfg.sound?'효과음 켜짐':'효과음 꺼짐'),'minor')}
+ ${s?btn('confirm',name+' 기록 지우기','minor reset'):''}</div>
+ <p class="tone">${widget?'이 대화에 직업별 진행 상황을 자동으로 기록해요.':local?'이 브라우저에 직업별로 자동 저장해요. 브라우저 데이터를 지우면 기록도 사라져요.':'이 창에서는 자동 저장을 쓸 수 없어요. 창을 닫으면 기록이 사라져요.'}</p></div>`)
+}
+function panels(s){
+ if(['help','confirm','difficulty'].includes(page))return settings(s)
+ if(page==='journal')return journal(s)
+ return inventory(s,page==='shop')
+}
+function panelAction(s,k,v){
+ notice=''
+ const slot=s||cfg.slots[cfg.sel]
+ if(k==='place'){sub=v;pg=0}
+ else if(k==='cat'){cat=v;pg=0}
+ else if(k==='turn')pg=v
+ else if(k==='entry')selected=v
+ else if(k==='entries')selected=-1
+ else if(k==='tobag'||k==='toshop'){page=k==='tobag'?'bag':'shop';sub=area(s);pg=0}
+ else if(k==='quick'){
+  bestGear(s).forEach((id,i)=>equip(s,i,id))
+  notice='가진 장비 중 가장 좋은 걸로 갈아입었어요.'
+ }
+ else if(k==='remove'){
+  equip(s,goods[v].slot,-1);notice=goods[v].name+' 착용 해제'
+ }
+ else if(k==='buy'){
+  if(buy(s,v))notice=goods[v].name+' 구매 완료 · 가방에 넣었어요.'
+ }
+ else if(k==='use'){if(useItem(s,v))switchPage()}
+ else if(k==='diff'){
+  if(slot&&slot.run.fight&&slot.run.phase==='go'&&v!==slot.diff){
+   retryDiff=v;switchPage('difficulty')
+  }else if(slot)slot.diff=v
+  else cfg.pref=v
+ }
+ else if(k==='apply'){slot.diff=retryDiff;repeatFight(slot);switchPage()}
+ else if(k==='confirm')switchPage('confirm')
+ else if(k==='erase'){cfg.slots[cfg.sel]=null;cfg.opened=false;switchPage()}
+ else if(k==='replay'&&s.done===50&&v<50){begin(s,v,true);switchPage()}
+ else if(k==='toend'&&s.done===50){
+  if(s.run.phase!=='win')restoreSpent(s)
+  s.run.phase='end';switchPage()
+ }
+ else return false
+ if(notice)say(notice)
+ return true
+}
+
+const saveKey='bq5:starlight:1'
+const widget=typeof window.openai?.setWidgetState==='function'
+let local=false,flash=false,audioCtx=null
+function validState(o){
+ if(!o||o.v!==1||!Array.isArray(o.slots)||o.slots.length!==3||![0,1,2].includes(o.sel))return false
+ try{
+  if(/[<>&]/.test(JSON.stringify(o)))return false
+  return o.slots.every((s,i)=>s===null||(s.job===i&&Number.isInteger(s.done)&&s.done>=0&&s.done<=50&&
+    Array.isArray(s.eq)&&s.eq.length===5&&s.eq.every((x,k)=>x===-1||goods[x]?.slot===k)&&Array.isArray(s.choices)&&s.bag&&
+    Number.isInteger(s.coins)&&difficulties[s.diff]&&qlist[s.run.id]&&Array.isArray(s.run.inputs)&&
+    ['win','go','end','lost'].includes(s.run.phase)&&(!current(s).pattern||s.run.fight)))
+ }catch{return false}
+}
+function fromWidget(w){return w?.privateContent?.game||w?.game}
+function startState(){
+ const memory=fromWidget(window.openai?.widgetState)
+ if(validState(memory))return JSON.parse(JSON.stringify(memory))
+ if(!widget)try{
+  const raw=localStorage.getItem(saveKey)
+  local=true
+  if(raw){const stored=JSON.parse(raw);if(validState(stored))return stored}
+ }catch{}
+ return {v:1,sound:false,slots:[null,null,null],sel:0,opened:false,time:0}
+}
+let cfg=startState()
+let page='',sub=0,cat=0,pg=0,selected=-1,notice='',backTo='',retryDiff=0
+function getGame(){return cfg.opened?cfg.slots[cfg.sel]:null}
+function save(){
+ cfg.time=Date.now()
+ const s=getGame()
+ if(widget){
+  const content=s?{job:jobs[s.job].name,quests:s.done,level:level(s),collection:seen(s)}:null
+  try{window.openai.setWidgetState({modelContent:content,privateContent:{game:JSON.parse(JSON.stringify(cfg))}}).catch(()=>{})}catch{}
+ }else try{localStorage.setItem(saveKey,JSON.stringify(cfg));local=true}catch{local=false}
+}
+window.addEventListener('openai:set_globals',e=>{
+ const c=fromWidget(e.detail?.globals?.widgetState)
+ if(validState(c)&&c.time>cfg.time){cfg=JSON.parse(JSON.stringify(c));page='';render()}
+})
+// Short non-musical clicks. Sound stays muted until enabled.
+function sfx(kind){
+ if(!cfg.sound)return
+ try{
+  const ctx=audioCtx||(audioCtx=new (window.AudioContext||window.webkitAudioContext)())
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+  const now=ctx.currentTime,secs=kind==='win'?.29:kind==='attack'?.16:.05
+  const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*secs),ctx.sampleRate)
+  const arr=buf.getChannelData(0)
+  for(let i=0;i<arr.length;i++)arr[i]=(Math.random()*2-1)*Math.pow(1-i/arr.length,2)
+  const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=kind==='win'?1760:kind==='attack'?290:820
+  filter.frequency.exponentialRampToValueAtTime(kind==='win'?6500:120,now+secs)
+  filter.Q.value=kind==='win'?8:1
+  const gain=ctx.createGain();gain.gain.value=.24
+  src.buffer=buf;src.connect(filter).connect(gain).connect(ctx.destination);src.start()
+ }catch{}
+}
+function switchPage(dest='',v=0){
+ page=dest;sub=v;selected=-1;notice='';pg=0;cat=v;backTo=''
+}
+function render(focusCode=''){
+ const s=getGame()
+ screen.innerHTML=page?panels(s):s?mainView(s):homeView()
+ decorate()
+ if(focusCode){
+  const bs=[...screen.querySelectorAll('button:not(:disabled)')]
+  const b=bs.find(x=>x.dataset.do===focusCode)||bs.find(x=>x.classList.contains('primary')||x.classList.contains('action'))||bs[0]
+  b?.focus({preventScroll:true})
+ }
+ flash=false
+}
+function act(cmd,keyboard=false){
+ const [k,raw]=cmd.split(':'),v=Number(raw),s=getGame(),r=s?.run
+ const prev=r?.phase,oldPage=page
+ let focus=cmd,changed=true
+ if(k==='pick'){cfg.sel=v;say(jobs[v].name+' 선택')}
+ else if(k==='start'){
+  cfg.opened=true
+  if(!cfg.slots[cfg.sel]){
+   cfg.slots[cfg.sel]=fresh(cfg.sel)
+   cfg.slots[cfg.sel].diff=cfg.pref??1
+  }
+  switchPage();say(current(getGame()).title)
+ }
+ else if(k==='home'){cfg.opened=false;switchPage()}
+ else if(k==='sound')cfg.sound=!cfg.sound
+ else if(k==='help')switchPage('help')
+ else if(k==='close')switchPage()
+ else if(k==='bag')switchPage('bag',r?.fight&&r.phase==='go'?5:0)
+ else if(k==='shop'){switchPage('shop');sub=area(s);cat=0}
+ else if(k==='journal')switchPage('journal',current(s).region)
+ else if(k==='hint'){r.hint=!r.hint;if(r.hint)say(current(s).hint)}
+ else if(k==='undo')resetPuzzle(s)
+ else if(k==='inspect'){inspect(s,v);say(current(s).survey.clues[v])}
+ else if(k==='pickq'){
+  if(current(s).type==='choice')decide(s,v)
+  else puzzle(s,v)
+ }
+ else if(['hit','skill','guard'].includes(k)){battle(s,k);flash=true}
+ else if(k==='assist'||k==='retry')repeatFight(s,k==='assist')
+ else if(k==='wear'){
+  const it=goods[v]
+  equip(s,it.slot,v)
+  notice=it.name+' 착용 완료';say(notice)
+ }
+ else if(k==='next'&&r.phase==='win'){
+  if(r.replay){r.phase='end';switchPage('journal',current(s).region)}
+  else if(s.done===50)r.phase='end'
+  else begin(s,s.done)
+  say(r.phase==='end'?ending(s)[0]:current(s).title)
+ }
+ else changed=panelAction(s,k,v)
+ if(changed)save()
+ const run=getGame()?.run
+ if(prev==='go'&&run?.phase==='win'){sfx('win');say('퀘스트 완료. '+current(s).end)}
+ else{
+  sfx(['hit','skill','guard'].includes(k)?'attack':'pick')
+  if(run?.phase==='lost')say('잠깐 쉬고 다시 도전해요.')
+  else if(run?.msg&&['pickq','hit','skill','guard'].includes(k))say(run.msg)
+ }
+ if(oldPage!==page||prev!==run?.phase)focus='new'
+ render(keyboard?focus:'')
+ if(!widget&&(oldPage!==page||prev!==run?.phase)&&root.getBoundingClientRect().top<-25)root.scrollIntoView({block:'start'})
+}
+screen.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-do]')
+ if(b&&!b.disabled)act(b.dataset.do,e.detail===0)
+})
+root.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&page){e.preventDefault();act('close',true)}
+})
+render()
+
+})();
+</script>
+
+</body>
+</html>
