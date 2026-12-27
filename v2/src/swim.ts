@@ -33,7 +33,7 @@ export class StarSwim{
  move(n:number){this.row=clamp(this.row+n,0,2)}
  splash(){
   if(this.cool>0)return
-  this.cool=3.5;this.guard=1.2;playFX('swing')
+  this.cool=3.5;this.guard=1.2;playFX('splash')
  }
  stop(){window.cancelAnimationFrame(this.frame)}
  play(){
@@ -65,7 +65,7 @@ export class StarSwim{
      const n=Math.min(5,this.streak)
      this.score+=n;this.flashText='+'+n;playFX('ping')
     }else if(this.guard>0){
-     this.score+=2;this.flashText='물보라 +2';playFX('ping')
+     this.score+=2;this.flashText='물보라 +2';playFX('rebound')
     }else{
      this.streak=0;this.flashText='앗, 따끔!';playFX('hurt')
     }

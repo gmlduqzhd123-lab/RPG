@@ -57,12 +57,12 @@ export class Board{
  constructor(public g:Expedition,public replay:boolean,d:Match['d'],readonly end:()=>void){
   const s=g.s
   this.m=new Match(d,s.job,s.easy,s.charm,s.pet===6,(kind,msg)=>{
-   if(kind==='hit'){playFX('swing');return}
+   if(kind==='hit'){playFX(this.m.mode==='push'?'strike':'kick');return}
    if(kind==='point'){
     if(!this.replay)g.fairPoint()
     this.cue='';this.wordUntil=0;playFX('win')
    }
-   if(kind==='miss'){this.cue='';playFX('tap')}
+   if(kind==='miss'){this.cue='';playFX('miss')}
    if(kind==='settled'){
     this.m.last=msg;this.m.until=this.m.elapsed+.7
    }

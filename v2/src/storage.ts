@@ -1,9 +1,10 @@
+import type {Mix} from './sound'
 import {Adventure,upgrade} from './game'
 import {catalog} from './data'
-const key='urimal.v33.'+catalog.version, lastEdition='urimal.v32.'+catalog.version, beforeLast='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
+const key='urimal.v34.'+catalog.version, recent='urimal.v33.'+catalog.version, lastEdition='urimal.v32.'+catalog.version, beforeLast='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
 export let copied=0
 export let damaged=false
-export type Settings={classic?:boolean,hideKeys?:boolean,practised?:boolean,arrows?:boolean,roomy?:boolean,trim?:boolean,calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
+export type Settings={mix?:Mix,classic?:boolean,hideKeys?:boolean,practised?:boolean,arrows?:boolean,roomy?:boolean,trim?:boolean,calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
 export const settings:Settings={audio:false,selected:0,last:0,open:false,shore:false}
 export const slots:(Adventure|null)[]=Array(18).fill(null)
 let db:IDBDatabase|undefined
@@ -37,7 +38,8 @@ export async function restore(){
  let records=await copies(key)
  const moving=!records.length
  if(moving){
-  records=await copies(lastEdition)
+  records=await copies(recent)
+  if(!records.length)records=await copies(lastEdition)
   if(!records.length)records=await copies(beforeLast)
   if(!records.length)records=await copies(prior)
   if(!records.length)records=await copies(older)
@@ -72,22 +74,5 @@ export function save(landing?:{s:Adventure,x:number,y:number}){
   t.oncomplete=()=>{storing=true}
  }catch{}
 }
-let context:AudioContext|undefined
-export function playFX(type:string){
- if(!settings.audio)return
- try{
-  const ctx=context??=new AudioContext()
-  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
-  const time=ctx.currentTime
-  const sound=ctx.createBufferSource()
-  const seconds=type==='win'?.44:type==='swing'?.18:type==='hurt'?.24:.09
-  const buf=ctx.createBuffer(1,Math.round(ctx.sampleRate*seconds),ctx.sampleRate)
-  const data=buf.getChannelData(0)
-  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,1.8)
-  const f=ctx.createBiquadFilter(),gain=ctx.createGain()
-  f.type='bandpass';f.frequency.setValueAtTime(type==='hurt'?340:type==='swing'?1700:980,time)
-  f.Q.value=type==='win'||type==='ping'?7:.9
-  f.frequency.exponentialRampToValueAtTime(type==='win'||type==='ping'?6100:190,time+seconds)
-  sound.buffer=buf;gain.gain.value=.2;sound.connect(f).connect(gain).connect(ctx.destination);sound.start()
- }catch{}
-}
+
+export {playFX} from './sound'

@@ -203,6 +203,9 @@ export class Expedition {
  roll=0
  rollAngle=0
  strideAngle=0
+ private footDistance=0
+ private sound(name:string){this.notify('fx',name)}
+ private hear(n:number){if(n>=511&&n<=560)this.notify('listen',undefined,n)}
  petJoy=0
  get bud(){return buds[this.zone]}
  get seedHere(){return !this.s.airSeeds?.includes(this.zone)}
@@ -213,13 +216,17 @@ export class Expedition {
  jump(){
   if(this.stopped||this.s.phase!=='field'||this.roll>0||!this.leap.start(this.s))return false
   this.effect('dust',this.s.x,this.s.y,this.inSea?'#aeffff':'#ffe1a6','',13,.19)
-  this.notify('ping')
+  this.sound(this.inSea?'splash':'jump')
   return true
  }
  fieldStep(dt:number){
   const s=this.s
   this.petJoy=Math.max(0,this.petJoy-dt)
-  if(this.leap.step(dt,s))this.effect('dust',s.x,s.y,this.inSea?'#a2fcff':'#fff1c2','',22,.27)
+  if(this.leap.step(dt,s)){
+   this.sound(this.inSea?'splash':this.zone>=25?'foot5':'land')
+   this.footDistance=0
+   this.effect('dust',s.x,s.y,this.inSea?'#a2fcff':'#fff1c2','',22,.27)
+  }
   if(this.leap.queued&&this.leap.ready)this.jump()
   if(this.leap.high<19||!this.seedHere||dist(s,this.bud)>25)return
   const w=words[story[this.zone*2][0]]
@@ -227,7 +234,7 @@ export class Expedition {
   meet(s,w.no,8)
   this.effect('burst',s.x,s.y-39,'#c4ff8b','',28)
   this.float({x:s.x,y:s.y-42},w.word,'#fff59c')
-  this.notify('ping');this.notify('wave','말씨앗 · '+w.word+'　'+w.meaning)
+  this.sound('plant');this.hear(w.no);this.notify('wave','말씨앗 · '+w.word+'　'+w.meaning)
   this.mark()
  }
  constructor(s:Adventure,notify:Notice){
@@ -287,7 +294,7 @@ export class Expedition {
   if(!s.visited.includes(z))s.visited.push(z)
   if(z%5===0)s.hp=this.a.hp
   this.initZone()
-  this.notify('zone',areas[z]);this.mark()
+  this.footDistance=0;this.sound('route');this.notify('zone',areas[z]);this.mark()
  }
  mark(){this.notify('save')}
  msg(m:string){this.notify('message',m)}
@@ -473,7 +480,7 @@ export class Expedition {
   const s=this.s,i=this.letter()
   s.lastMail=i;s.mail=undefined
   if(t)t.word=i+1
-  this.snowWord(i+1);this.mark()
+  this.snowWord(i+1);this.sound('fire');this.hear(i+1);this.mark()
   return words[i]
  }
  trailPoint(){
@@ -508,7 +515,7 @@ export class Expedition {
   const s=this.s,i=this.letter()
   s.lastMail=i;s.mail=undefined
   if(round)round.cheer=i
-  this.remember(i+1);this.mark()
+  this.remember(i+1);this.sound('fan');this.hear(i+1);this.mark()
   return words[i]
  }
  breeze(){
@@ -550,7 +557,7 @@ export class Expedition {
  seaLine(){
   const a=this.beat
   if(!a)return
-  this.record(a.id);this.s.done.push(a.id)
+  this.record(a.id);this.hear(a.id);this.s.done.push(a.id)
   this.float(this.s,words[a.id-1].word,'#aefffa')
   this.msg(a.line)
  }
@@ -574,7 +581,7 @@ export class Expedition {
   }
   this.effect('burst',t.x,t.y-14,'#78fff2','',36,.63)
   this.effect('ring',t.x,t.y-12,'#ffdf8f','',53,.6)
-  this.heal(35);this.invuln=1.6;this.seaLine();this.notify('ping')
+  this.heal(35);this.invuln=1.6;this.seaLine();this.sound('splash')
   if(s.done.length===this.task.count){
    if(this.racing&&(s.rush??Infinity)<=raceTime(s.q)){
     const medals=s.trophies??=[]
@@ -595,7 +602,7 @@ export class Expedition {
   this.heal(Math.round(this.a.hp*.32))
   this.effect('ring',s.x,s.y-12,'#6affec','',156,.55)
   this.effect('burst',s.x,s.y-12,'#ffda91','',53,.8)
-  this.notify('ping')
+  this.sound('surge');this.hear(w.no)
   this.notify('wave',w.word+'　·　'+w.meaning,i);this.mark()
  }
  bubbles(dt:number){
@@ -612,7 +619,7 @@ export class Expedition {
     p.back=true;p.speed=328;p.life=1.9
     s.returns=(s.returns||0)+1
     this.effect('burst',p.x,p.y-8,'#feff90','',25,.32)
-    this.float(s,'되치기!','#fff994');this.notify('ping')
+    this.float(s,'되치기!','#fff994');this.sound('rebound')
    }
    if(p.back)p.angle=Math.atan2(m.y-p.y,m.x-p.x)
    else p.angle+=dt*p.bend
@@ -646,7 +653,7 @@ export class Expedition {
  cast(guard:boolean){
   const s=this.s
   s.lastMail=s.mail;s.mail=undefined
-  this.kiteTime=9
+  this.kiteTime=9;this.sound(guard?'shield':'thunder')
   if(guard){
    this.shield=8;this.heal(Math.ceil(this.a.hp*.55))
    this.effect('ring',s.x,s.y-10,'#afffec','',50,.8)
@@ -667,7 +674,7 @@ export class Expedition {
  light(){
   const s=this.s
   s.lastMail=s.mail;s.mail=undefined
-  s.boost=s.q+1;this.hush=4;this.invuln=4;this.mailTime=10
+  this.sound('letter');s.boost=s.q+1;this.hush=4;this.invuln=4;this.mailTime=10
   this.heal(Math.round(this.a.hp*(s.pet===3?.75:.50)))
   for(const m of this.monsters)if(alive(m)){m.wind=0;m.wait=1}
   this.effect('ring',s.x,s.y-10,'#fff593','',180,1.15)
@@ -682,13 +689,13 @@ export class Expedition {
    if(i>=0){
     const [d]=this.drops.splice(i,1)
     s.gold+=d.amount;if(d.item>=0)acquire(s,d.item)
-    this.float(s,'금화 +'+d.amount,'#ffe15e');this.notify('ping');this.mark()
+    this.float(s,'금화 +'+d.amount,'#ffe15e');this.sound('coin');this.mark()
    }
    return
   }
   if(t.kind==='friend'){
    if(this.petJoy>0||s.pet<0)return
-   this.cancel();this.petJoy=1.1;this.notify('ping')
+   this.cancel();this.petJoy=1.1;this.sound('friend')
    this.float(this.partner,'좋아해!','#ffdfed')
    return
   }
@@ -718,6 +725,7 @@ export class Expedition {
    this.encounter();return
   }
   if(kind==='npc'){
+   this.sound('talk')
    if(s.q===0&&n===0){
     if(!this.sneaking){this.notify('sneak');return}
     this.complete();return
@@ -800,6 +808,13 @@ export class Expedition {
   this.strideAngle=Math.atan2(vy,vx)
   this.direction=Math.abs(vx)>Math.abs(vy)?vx<0?1:3:vy<0?2:0
   this.move(s,vx/len*speed,vy/len*speed)
+  if(!this.leap.up){
+   this.footDistance+=dist(s,before)
+   if(this.footDistance>=26){
+    this.footDistance%=26
+    this.sound(this.sneaking?'soft':'foot'+Math.floor(this.zone/5))
+   }
+  }
   if(next&&dist(s,before)<.01){
    this.cancel();this.msg('조금 옆으로 움직인 뒤 다시 길을 찾아요.')
   }
@@ -833,7 +848,8 @@ export class Expedition {
   this.attackAt=this.clock;this.attackAngle=theta;s.attackCount++
   if(target){this.lastTarget=target;this.direction=Math.cos(theta)<0?1:3}
   this.cd[index]=index===0?j.cool*(s.pet===1?.84:1):[0,4,3.5,9][index]
-  this.notify('swing')
+  this.sound(index===0?(lift>=10?'high':['swing','bolt','ray'][s.job]):
+    index===1?['spin','meteor','sun'][s.job]:index===2?'roll':'ring')
   if(index===0){
    if(s.job===0){
     this.effect('slash',s.x,s.y-lift-9,lift>=10?'#8efff8':'#fff1a1','',55,.22,theta)
@@ -845,7 +861,7 @@ export class Expedition {
   }
   if(index===2){
    if(this.monsters.some(m=>alive(m)&&m.wind>0&&m.wind<.46&&threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius))){
-    this.float(s,'아슬아슬!','#ffef8d');this.slow=.26;this.effect('ring',s.x,s.y,'#bbffff','',46,.48)
+    this.sound('dodge');this.float(s,'아슬아슬!','#ffef8d');this.slow=.26;this.effect('ring',s.x,s.y,'#bbffff','',46,.48)
    }
    this.rollAngle=this.moving?this.strideAngle:target?theta+Math.PI:theta
    this.roll=.26;this.cancel()
@@ -883,11 +899,12 @@ export class Expedition {
   if(s.hp>=this.a.hp){this.msg('체력이 가득 찼어요.');return false}
   if(id<0)id=items.find(it=>it.slot===5&&s.inventory[it.id])?.id??-1
   if(items[id]?.slot!==5||!s.inventory[id]){this.msg('봇짐에 간식이 없어요. 마을 상점을 찾아가요.');return false}
-  s.inventory[id]--;this.heal(items[id].value);this.cd[4]=1.5;this.mark();return true
+  s.inventory[id]--;this.sound('snack');this.heal(items[id].value);this.cd[4]=1.5;this.mark();return true
  }
  heal(n:number){
   const s=this.s,gain=Math.min(this.a.hp-s.hp,n)
   if(gain<=0)return
+  if(gain>4)this.sound('heal')
   s.hp+=gain;this.float(s,'+'+gain,'#adff9b')
  }
  hit(m:Enemy,dmg:number){
@@ -910,6 +927,7 @@ export class Expedition {
   }
   m.hp=Math.max(0,m.hp-dmg);m.flash=.12;this.lastTarget=m
   this.chain=this.clock-this.lastBlow<1.65?this.chain+1:1;this.lastBlow=this.clock
+  this.sound(this.chain%3===0?'combo':['strike','burst','glow'][s.job])
   if(this.chain>=3&&this.chain%3===0)this.float(s,this.chain+'번 연속!','#ffdf62')
   if(dmg>this.a.atk*1.5)this.effect('burst',m.x,m.y-18,'#ffd24c','',36,.46)
   this.float(m,'−'+dmg,dmg>this.a.atk*1.5?'#ffe36e':'#fff8cf');this.effect('burst',m.x,m.y-12,'#fff5c2','',16,.21)
@@ -927,11 +945,11 @@ export class Expedition {
    this.effect('burst',m.x,m.y-20,'#fff6ba','',96,.92)
    this.effect('ring',m.x,m.y-15,'#ffc944','',85,.84)
   }
-  m.dead=10;m.wind=0;this.notify('ping')
+  m.dead=10;m.wind=0;this.sound('victory')
   if(!s.seen.includes(m.n))s.seen.push(m.n)
   if(seaBoss[s.q]===m.n){this.collectAll();this.shorePrize();return}
   const previous=level(s)
-  experience(s,mobs[m.n].xp);if(level(s)!==previous)this.msg(level(s)+'단계 달성!')
+  experience(s,mobs[m.n].xp);if(level(s)!==previous){this.sound('level');this.msg(level(s)+'단계 달성!')}
   const count=3+this.zone*2
   this.drops.push({x:m.x,y:m.y,ttl:13,amount:count,item:Math.random()<.33?25+clamp(this.zone-1,0,4):-1})
   if(this.fight&&(s.q!==9||m.n===8)){
@@ -977,7 +995,7 @@ export class Expedition {
     if(m.n>=14)this.effect('bolt',m.x,m.y-26,'#ef8bc1','',dist(m,m.target),.36,Math.atan2(m.target.y-m.y,m.target.x-m.x))
     this.effect('ring',m.target.x,m.target.y,'#ff8269','',m.radius,.32)
     if(threatened(danger(m.n,m.phase),s.x-m.target.x,s.y-m.target.y,m.radius)){
-     if(this.block>0){this.block=0;this.float(s,'되받기!','#ffef94');this.hit(m,this.a.atk)}
+     if(this.block>0){this.block=0;this.sound('parry');this.float(s,'되받기!','#ffef94');this.hit(m,this.a.atk)}
      else if(this.leap.dodge)this.float(s,'사뿐!','#b1ffed')
      else this.hurt(info.atk)
     }
@@ -988,7 +1006,7 @@ export class Expedition {
   const distance=dist(s,m)
   const following=distance<(isBoss?221:125)||m.hp<info.hp||m.summoned
   if(following&&m.wait<=0&&distance<info.reach+(isBoss?75:0)){
-   m.wind=isBoss?(m.phase===3?.75:1.1):.8;m.radius=isBoss?(m.phase>=2?65:47):info.reach*.69
+   this.sound('warning');m.wind=isBoss?(m.phase===3?.75:1.1):.8;m.radius=isBoss?(m.phase>=2?65:47):info.reach*.69
    const pattern=danger(m.n,m.phase)
    if(pattern!=='spot'){
     m.wind=s.easy?2.15:1.57;m.radius=pattern==='ring'?76:pattern==='lane'?32:24
@@ -1051,7 +1069,7 @@ export class Expedition {
    d.ttl-=dt
    if(dist(s,d)<(s.pet===0?89:48)||d.ttl<0){
     s.gold+=d.amount;if(d.item>=0)acquire(s,d.item)
-    this.float(d,'금화 +'+d.amount,'#ffe15e');return false
+    this.sound('coin');this.float(d,'금화 +'+d.amount,'#ffe15e');return false
    }return true
   })
  }

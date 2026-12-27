@@ -1,3 +1,4 @@
+import {setupSounds,soundScene} from './sound'
 import {chooseKey,watchFocus} from './arrows'
 import Phaser from 'phaser'
 import {Client,$} from './ui'
@@ -7,6 +8,7 @@ import {clamp} from './world'
 
 async function launch(){
  await restore()
+ setupSounds(settings)
  watchFocus($('sheet'))
  const ui=new Client()
  const keys=new Set<string>()
@@ -67,6 +69,20 @@ async function launch(){
   if(document.querySelector('.yq-back,.ysi-back'))return
   if(/^(Enter|NumpadEnter|Space)$/.test(e.code)&&e.target instanceof Element&&e.target.closest('.share,.credit a'))return
   const typing=e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable]')
+  if(ui.view==='audio'&&e.target instanceof HTMLElement&&(e.code==='ArrowUp'||e.code==='ArrowDown')){
+   const up=e.code==='ArrowUp',el=e.target
+   const knobs=Array.from(document.querySelectorAll<HTMLInputElement>('#sheet input[data-volume]'))
+   const button=(selector:string)=>document.querySelector<HTMLElement>('#sheet '+selector)
+   let next:HTMLElement|null=null
+   if(el instanceof HTMLInputElement){
+    next=knobs[knobs.indexOf(el)+(up?-1:1)]??(up?button('.listening button[aria-pressed=true]')||button('.listening button'):button('.soundSamples button:enabled')||button('.soundDone'))
+   }else if(!up&&el.closest('.listening'))next=knobs[0]
+   else if(up&&(el.closest('.soundSamples')||el.closest('.soundDone')&&!button('.soundSamples button:enabled')))next=knobs.at(-1)!
+   if(next){
+    e.preventDefault()
+    button('button.keyAim')?.classList.remove('keyAim');next.focus();next.scrollIntoView({block:'nearest'});return
+   }
+  }
   if(typing){
    if(e.code==='Escape'&&!e.isComposing){e.preventDefault();ui.close()}
    return
@@ -174,6 +190,7 @@ async function launch(){
    })
   }
   update(time:number,delta:number){
+   soundScene(ui.view,ui.started?ui.g:undefined)
    if(ui.view!=='field'||document.hidden)return
    const dx=x||(settings.classic?down('KeyD')-down('KeyA'):0)+down('ArrowRight')-down('ArrowLeft')
    const dy=y||(settings.classic?down('KeyS')-down('KeyW'):0)+down('ArrowDown')-down('ArrowUp')

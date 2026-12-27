@@ -48,7 +48,7 @@ export class Ride{
     if(!this.replay)g.trailPoint()
     playFX('win')
    }else if(event==='bump'||event==='ward'){playFX(event==='bump'?'hurt':'ping');if(!this.replay)g.mark()}
-   else playFX(event==='throw'?'swing':'tap')
+   else playFX(event==='throw'?'throw':'sled')
   })
  }
  html(){
@@ -69,7 +69,7 @@ export class Ride{
   if(k==='heat'){
    if(m.d.fire>0&&!m.warm&&!m.over){
     const w=this.g.letter()+1
-    if(m.boost(w)){this.g.spark(m.d);playFX('ping')}
+    if(m.boost(w)){this.g.spark(m.d)}
    }
   }else if(k==='jump'||k==='duck'||k==='throw')m.act(k as Move)
  }

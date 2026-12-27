@@ -1,8 +1,16 @@
-# 우리말 원정대 3.3 · 말꽃이 피는 왕국
+# 우리말 원정대 3.4 · 말꽃이 피는 왕국
 
-[우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
+[우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [3.3판 열기](https://urimal-expedition.vercel.app/v33/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
 
 여섯 마당에서 모두 30곳을 탐험합니다. 임무 60개와 물건 120종, 동물 친구 여덟 마리가 있습니다.
+
+## 3.4에서 만나는 소리
+
+- 처음에는 소리가 꺼져 있습니다. 이전 판에 남긴 소리 켜짐 여부를 따르고 첫 조작 뒤부터 소리를 냅니다. 처음 화면과 모험 화면에서 소리 그림으로 켜고 끕니다.
+- ‘차림표 → 소리 설정’이나 ‘모험하는 법 → 소리 설정’에서 수업용과 모험용을 고릅니다. 전체 소리, 배경 음악, 효과음, 주변 소리, 낱말 소리 크기를 따로 바꿀 수 있습니다. 미리 듣기로 뛰기, 새소리, 첨벙첨벙을 들을 수 있습니다.
+- 창작 연주곡 열한 곡을 첫 화면, 여섯 마당, 정원, 마무리, 두 가지 전투에 맞춰 이어 틉니다. 여섯 마당에는 각각 주변 소리와 그 위에 간간이 들리는 짧은 소리가 있습니다. 대화를 읽거나 낱말 소리를 들으면 배경 음악이 줄어듭니다. 다른 창으로 옮기면 소리가 멈춥니다.
+- ‘우리말 도감 → 소리와 모양’에 있는 511~560번은 낱말 뜻과 함께 들을 수 있게 했습니다. 모양을 나타내는 말은 소리로 빗대어 표현합니다. 낱말을 읽어 주는 음성은 없습니다. 다시 듣기는 정답이나 보상 횟수와 무관합니다.
+- 직접 만든 소리 자료는 `audio/`에 모았습니다. 제작할 때 `dist/sounds/`로 옮겨 공개 주소와 내려받은 묶음에서 모두 재생합니다. 소리를 켜기 전에는 받지 않으며 필요한 곡부터 불러옵니다. 내려받은 묶음에서는 이 폴더를 시작 문서와 함께 두세요.
 
 ## 3.3에서 달라진 조작과 모험
 
@@ -31,7 +39,7 @@
 
 - ‘새로운 모험’에서 전사, 마법사, 치유사 가운데 하나를 골라 종달새 마을로 떠납니다. ‘마당 고르기’로 원하는 곳에서 따로 시작할 수 있습니다. 마당마다 10단계씩 높아집니다.
 - ‘이어서 모험하기’로 마지막 모험을 열거나 ‘나의 모험 기록’에서 출발지와 직업, 날짜를 보고 고릅니다. 같은 직업과 출발지로 한 기록이 있을 때는 ‘새 기록으로 시작’을 누르면 원래 기록도 남습니다. 기본 18자리와 추가 72자리가 있습니다.
-- 3.3판은 같은 기기에서 같은 주소와 사용자 환경으로 처음 열 때 3.2판의 모험 기록과 설정을 복사합니다. 없으면 3.1판, 3.0판, 2.5판 차례로 찾습니다. 이후 각 판은 따로 저장합니다. 저장 공간을 지우면 모든 판의 기록이 사라질 수 있습니다. 다른 기기나 내려받은 판으로 자동 전송되지 않습니다.
+- 3.4판은 같은 기기에서 같은 주소와 사용자 환경으로 처음 열 때 3.3판의 모험 기록과 설정을 복사합니다. 없으면 3.2판, 3.1판, 3.0판, 2.5판 차례로 찾습니다. 이후 각 판은 따로 저장합니다. 저장 공간을 지우면 모든 판의 기록이 사라질 수 있습니다. 다른 기기나 내려받은 판으로 자동 전송되지 않습니다.
 - 한 마당을 마치면 다음 곳으로 떠나거나 마을을 더 둘러볼 수 있습니다. 다시 떠날 때는 ‘길찾기’를 누릅니다. 왕국 지도에서 다녀온 곳으로 돌아갈 수 있습니다. 반짝임에 숨은 보물 여섯 개를 찾아보세요.
 
 ## 말꽃 정원과 봇짐
@@ -148,9 +156,9 @@ TypeScript 검사와 `test.mjs`를 거쳐 Phaser, 낱말 자료와 그림을 `di
 
 `main`에 `v2`의 변경을 올리면 `.github/workflows/urimal.yml`이 검사와 제작을 거쳐 저장소의 `urimal/`을 갱신하고 https://gmlduqzhd123-lab.github.io/RPG/urimal/ 에 게시합니다. `urimal/`은 직접 고치지 않습니다. 손으로 갱신할 때는 `npm run pages`를 실행합니다. 자동 갱신이 `main`에 커밋을 더할 수 있으므로 이어서 작업하기 전에 `git pull`을 먼저 합니다. 설치 안내, 접속 안내, 공유 그림과 아이콘은 `public/`에 있습니다. 모험 기록은 주소마다 따로 저장됩니다.
 
-## 3.3 제작과 이전 판 보존
+## 3.4 제작과 이전 판 보존
 
-- 3.2판의 화면과 원본을 `v32/`에, 3.1판을 `v31/`에, 3.0판을 `v30/`에, 2.5판을 `previous/`에 보존합니다. 제작할 때 `dist/index.html`, `dist/v32/index.html`, `dist/v31/index.html`, `dist/v30/index.html`, `dist/previous/index.html`을 함께 만듭니다. 3.2의 원본은 7dcab7d5b460a8fa84fbfa2caf0ee3e5a06f90bd, 3.1의 원본은 1d6db3f365be5b336d7cf1ecb7ab6b18f587c17a, 3.0의 원본은 1d8d92fb6e427358c9ae7ff9f00dc61132aca9e1, 2.5의 원본은 bba29b412dc9f6595f9c878222c7e1749591cfee입니다.
+- 3.3판의 화면과 원본을 `v33/`에, 3.2판을 `v32/`에, 3.1판을 `v31/`에, 3.0판을 `v30/`에, 2.5판을 `previous/`에 보존합니다. 제작할 때 `dist/index.html`, `dist/v33/index.html`, `dist/v32/index.html`, `dist/v31/index.html`, `dist/v30/index.html`, `dist/previous/index.html`을 함께 만듭니다. 3.3의 원본은 068bbbf8e348d44f9cc7a7d6110d2fd944a6afea, 3.2의 원본은 7dcab7d5b460a8fa84fbfa2caf0ee3e5a06f90bd, 3.1의 원본은 1d6db3f365be5b336d7cf1ecb7ab6b18f587c17a, 3.0의 원본은 1d8d92fb6e427358c9ae7ff9f00dc61132aca9e1, 2.5의 원본은 bba29b412dc9f6595f9c878222c7e1749591cfee입니다.
 - `src/bindings.ts`는 글쇠 배치, `src/display.ts`는 전체 화면과 복귀, `src/leap.ts`는 뛰기와 안전한 착지, `src/leap.css`는 새 단추와 안내를 맡습니다.
 - `src/trail.css`에서 화면의 크기와 방향에 따라 조작부를 배치합니다. `src/main.ts`는 손과 글쇠의 입력, `src/arrows.ts`는 대화와 차림표의 선택, `src/ui.ts`는 모험 화면과 창을 맡습니다.
 - `src/figures.ts`는 모험가의 동작을, `src/citadel.ts`는 성과 마을을, `src/seasons.ts`는 마당별 풍경과 걸음의 흔적을 맡습니다. 그림과 발자국은 모험 기록에 넣지 않습니다.

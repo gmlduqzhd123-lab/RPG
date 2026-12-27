@@ -1,9 +1,31 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * from './src/bindings';export * from './src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
+assert.equal(Object.keys(tracks).length,11)
+for(const key of [...Object.keys(tracks),'leaf','brook','gust','tide','square','crystal','foley','rewards']){
+ const buf=readFileSync('audio/'+key+'.mp3')
+ assert(buf.length>40000&&buf.length<1500000&&buf.subarray(0,3).toString()==='ID3')
+}
+const styles=new Set()
+for(const w of words){
+ assert.equal(hasSound(w.no),w.topic===11)
+ if(!hasSound(w.no))continue
+ const sounds=[]
+ wordCue({sample:(...a)=>sounds.push(['s',...a]),sweep:(...a)=>sounds.push(['w',...a])},w.no)
+ assert(sounds.length&&sounds.every(s=>s.slice(1).every(Number.isFinite)),w.word)
+ styles.add(JSON.stringify(sounds))
+}
+assert.equal(styles.size,50)
+for(const effect of ['jump','land','foot0','foot1','foot2','foot3','foot4','foot5','swing','bolt','ray','spin','meteor','sun','victory','heart','level','quest','chapter']){
+ let hits=0
+ cue({sample:()=>hits++,sweep:()=>hits++},effect)
+ assert(hits,effect)
+}
+assert(profiles[0].word>profiles[0].fx&&profiles[0].music<profiles[1].music)
+console.log('11 scores, 6 landscapes, both banks and 50 distinct word scenes verified')
 // Guard the Korean vocabulary of all chapters, including wrong answers, titles and hints.
 const retired=/갤러리|아바타|인벤토리|애니메이션|오로라|타이틀|스타일|캐슬|월드맵|꾸미기 샵|프로필|인터페이스|디자인|시스템|메인 화면|이펙트|슬라이드|스키장|썰매 레이스|드래곤|스노우|스노볼|대시보드|부스터|아이템|콤보|체크포인트|매직|플레이|랭킹|이벤트|챌린지|가이드|코인|스타트|리턴|체크|트로피|포인트|레이스|카운트|리더|액션|보너스|미니게임|랭킹|라운드 수|아이디|콤보|마법사 스태프|타이머|던전|리듬|리플레이|플레이어|퀴즈|보너스|캐릭터|게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
 for(const name of ['screen.html',...readdirSync('src').map(f=>'src/'+f)]){
@@ -545,7 +567,7 @@ for(let zone=0;zone<30;zone++){
 console.log('Jump at four frame rates, low and tall barriers, safe landing, pet, air hit, ground dodge, 30 word seeds and bindings checked')
 // Exercise prior releases with a private, in-memory store.
 const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version,v32='urimal.v32.'+catalog.version
-const v33='urimal.v33.'+catalog.version
+const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version
 const latest=JSON.stringify({slots:[createSave(0),seed,...Array(16).fill(null),newWinter(2)],settings:{selected:2,open:true,calm:true}})
 fixture.set(v25,JSON.stringify({slots:[createSave(0),newVoyage(1)],settings:{selected:1,open:true}}))
 fixture.set(v30,latest)
@@ -559,8 +581,20 @@ Object.assign(saved32.settings,{arrows:true,roomy:true})
 fixture.set(v32,JSON.stringify(saved32))
 Object.defineProperty(globalThis,'localStorage',{value:{
  getItem:k=>fixture.get(k)??null,
- setItem(k,v){assert.equal(k,v33);fixture.set(k,v)}
+ setItem(k,v){assert.equal(k,v34);fixture.set(k,v)}
 },configurable:true})
+assert.equal(settings.audio,false)
+const saved33=structuredClone(saved32)
+saved33.slots[0].airSeeds=[1,7,11]
+Object.assign(saved33.settings,{audio:true,classic:true,practised:true})
+fixture.set(v33,JSON.stringify(saved33))
+await restore()
+assert.deepEqual(slots,saved33.slots)
+assert(settings.audio&&settings.classic&&settings.practised)
+settings.mix={master:75,music:20,fx:30,nature:10,word:80}
+save();delete settings.mix;await restore();assert.equal(settings.mix.music,20)
+assert.equal(fixture.get(v33),JSON.stringify(saved33))
+fixture.delete(v34);fixture.delete(v33)
 await restore()
 assert.deepEqual(slots,saved32.slots);assert(settings.arrows&&settings.roomy);assert(settings.side);assert.equal(settings.shortcut,4)
 assert.equal(count(slots[1]),1000);assert.equal(slots[18].q,50);assert.equal(settings.open,false);assert(settings.calm)
@@ -570,11 +604,11 @@ Object.assign(settings,{trim:true,roomy:true,arrows:true});save()
 Object.assign(settings,{trim:false,roomy:false,arrows:false});await restore()
 assert(settings.trim&&settings.roomy&&settings.arrows);assert.equal(slots[1],null)
 assert.equal(fixture.get(v32),JSON.stringify(saved32))
-fixture.delete(v33);fixture.delete(v32)
+fixture.delete(v34);fixture.delete(v32)
 await restore();assert.deepEqual(slots,saved31.slots)
-fixture.delete(v33);fixture.delete(v31)
+fixture.delete(v34);fixture.delete(v31)
 await restore();assert.deepEqual(slots,JSON.parse(latest).slots)
-fixture.delete(v33);fixture.delete(v30)
+fixture.delete(v34);fixture.delete(v30)
 await restore();assert.equal(slots[1].q,10)
 console.log('Previous editions preserved after migration and reload')
 console.log('All checks passed')

@@ -1,11 +1,11 @@
 import {build} from 'esbuild'
-import {cpSync,readFileSync as read,writeFileSync,mkdirSync} from 'node:fs'
+import {readdirSync,cpSync,readFileSync as read,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const license=read('node_modules/phaser/LICENSE.md','utf8')
-for (const path of ['previous/','v30/','v31/','v32/','']) {
+for (const path of ['previous/','v30/','v31/','v32/','v33/','']) {
  const bundle=await build({entryPoints:[path+'src/main.ts'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:true,write:false,legalComments:'inline',charset:'utf8'})
  const source=read(path+'screen.html','utf8')
- .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path?'':'\n'+read('src/leap.css','utf8'))+'</style>')
+ .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||path==='v33/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path==='v33/'||!path?'\n'+read(path+'src/leap.css','utf8'):'')+(path?'':'\n'+read('src/sound.css','utf8'))+'</style>')
  .replace('<!--PROGRAM-->',()=>'<script>/*\n'+license+'\n*/\n'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
  const dir='dist/'+path
  mkdirSync(dir,{recursive:true})
@@ -18,3 +18,13 @@ cpSync('v32/public','dist/v32',{recursive:true})
 // 3.2's sibling link is relative to the site root. Leave the archived document intact.
 mkdirSync('dist/v32/v31',{recursive:true})
 writeFileSync('dist/v32/v31/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 3.1</title><script>location.replace("../../v31/")</script><a href="../../v31/">3.1판 열기</a></html>')
+cpSync('v33/public','dist/v33',{recursive:true})
+mkdirSync('dist/v33/v32',{recursive:true})
+writeFileSync('dist/v33/v32/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 3.2</title><script>location.replace("../../v32/")</script><a href="../../v32/">3.2판 열기</a></html>')
+// Load one local resource at a time, including on file: where fetch is unavailable.
+mkdirSync('dist/sounds',{recursive:true})
+for(const file of readdirSync('audio')){
+ if(!/^[a-z]+\.mp3$/.test(file))continue
+ const key=file.slice(0,-4)
+ writeFileSync('dist/sounds/'+key+'.js','globalThis.urimalClip("'+key+'","'+read('audio/'+file).toString('base64')+'");\n')
+}
