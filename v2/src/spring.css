@@ -271,3 +271,4 @@ body.large .task{font-size:16px}
  .kingdom .credit{bottom:1px;padding:0}
  .kingdom .prior,.kingdom .placard{bottom:24px}
 }
+@media(max-height:360px) and (orientation:landscape){.kingdom .prior{left:auto;right:var(--safe);bottom:46px}}
