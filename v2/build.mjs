@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {readFileSync as read,writeFileSync,mkdirSync} from 'node:fs'
+import {cpSync,readFileSync as read,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const license=read('node_modules/phaser/LICENSE.md','utf8')
 for (const path of ['previous/','v30/','v31/','']) {
@@ -12,3 +12,5 @@ for (const path of ['previous/','v30/','v31/','']) {
  writeFileSync(dir+'index.html',source)
  console.log(dir,Buffer.byteLength(source),createHash('sha256').update(source).digest('hex'))
 }
+// 설치, 접속 안내, 공유 그림 파일을 놀이 옆에 둔다.
+cpSync('public','dist',{recursive:true})

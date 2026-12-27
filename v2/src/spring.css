@@ -253,3 +253,21 @@ body.large .task{font-size:16px}
  #sheet[data-page=garden] .actions{grid-row:5;grid-column:2;font-size:13px}
  #sheet[data-page=garden] .actions button{padding:4px;font-size:13px}
 }
+
+/* 첫 화면의 설치와 접속 안내 */
+.share{min-height:43px;padding:0 13px;font:normal 16px/1 var(--pixel);white-space:nowrap;gap:5px;background:#1d2b49f7;box-shadow:0 0 0 2px #131a30,0 4px #111833}
+.share b{font-weight:normal}
+.credit{position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%);padding:4px 12px;border-radius:6px;background:#0a1530b8;font-size:13px;white-space:nowrap}
+.credit a{color:inherit;text-underline-offset:.2em}
+@media(max-width:980px){.share{min-height:36px;font-size:14px;padding:0 10px}}
+@media(max-aspect-ratio:10/11){.credit{bottom:calc(var(--bottom) + 42px);background:none;padding:4px 0}}
+@media(max-width:550px){
+ .share{min-height:35px;padding:0 9px}
+ .share b,.edition{display:none}
+}
+@media(max-width:350px){.credit{font-size:12px}}
+@media(max-height:530px) and (orientation:landscape){.credit{bottom:5px;font-size:11px;padding:2px 8px}}
+@media(max-height:600px) and (orientation:portrait){
+ .kingdom .credit{bottom:1px;padding:0}
+ .kingdom .prior,.kingdom .placard{bottom:24px}
+}

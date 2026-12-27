@@ -6,7 +6,8 @@
   "scripts": {
     "check": "tsc --noEmit",
     "test": "node test.mjs",
-    "build": "npm run check && npm test && node build.mjs"
+    "build": "npm run check && npm test && node build.mjs",
+    "pages": "npm run build && node pages.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

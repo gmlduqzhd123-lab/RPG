@@ -1,0 +1,43 @@
+name: 우리말 원정대 게시
+on:
+  push:
+    branches: [main]
+    paths: ['v2/**', '.github/workflows/urimal.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: urimal
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+        working-directory: v2
+      - run: npm run pages
+        working-directory: v2
+      - name: 달라진 결과만 올리고 게시 요청
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A urimal
+          if git diff --cached --quiet; then echo "이미 최신"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "우리말 원정대 게시 파일 갱신"
+          git push origin HEAD:main
+          # 자동 작업이 올린 커밋은 Pages를 스스로 깨우지 않으므로 직접 요청한다.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
