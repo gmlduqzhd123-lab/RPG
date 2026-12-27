@@ -92,7 +92,7 @@ export function dress(s:Adventure){
   for(let i=0;i<2;i++){
    const x=29+i*61
    d(x,64,24,5,i?'#6776aa':'#495579')
-   c.drawImage(character('hero',s.job,Math.floor(t*2)%4,0,[...i?tryOn:s.gear,a.outfit]),x-31,3,62,62)
+   c.drawImage(character('hero',s.job,t%4.3>4.1?4:t%2>1?11:0,0,[...i?tryOn:s.gear,a.outfit,Math.floor(level(s)/10)]),x-31,3,62,62)
   }
   for(let j=0;j<5;j++){r(57+j,34+j,2,1,'#ffce61');r(57+j,42-j,2,1,'#ffce61')}
   star(106,15+Math.sin(t*4)*2)
@@ -110,7 +110,7 @@ export function victory(s:Adventure){
   for(const [x,k] of [[37,0],[154,1]]){
    d(x,53,18,4,'#08152e99')
    const friend=pets[s.pet]?.key||'cat'
-   c.drawImage(character(k?friend:'hero',k?0:s.job,Math.floor(t*5)%4,k,[...s.gear,garden(s).outfit]),x-25,5-Math.floor(Math.abs(Math.sin(t*5+k)) *6),50,50)
+   c.drawImage(character(k?friend:'hero',k?0:s.job,k?Math.floor(t*5)%4:10,k,[...s.gear,garden(s).outfit,Math.floor(level(s)/10)]),x-25,5-Math.floor(Math.abs(Math.sin(t*5+k)) *6),50,50)
   }
   r(75,30,42,22,'#50263c');r(77,32,38,17,'#b65131')
   r(76,32,40,4,'#ffd451');r(76,48,40,3,'#f78b30')

@@ -1,6 +1,6 @@
 import {Adventure,upgrade} from './game'
 import {catalog} from './data'
-const key='urimal.v3.'+catalog.version, prior='urimal.v2.'+catalog.version
+const key='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
 export let copied=0
 export let damaged=false
 export type Settings={calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
@@ -36,7 +36,10 @@ export async function restore(){
  }
  let records=await copies(key)
  const moving=!records.length
- if(moving)records=await copies(prior)
+ if(moving){
+  records=await copies(prior)
+  if(!records.length)records=await copies(older)
+ }
  if(!records.length)return
  const data=records[0]
  if(data.slots.length>slots.length)slots.length=Math.min(90,data.slots.length)
@@ -53,7 +56,7 @@ export async function restore(){
  if([0,1,2].includes(data.settings?.selected))Object.assign(settings,data.settings)
  if(moving){
   settings.open=false
-  if(copied)save()
+  if(copied||!damaged)save()
  }
 }
 export function save(){

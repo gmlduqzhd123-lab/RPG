@@ -3,7 +3,8 @@ import {character} from './actors'
 import {rand} from './world'
 import {pets,tasks} from './data'
 import {settings} from './storage'
-import type {Adventure} from './game'
+import {panorama} from './citadel'
+import {Adventure,level} from './game'
 import {cleared,garden} from './bloom'
 
 const palettes=[
@@ -88,70 +89,8 @@ export function vista(canvas:HTMLCanvasElement,s?:Adventure,preview=-1){
   small=canvas.clientWidth/canvas.clientHeight<1.09
   H=small?240:270;W=Math.max(192,Math.round(H*canvas.clientWidth/Math.max(1,canvas.clientHeight)))
   layer=newCanvas(W,H);canvas.width=W;canvas.height=H
-  mid=Math.round(W*(small?.5:.72));stage=small?142:153;foot=small?211:222
-  const {c,r,d,star,tree,castle,cloud}=tools(layer),rng=rand(634)
-  const g=c.createLinearGradient(0,0,0,stage)
-  g.addColorStop(0,p[0]);g.addColorStop(.66,p[1]);g.addColorStop(1,p[2]);c.fillStyle=g;c.fillRect(0,0,W,H)
-  const sun=mid+Math.min(83,W*.24)
-  c.globalAlpha=.14
-  for(let i=1;i<=5;i++)d(sun,stage-84,19+i*8,19+i*8,'#fffdd2')
-  c.globalAlpha=1;d(sun,stage-84,19,19,'#fffce5')
-  for(let i=0;i<W*.4;i++){
-   const x=rng()*W,y=rng()*stage*.65
-   if(night||i%8===0)r(x,y,1,1,'#ffffffab')
-   if(i%18===0)star(x,y)
-  }
-  for(let j=0;j<35;j++){
-   const x=rng()*W,y=22+rng()*110,k=.25+rng()*.9
-   c.globalAlpha=night?.19:.59;cloud(x,y,k,p[2]);cloud(x-4,y+2,k,'#fff5e4')
-   r(x-15,y+7,32,1,'#fff8df')
-  }
-  c.globalAlpha=1
-  for(let j=0;j<3;j++)for(let x=-3;x<=W;x++){
-   const y=stage-30+18*j+12*Math.sin(x*.042+j*7)+5*Math.sin(x*.123+j*3)+rng()*2-17*Math.abs(Math.sin(x*.027+j))
-   r(x,y,1,95,p[3+j])
-   if(j===0&&y<stage-53)r(x,y,1,Math.min(8,stage-y-53),'#f9ecff')
-   if(j===2&&x%4===0)tree(x,y+3,7+rng()*11,p[5],p[5])
-  }
-  r(0,stage+7,W,120,p[8]);for(let i=0;i<W*2;i++){
-   const y=rng()*62,x=rng()*W
-   r(x,stage+y+7,1+rng()*14,1,Math.abs(x-sun)<(y+7)*.56?'#fff0baab':'#a3efff66')
-  }
-  // The high citadel, a stone viaduct and the waterfalls on the eastern cliffs.
-  const base=stage-12,cx=mid-7
-  for(let x=cx-27;x<W+48;x+=21){
-   r(x,base+6,21,4,'#594b75');r(x,base+5,21,1,'#ffcf89')
-   for(let k=0;k<5;k++)r(x-7+k,base+10+k,15-k*2,1,'#695776')
-   r(x-3,base+15,7,21,'#544e72');r(x-3,base+15,2,20,'#c08e85')
-  }
-  for(let x=-65;x<66;x++){
-   const y=Math.floor(base-4+Math.abs(x*.21)+4*Math.sin(x*.092))
-   r(cx+x,y,1,base+50-y-Math.abs(x*.28)+rng()*4,['#47456a','#5f5577','#816080'][Math.abs(Math.floor(x/5))%3])
-   r(cx+x,y,1,6,p[6]);r(cx+x,y,1,2,p[7])
-   if(x%6===0&&Math.abs(x)>16)tree(cx+x,y+1,9+rng()*18,p[5],p[6])
-  }
-  for(const dx of [-46,-42,32,36,39]){
-   r(cx+dx,base+9,5,41,'#60c8ea');r(cx+dx,base+9,2,39,'#d1fbff')
-   d(cx+dx,base+49,6,3,'#d2faff')
-  }
-  castle(cx,base,small?.71:.96,area===5?'#4da4ee':area===1?'#8f6de6':'#eb4746')
-  for(const sign of [-1,1]){
-   let x=sign<0?0:W-1
-   for(let j=0;j<12;j++)tree(x-sign*rng()*45,201,28+rng()*65,p[5],p[6])
-  }
-  for(let x=0;x<W;x++){
-   const y=Math.round(foot-20+3*Math.sin(x*.042)+rng()*3)
-   r(x,y,1,100,p[6]);r(x,y,1,7+rng()*14,p[7])
-   const dy=Math.sin(x*.048)*4
-   r(x,foot-6+dy-rng()*2,1,14+Math.abs(x-mid)*.04,area===5?'#bddff7':'#e5a866')
-   if(rng()<.48)r(x,foot+dy-4+rng()*8,2+rng()*6,2,'#ffeab083')
-  }
-  for(let i=0;i<W*1.2;i++){
-   const x=rng()*W,y=foot-15+rng()*63
-   if(y<foot+14&&Math.abs(x-mid)<92)continue
-   r(x,y,1,6,p[5]);r(x-1,y+2,3,2,p[7])
-   if(i%3===0){d(x,y,2,2,['#fe7290','#fff8cb','#f8c550','#c0b0ff'][i%4]);r(x,y,1,1,'#ffdb4e')}
-  }
+  mid=Math.round(W*(small?.5:.72));stage=small?151:153;foot=small?207:222
+  panorama(layer,p,area,mid,stage,foot,small)
  }
  let shape=0
  function paint(t:number){
@@ -159,7 +98,7 @@ export function vista(canvas:HTMLCanvasElement,s?:Adventure,preview=-1){
   if(!layer||aspect!==shape){shape=aspect;build()}
   const {c,r,d,star,cloud}=tools(canvas)
   c.imageSmoothingEnabled=false;c.drawImage(layer,0,0)
-  c.globalAlpha=night?.22:.55
+  c.globalAlpha=night?.12:.24
   for(let i=0;i<5;i++)cloud(((i*166+t*(2+i))%(W+100))-50,19+i*11,.68,'#fffbec')
   c.globalAlpha=1
   for(let i=0;i<4;i++){
@@ -168,16 +107,21 @@ export function vista(canvas:HTMLCanvasElement,s?:Adventure,preview=-1){
   }
   for(let i=0;i<27;i++){
    const x=mid-53+(i*41)%104
-   if(small&&x<mid)continue
+   if(small&&i%2)continue
    r(x<mid?mid-53+i%7:mid+25+i%10,stage-3+(t*48+i*29)%36,1,3,'#fff')
+  }
+  for(let i=0;i<12;i++){
+   const x=mid+(i%2?-53:25)+Math.round(7*Math.sin(t*1.9+i*7))
+   const y=stage+37-Math.abs(Math.sin(2*t+i*3.43))*4
+   r(x,y,2,1,'#e8ffff')
   }
   const lead=s?.job??0,cast=[(lead+1)%3,(lead+2)%3,lead]
   for(let j=0;j<3;j++){
-   const size=j===2?60:49,x=mid+[-40,40,0][j],y=foot+(j===2?3:-3)
+   const size=j===2?(small?52:61):(small?43:51),x=mid+(j===2?0:(j===0?-1:1)*(small?42:51)),y=foot+(j===2?5:-1)
    d(x,y,16,4,'#3320426e')
-   c.drawImage(character('hero',cast[j],Math.floor(t*2+j)%4,j===1?1:0,j===2&&s?[...s.gear,garden(s).outfit]:undefined),x-size/2|0,Math.round(y-size+Math.sin(t*3+j)),size,size)
+   c.drawImage(character('hero',cast[j],(t+j*1.8)%5>4.82?4:(t+j)%2>1?11:0,0,j===2&&s?[...s.gear,garden(s).outfit,Math.floor(level(s)/10)]:undefined),x-size/2|0,Math.round(y-size+Math.sin(t*3+j)),size,size)
   }
-  const px=mid+69+Math.round(3*Math.cos(t*1.6))
+  const px=mid+(small?74:91)+Math.round(2*Math.cos(t*1.6))
   d(px,foot+3,9,3,'#33204270');c.drawImage(character(pets[s?.pet??0]?.key||'cat',0,Math.floor(t*4)%4,1),px-18,foot-32-Math.floor(Math.abs(Math.sin(t*3))*3),36,36)
   for(let j=0;j<36;j++){
    const x=(j*83+t*(3+j%5))%W,y=(j*59+t*(area===5?15:3))%H

@@ -82,7 +82,7 @@ function landing(){
  populate(sheet,`<canvas id="kingdom" aria-hidden="true"></canvas>
  <div class="mist"></div>
  ${header()}
- <div class="edition">${icon('star')} 우리말 원정대 3.0</div>
+ <div class="edition">${icon('star')} 우리말 원정대 3.1</div>
  <div class="front">
  <div class="royal"><h1>우리말 원정대</h1><canvas id="gametitle" aria-hidden="true"></canvas>
  <div class="legend"><i></i>${icon('spark')}말꽃이 피는 왕국${icon('spark')}<i></i></div></div>
@@ -93,7 +93,7 @@ function landing(){
  <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 옮겼어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'여섯 마당을 누비며 우리말 천 가지를 만나요.'}</p>
  </div></div>
  <div class="placard">${icon('pin')}${chapters[area]}</div>
- ${btn('prior','이전 판 열기','prior')}`,'home')
+ ${btn('prior','3.0판 열기','prior')}`,'home')
  logo($('gametitle'))
  vista($('kingdom') as HTMLCanvasElement,s??undefined)
 }
@@ -421,7 +421,7 @@ export class Client{
   if(k==='sound')settings.audio=!settings.audio
   if(k!=='attack')playFX('tap')
   if(k==='pick'){settings.selected=i;this.drawWindow();return}
-  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'previous/index.html':'urimal25.html'):'/previous/';return}
+  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v30/index.html':'urimal30.html'):'/v30/';return}
   if(k==='new'){this.show('choose',0);return}
   if(k==='visit'){this.show('choose',i);return}
   if(k==='records'||k==='pickLand'){this.show(k);return}

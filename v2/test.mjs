@@ -1,8 +1,8 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {seed:discover,plant,list,garden,meet,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export * from './src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // Guard the Korean vocabulary of all chapters, including wrong answers, titles and hints.
 const retired=/갤러리|아바타|인벤토리|애니메이션|오로라|타이틀|스타일|캐슬|월드맵|꾸미기 샵|프로필|인터페이스|디자인|시스템|메인 화면|이펙트|슬라이드|스키장|썰매 레이스|드래곤|스노우|스노볼|대시보드|부스터|아이템|콤보|체크포인트|매직|플레이|랭킹|이벤트|챌린지|가이드|코인|스타트|리턴|체크|트로피|포인트|레이스|카운트|리더|액션|보너스|미니게임|랭킹|라운드 수|아이디|콤보|마법사 스태프|타이머|던전|리듬|리플레이|플레이어|퀴즈|보너스|캐릭터|게임|힐러|레벨|퀘스트|몬스터|보스|골렘|슬라임|아이템|스킬|캐릭터|펫|튜토리얼|인벤토리|스테이지|미션|메뉴|버튼|점프|스위치|가방|오븐|케이크|주스|빵|쿠키|푸딩|커피|브라우저|스타트|리셋|보너스|아이콘|카드|터치|픽셀|마우스|키보드|조이스틱|스페이스|콤보|판타지|(?:\bLv\.|\bRPG\b)/
@@ -448,4 +448,45 @@ assert.equal(seed.gold,oldGold+2)
 assert.equal(seed.mastered.length,1)
 assert.equal(seed.rewarded.length,1)
 assert.equal(count(upgrade(JSON.parse(JSON.stringify(seed)),1)),1000)
+// Draw every pose on a strict test surface, including the last attainable outfit.
+for(let job=0;job<3;job++)for(let direction=0;direction<4;direction++){
+ for(const gear of [[0,-1,10,-1,-1,0,0],[65,66,67,68,69,3,6]]){
+  const images=[]
+  for(let frame=0;frame<14;frame++){
+   let left=0,top=0,origin=[0,0]
+   const cells=Array(48*48).fill('')
+   drawHero({
+    save(){origin=[left,top]},restore(){[left,top]=origin},
+    translate(x,y){left+=x;top+=y},
+    fillRect(x,y,w,h){
+     x+=left;y+=top
+     if(direction===1)x=48-x-w
+     assert(x>=0&&y>=0&&x+w<=48&&y+h<=48,[job,direction,frame,x,y,w,h].join(','))
+     for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)cells[j*48+i]=this.fillStyle
+    }
+   },job,frame,direction,gear)
+   assert(cells.filter(Boolean).length>260)
+   images.push(cells.join(','))
+  }
+  assert.notEqual(images[1],images[3])
+  assert.notEqual(images[6],images[7])
+  assert.notEqual(images[7],images[8])
+ }
+}
+console.log('Hero poses checked in all four directions')
+// Exercise both migration paths with a private, in-memory store.
+const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version
+const latest=JSON.stringify({slots:[createSave(0),seed,...Array(16).fill(null),newWinter(2)],settings:{selected:2,open:true,calm:true}})
+fixture.set(v25,JSON.stringify({slots:[createSave(0),newVoyage(1)],settings:{selected:1,open:true}}))
+fixture.set(v30,latest)
+Object.defineProperty(globalThis,'localStorage',{value:{
+ getItem:k=>fixture.get(k)??null,
+ setItem(k,v){assert.equal(k,v31);fixture.set(k,v)}
+},configurable:true})
+await restore()
+assert.equal(count(slots[1]),1000);assert.equal(slots[18].q,50);assert.equal(settings.open,false);assert(settings.calm)
+slots[1]=null;save();await restore();assert.equal(slots[1],null);assert.equal(fixture.get(v30),latest)
+fixture.delete(v31);fixture.delete(v30)
+await restore();assert.equal(slots[1].q,10)
+console.log('Previous editions preserved after migration and reload')
 console.log('All checks passed')

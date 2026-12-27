@@ -1,4 +1,5 @@
-import {brush,hero,colors,glyphs,heads,bodies,weapons} from './pixels.js'
+import {drawHero} from './figures'
+import {brush,colors,glyphs} from './pixels.js'
 import {newCanvas,Can} from './terrain'
 import {mobs} from './data'
 const shapes:Record<string,string>={
@@ -664,56 +665,12 @@ const cache:Record<string,Can>={}
 export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
  const hash=[key,n,frame,dir,key==='hero'?equip.join():''].join('.')
  if(cache[hash])return cache[hash]
- const can=newCanvas(48,48)
+ let can=newCanvas(48,48)
  const {c,rect:r,draw,disk:d}=brush(can,48,48)
  const pal:any={...colors}
  if(dir===1){c.translate(48,0);c.scale(-1,1)}
  if(key==='hero'){
-  const temp=newCanvas(40,36);hero(temp,n)
-  const body=brush2(temp)
-  const kit=['#94bddb','#9ae162','#65e9ff','#e694ff','#ffcf49']
-  if(equip[2]>10){
-   body.fillStyle=kit[equip[2]%5];body.fillRect(15,21,10,2)
-   body.fillStyle='#fffab4';body.fillRect(19,21,2,3)
-  }
-  if(dir===2){
-   const cc=['#8c98b9','#7744ba','#3cad75'][n],dd=['#556085','#482785','#157763'][n]
-   body.fillStyle=dd;body.fillRect(12,14,16,5)
-   body.fillStyle=cc;body.fillRect(13,14,14,4)
-   body.fillStyle=dd;body.fillRect(16,16,7,2)
-   body.fillStyle=['#a22739','#4a2473','#11795e'][n];body.fillRect(13,22,14,9)
-   body.fillStyle=kit[Math.max(0,equip[2]%5)];body.fillRect(19,24,2,5);body.fillRect(17,26,6,1)
-  }
-  if(dir===1||dir===3){
-   body.clearRect(12,13,4,5);body.fillStyle=['#8794b5','#753923','#14856b'][n];body.fillRect(12,13,4,6)
-  }
-  if(equip[1]>=0){body.fillStyle=kit[equip[1]%5];body.fillRect(14,11,12,2);body.fillStyle='#fff8bb';body.fillRect(19,10,2,3)}
-  if(equip[0]>0){
-   body.fillStyle=kit[equip[0]%5]
-   if(n===0){for(let j=0;j<9;j++)body.fillRect(1+j,15+j,2,2)}
-   else body.fillRect(31,14,3,4)
-   body.fillStyle='#fff9b4';body.fillRect(n?32:3,n?15:16,1,2)
-  }
-  if(equip[3]>=0){body.fillStyle=kit[equip[3]%5];body.fillRect(13,30,5,2);body.fillRect(22,30,5,2)}
-  if(equip[4]>=0){body.fillStyle=kit[equip[4]%5];body.fillRect(12,25,3,3)}
-  const tint=['','#75f1c5','#ffb3c7','#ffda68'][equip[5]||0]
-  if(tint){
-   body.fillStyle=tint
-   for(let i=0;i<8;i++){
-    body.fillRect(14-i*.56,21+i,3,1);body.fillRect(23+i*.56,21+i,3,1)
-   }
-   body.fillRect(14,19,12,2);body.fillStyle='#fffad9';body.fillRect(19,19,2,3)
-   body.fillRect(18,3,1,6);body.fillRect(16,5,5,1)
-  }
-  if((frame===4||frame===5)&&!dir){
-   body.fillStyle=frame===5?'#ff8384':n===0?'#292940':'#fbc793'
-   body.fillRect(15,14,10,3);body.fillStyle='#2b1d38';body.fillRect(15,16,3,1);body.fillRect(22,16,3,1)
-   if(frame===5){body.fillRect(16,15,1,1);body.fillRect(23,15,1,1)}
-  }
-  const y=11-(frame%2)
-  c.drawImage(temp,0,0,40,30,4,y,40,30)
-  c.drawImage(temp,0,30,20,6,4,41-(frame===1?2:0),20,6)
-  c.drawImage(temp,20,30,20,6,24,41-(frame===3?2:0),20,6)
+  drawHero(c,n,frame,dir,equip)
  }else if(key==='npc'&&n!==0){
   const hair=['h','b','y','m','h','V','n','u','s','b','n','w','h','m','V','s','y','V','h','r','n','w','s','b','h','n','r','V','r','V','b','s','y','h','s','b','V','n','h'][n]
   const shade=['h','o','t','z','b','P','m','r','n','h','z','m','b','V','z','z','o','z','u','u','m','s','n','t','o','s','x','P','u','P','o','z','t','b','n','h','P','m','t'][n]
@@ -760,6 +717,15 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   if(n===9)draw('.kkk.kkk. kgkgkgkgk .kkk.kkk.',21,32)
   if(n>=16){d(17,27,3,3,pal.C);d(17,26,1,1,'#fff9ac');r(16,39,4,4,pal.C);r(25,42,4,3,'#fff3a3')}
   if(n===5)draw('.p.p. ppylp .pRp.',16,27)
+  // Each profession has a small detail worn on the sleeve or apron.
+  if(n===1||n===6||n===9){r(21,39,7,4,'#fddba4');r(22,40,5,2,'#c96949')}
+  if(n>=21&&n<29){r(20,37,9,2,'#4cd9d8');r(23,37,3,3,'#fff0cd')}
+  if(n>=34){r(17,36,14,3,'#852e5a');r(18,36,12,2,'#f06556');r(17,37,3,5,'#db4d57');r(17,40,3,1,'#ffca75')}
+  if(frame===4){r(20,33,8,2,'#ffe3b2');r(21,34,2,1,'#492433');r(25,34,2,1,'#492433')}
+  if(frame===10){
+   r(30,34,3,5,pal.k);r(31,32,4,5,pal.k);r(32,33,2,3,pal.f);r(30,36,2,2,pal.C)
+   r(23,35,3,1,pal.u)
+  }
  }else{
   const mob=key==='mob'?mobs[n]:null
   const type=mob?.shape||(key==='npc'?'cat':key),rows=shapes[type].trim().split(/\s+/)
@@ -773,24 +739,57 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
    pal.a=tint[0];pal.b=tint[1];pal.c=tint[2]
   }
   const x=24-Math.floor(Math.max(...rows.map(x=>x.length))/2),y=47-rows.length-frame%2
-  if(type==='king'||type==='boar'||type==='hare'||type==='mask'){
-   if(frame%2){c.translate(0,47);c.scale(1,.94);c.translate(0,-47)}
-  }
-  if(type==='ray'&&frame%2){c.translate(24,0);c.scale(.88,1);c.translate(-24,0)}
-  if(type==='puffer'&&frame%2){c.translate(24,42);c.scale(1.09,1.1);c.translate(-24,-42)}
-  if(type==='frost'&&frame%2){c.translate(24,0);c.scale(.65,1);c.translate(-24,0)}
-  if(type==='heron'){
+  const wind=frame===6,hit=frame===5,wing=['bird','owlet','bat','owl','dragon','ray','squirrel','frostOwl'].includes(type)
+  if(type==='cat'||type==='rabbit'||type==='cub'||type==='otter'||type==='hatchling'){
+   for(let j=0;j<rows.length;j++){
+    const shift=frame===1?-1:frame===3?1:0
+    for(let k=0;k<rows[j].length;k++){
+     const v=rows[j][k]
+     if(v==='.')continue
+     const tail=type==='cat'&&k>=15&&j>=7||type==='cub'&&k>=13
+     const ear=(type==='cat'||type==='rabbit'||type==='cub')&&j<4
+     const foot=j>=rows.length-2
+     const dx=ear&&j<2?shift:tail?shift:0
+     const dy=tail&&j<10?shift:foot&&shift*(k-6)>0?-1:0
+     r(x+k+dx,y+j+dy,1,1,pal[v])
+    }
+   }
+   if(type==='cat'){r(x+6,y+10,4,2,'#e94448');r(x+7,y+11,2,2,'#ffe84f')}
+  }else if(type==='heron'||wing){
    for(let j=0;j<rows.length;j++){
     const arr=rows[j].split('')
     for(let k=0;k<arr.length;k++)if(arr[k]!=='.'){
-     const lift=frame%2&&Math.abs(15-k)>6?Math.round((Math.abs(15-k)-6)*.48):0
+     const spread=Math.abs(24-(x+k))-Math.floor((24-x)*.46)
+     const lift=spread>0?Math.max(y+j-46,Math.round(spread*(frame===1||wind?.55:frame===3?-.3:0))):0
      r(x+k,y+j-lift,1,1,pal[arr[k]])
      if(lift>0&&j<7)r(x+k,y+j-lift,1,2,pal[arr[k]])
     }
    }
   }else draw(rows,x,y,pal)
-  if(n===8&&key==='mob')draw('y..l..y yylylyy .lyyly. .yyyyy.',20,y-3)
+  if(wind&&type==='slime'){
+   for(let i=0;i<3;i++){r(x+3+i,y+7+i,2,1,colors.k);r(x+13-i,y+7+i,2,1,colors.k)}
+  }
+  if(n===8&&key==='mob')draw('k...k...k kykkykkyk kyylylyyk .kyryyyk. .kiiiiik. ..kkkkk..',19,y-5)
+  if(type==='whale'){
+   r(x+6,y+6,3,1,colors.w);r(x+18,y+4,3,1,pal.c)
+  }
+  // Scale the completed cell once. Fractional transforms of individual squares soften their edges.
+  let width=48,height=48
+  if(wind){width=52;height=40}
+  else if(hit){width=44;height=52}
+  else if(frame%2){
+   if(['king','boar','hare','mask'].includes(type))height=45
+   if(type==='ray')width=42
+   if(type==='puffer'){width=52;height=53}
+   if(type==='frost')width=32
+  }
   if((frame===1||frame===3)&&['cat','rabbit','sheep','bread'].includes(type))r(21+(frame===3?6:0),46,3,1,colors.k)
+  if(width!==48||height!==48){
+   const scaled=newCanvas(48,48),ctx=brush2(scaled)
+   ctx.imageSmoothingEnabled=false
+   ctx.drawImage(can,(48-width)/2,48-height,width,height)
+   can=scaled
+  }
  }
  cache[hash]=can
  return can
