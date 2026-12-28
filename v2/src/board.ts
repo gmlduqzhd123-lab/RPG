@@ -1,3 +1,4 @@
+import {hq,vistaDraw} from './ink'
 import {screenButton} from './display'
 import {brush} from './pixels.js'
 import {newCanvas} from './terrain'
@@ -13,7 +14,8 @@ const el=(key:string)=>document.getElementById(key)!
 const set=(k:string,str:string)=>{if(el(k).textContent!==str)el(k).textContent=str}
 function background(i:number){
  const out=newCanvas(480,240),b=brush(out,480,240),{rect:r,disk:d,c}=b
- twilight(b,480,148,Math.floor(i/2))
+ hq(out,480,240)
+ if(!vistaDraw(c,4,0,0,480,152))twilight(b,480,148,Math.floor(i/2))
  const ring=stalls[i].mode==='push'
  r(0,144,480,96,'#6b3549')
  for(let k=0;k<8;k++)for(let j=0;j<8;j++){
@@ -128,8 +130,8 @@ export class Board{
  }
  paint(pad:HTMLCanvasElement){
   const c=pad.getContext('2d')!,m=this.m,t=m.elapsed,d=m.d,n=d.wins,push=m.mode==='push'
-  c.imageSmoothingEnabled=false
-  c.drawImage(this.backdrop,0,0)
+  hq(pad,480,240)
+  c.drawImage(this.backdrop,0,0,480,240)
   const r=(x:number,y:number,w:number,h:number,col:string)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
   const o=(x:number,y:number,w:number,h:number,col:string)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()}
   const p=(x:number,y:number,s:number,col:string)=>{r(x-s,y,2*s+1,1,col);r(x,y-s,1,2*s+1,col)}

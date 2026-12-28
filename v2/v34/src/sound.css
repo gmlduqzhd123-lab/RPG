@@ -1,0 +1,103 @@
+#hud .fieldOptions .soundKey{width:44px;min-width:44px;padding:5px}
+.soundKey[aria-pressed=true]{border-color:#85e6bb!important;background:#174750!important}
+#sheet[data-page=audio] .window{width:min(100%,572px)}
+#sheet[data-page=audio] .content{gap:13px;padding:17px 21px 20px;scroll-padding:16px}
+#sheet[data-page=audio] .content>*{flex-shrink:0}
+.musicHead{position:relative;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:13px;background:radial-gradient(ellipse at 7% 118%,#278885 0,transparent 52%),linear-gradient(112deg,#163954,#383460);padding:11px 12px;border:1px solid #5c88a4;border-radius:12px}
+.musicPicture{display:grid;place-items:center;position:relative;width:62px;min-height:50px;isolation:isolate}
+.musicPicture:before{content:"";position:absolute;width:45px;height:45px;border-radius:50%;background:#ffe79d;box-shadow:0 0 0 5px #ffe39520,0 0 34px #ffdc7347;z-index:-1}
+.musicPicture i{position:absolute;left:2%;top:26%;width:3px;height:3px;background:#fff6c6;box-shadow:3px 0 #ffe181,-3px 0 #ffe181,0 3px #ffe181,0 -3px #ffe181}
+.musicPicture i+i{left:auto;right:3%;top:65%}
+.musicPicture i:last-child{right:7%;top:13%;transform:scale(.67)}
+.musicHead .face{width:46px;height:46px;filter:drop-shadow(0 3px 1px #10153366)}
+.musicHead small,.listening small{display:block;font-size:13px;line-height:1.5;color:#ccdfef}
+.musicHead small{color:#97f2df}
+.musicHead strong{display:block;font-size:19px;color:#fff5ce;line-height:1.35;margin-top:3px}
+.musicHead button{padding:7px 12px;font-size:15px}
+.musicHead .quietButton{background:#182b4c;border-color:#7492b8}
+.listening{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.listening button{gap:14px;text-align:left;font-weight:800;font-size:18px}
+.listening button .sprite{width:28px;height:28px}
+.listening button[aria-pressed=true]{background:linear-gradient(#15545d,#1e414e);border-color:#6ad8b8;color:#a0ffde}
+.volumeRows{border-radius:12px;background:#0d1d39b8;border:1px solid #456182;padding:3px 16px}
+.volumeRow{--accent:#83e7cb;display:grid;grid-template-columns:112px minmax(70px,1fr) 34px;gap:14px;align-items:center;min-height:47px}
+.volumeRow+.volumeRow{border-top:1px solid #879dc32b}
+.volumeRow:first-child{--accent:#ffd373}
+.volumeRow label{display:flex;align-items:center;gap:9px;font-size:16px;color:#f3f6ff}
+.volumeRow output{font-variant-numeric:tabular-nums;color:var(--accent);text-align:right;font-size:17px}
+.volumeRow input{display:block;appearance:none;background:linear-gradient(to right,var(--accent) var(--fill),#405375 var(--fill)) center/100% 7px no-repeat;min-width:0;width:100%;height:39px;padding:0;margin:0;border:0;cursor:pointer;touch-action:pan-y}
+.volumeRow input:focus-visible{outline:2px dashed #ffde8f;outline-offset:2px}
+.volumeRow input::-webkit-slider-thumb{appearance:none;border-radius:8px;width:21px;height:25px;border:2px solid #182d48;background:linear-gradient(#fffce2 0 23%,var(--accent) 24% 82%,#112b4366 83%),var(--accent);box-shadow:0 2px #080f25}
+.volumeRow input::-moz-range-thumb{border-radius:8px;width:18px;height:22px;border:2px solid #182d48;background:var(--accent)}
+.soundSamples{display:flex;gap:8px;align-items:center}
+.soundSamples small{color:#bfd1ea;font-size:14px;margin-right:5px}
+#sheet .soundSamples button{padding:6px 10px;font-size:15px;flex:1;min-height:41px}
+#sheet .soundHint{font-size:13px;line-height:1.4}
+#sheet .hearWord{background:linear-gradient(#1e545b,#173849);border-color:#75d3bc;color:#b2ffdf;gap:12px;padding:10px}
+.hearWord span{display:flex;align-items:center;gap:3px;height:22px}
+.hearWord i{background:#ffe19a;height:7px;width:4px;border-radius:2px}
+.hearWord i:nth-child(even){height:15px;animation-delay:.08s}
+.hearWord i:nth-child(3){height:21px;animation-delay:.14s}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.calm) .ringing i{animation-name:listen;animation-duration:.35s;animation-iteration-count:4}
+}
+@keyframes listen{50%{transform:scaleY(.32)}}
+@media(max-width:720px),(max-height:560px){
+ #hud.hasBoss .fieldOptions{gap:5px}
+ #hud.hasBoss #where button{max-width:calc(54vw - 113px);font-size:12px;white-space:normal;padding-inline:3px;line-height:1.1}
+ #hud.hasBoss .fieldOptions :is(.soundKey,.wideKey){min-width:39px;width:39px;padding-inline:4px}
+}
+@media(max-width:520px),(max-height:670px){
+ #sheet[data-page=audio] .content{padding:11px;gap:10px}
+ .musicHead{grid-template-columns:42px 1fr auto;gap:7px;padding:10px 8px}
+ .musicHead strong{font-size:16px}
+ .musicPicture{width:40px;min-height:40px}
+ .musicPicture:before,.musicHead .face{width:35px;height:35px}
+ .musicPicture i{display:none}
+ .musicHead button{padding:5px 8px;font-size:14px;gap:5px}
+ .listening{gap:9px}
+ .listening button{padding:7px;gap:8px;font-size:16px}
+ .listening button .sprite{width:21px;height:21px}
+ .listening small{font-size:12px}
+ .volumeRows{padding:2px 10px}
+ .volumeRow{grid-template-columns:90px minmax(60px,1fr) 30px;gap:8px;min-height:43px}
+ .volumeRow label,.volumeRow output{font-size:14px;gap:6px}
+ .volumeRow label img{width:16px;height:16px}
+ .soundSamples{gap:6px}
+ .soundSamples small{font-size:13px}
+ #sheet .soundSamples button{padding:5px 4px;font-size:14px}
+ #sheet .soundHint{font-size:12px}
+ #sheet[data-page=book] .gtoolbar{gap:6px}
+ #sheet[data-page=book] .gtoolbar button{font-size:13px;padding-inline:7px;gap:3px}
+}
+@media(max-width:380px){
+ .listening img,.musicHead button img,#sheet[data-page=book] .gtoolbar img{display:none}
+ .soundSamples small{display:none}
+ #hud .fieldOptions{gap:5px}
+ #hud .fieldOptions :is(.soundKey,.wideKey){min-width:39px;width:39px}
+ #hud:not(.hasBoss) #where button{max-width:calc(100vw - 194px)}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:640px){
+ #sheet[data-page=audio] .window{width:min(96vw,890px)}
+ #sheet[data-page=audio] .content{display:grid;grid-template-columns:43% 1fr;grid-template-rows:auto auto auto auto;gap:10px 16px}
+ .volumeRows{grid-area:1/2/4/3;display:grid}
+ .musicHead{grid-template-columns:1fr auto}
+ .musicPicture,.listening img{display:none}
+ .musicHead strong{font-size:15px}
+ .musicHead img{width:17px;height:17px}
+ .listening button{padding:7px 4px}
+ #sheet .soundSamples button{font-size:13px}
+ #sheet .soundHint,.soundDone{align-self:center}
+}
+@media(max-width:380px){
+ #game #hud .fieldOptions .wideKey{padding-inline:4px}
+ #game #hud .fieldOptions .wideKey span{display:none}
+}
+@media(max-width:520px) and (max-height:610px){
+ #sheet[data-page=audio] .content{gap:8px;padding:8px 10px 10px}
+ #sheet[data-page=audio] .soundHint{display:none}
+ .volumeRow input{height:36px}
+ .volumeRow{min-height:37px}
+ .musicHead{padding-block:6px}
+ .listening button{padding-block:5px}
+}

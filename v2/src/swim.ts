@@ -1,3 +1,4 @@
+import {hq,vistaDraw} from './ink'
 import {character,artIcon} from './actors'
 import {playFX} from './storage'
 import {clamp} from './world'
@@ -82,13 +83,14 @@ export class StarSwim{
  }
  paint(){
   const c=this.canvas.getContext('2d')!,t=this.clock
-  c.imageSmoothingEnabled=false
+  hq(this.canvas,352,180)
+  vistaDraw(c,3,0,0,352,180)
   for(let i=0;i<3;i++){
    const v=i*60
    const grad=c.createLinearGradient(0,v,0,v+60)
    grad.addColorStop(0,i===this.row?'#168db4':'#165485')
    grad.addColorStop(1,i===this.row?'#20468e':'#1b2b64')
-   c.fillStyle=grad;c.fillRect(0,v,352,60)
+   c.globalAlpha=.62;c.fillStyle=grad;c.fillRect(0,v,352,60);c.globalAlpha=1
    c.fillStyle=i===this.row?'#ffe888':'#6096c6';c.fillRect(0,v,3,60)
    c.fillStyle='#88eff65a'
    for(let j=0;j<44;j++)c.fillRect(361-(j*97+t*(30+j%5*19))%369,v+3+j*37%56,2+j%4*1.5,1)

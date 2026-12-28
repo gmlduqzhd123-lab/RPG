@@ -1,8 +1,15 @@
-# 우리말 원정대 3.4 · 말꽃이 피는 왕국
+# 우리말 원정대 3.5 · 말꽃이 피는 왕국
 
-[우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [3.3판 열기](https://urimal-expedition.vercel.app/v33/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
+[우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [3.4판 열기](https://urimal-expedition.vercel.app/v34/) · [3.3판 열기](https://urimal-expedition.vercel.app/v33/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
 
 여섯 마당에서 모두 30곳을 탐험합니다. 임무 60개와 물건 120종, 동물 친구 여덟 마리가 있습니다.
+
+## 3.5에서 만나는 그림
+
+- 붓으로 그린 왕국을 첫 화면에서 만납니다. 직업을 고를 때와 모험 중 체력을 살필 때 같은 초상화를 볼 수 있습니다.
+- 세 직업은 네 방향으로 움직입니다. 걸음과 도약, 휘두르기와 지키기, 옷과 장비에 따라 움직임과 빛깔이 달라집니다.
+- 여섯 마당과 왕국 지도, 말꽃 정원, 헤엄치기, 장터 놀이, 눈썰매에 새 풍경을 담았습니다. 모험 중 화면을 넓히거나 기기를 돌려도 손으로 가리킨 곳과 이동할 위치가 맞도록 화면 크기와 그림을 그리는 크기를 따로 계산합니다.
+- 일곱 장의 원화 묶음을 새로 만들었습니다. 첫 그림과 초상화, 여섯 풍경과 바닥의 붓결, 나무와 건물, 동물과 적의 모습을 담았습니다. 모험가와 마을 사람의 움직임, 물건과 조작 표시는 직접 그립니다.
 
 ## 3.4에서 만나는 소리
 
@@ -39,7 +46,7 @@
 
 - ‘새로운 모험’에서 전사, 마법사, 치유사 가운데 하나를 골라 종달새 마을로 떠납니다. ‘마당 고르기’로 원하는 곳에서 따로 시작할 수 있습니다. 마당마다 10단계씩 높아집니다.
 - ‘이어서 모험하기’로 마지막 모험을 열거나 ‘나의 모험 기록’에서 출발지와 직업, 날짜를 보고 고릅니다. 같은 직업과 출발지로 한 기록이 있을 때는 ‘새 기록으로 시작’을 누르면 원래 기록도 남습니다. 기본 18자리와 추가 72자리가 있습니다.
-- 3.4판은 같은 기기에서 같은 주소와 사용자 환경으로 처음 열 때 3.3판의 모험 기록과 설정을 복사합니다. 없으면 3.2판, 3.1판, 3.0판, 2.5판 차례로 찾습니다. 이후 각 판은 따로 저장합니다. 저장 공간을 지우면 모든 판의 기록이 사라질 수 있습니다. 다른 기기나 내려받은 판으로 자동 전송되지 않습니다.
+- 3.5판은 같은 기기에서 같은 주소와 사용자 환경으로 처음 열 때 3.4판의 모험 기록과 설정을 복사합니다. 없으면 3.3판, 3.2판, 3.1판, 3.0판, 2.5판 차례로 찾습니다. 이후 각 판은 따로 저장합니다. 저장 공간을 지우면 모든 판의 기록이 사라질 수 있습니다. 다른 기기나 내려받은 판으로 자동 전송되지 않습니다.
 - 한 마당을 마치면 다음 곳으로 떠나거나 마을을 더 둘러볼 수 있습니다. 다시 떠날 때는 ‘길찾기’를 누릅니다. 왕국 지도에서 다녀온 곳으로 돌아갈 수 있습니다. 반짝임에 숨은 보물 여섯 개를 찾아보세요.
 
 ## 말꽃 정원과 봇짐
@@ -156,12 +163,12 @@ TypeScript 검사와 `test.mjs`를 거쳐 Phaser, 낱말 자료와 그림을 `di
 
 `main`에 `v2`의 변경을 올리면 `.github/workflows/urimal.yml`이 검사와 제작을 거쳐 저장소의 `urimal/`을 갱신하고 https://gmlduqzhd123-lab.github.io/RPG/urimal/ 에 게시합니다. `urimal/`은 직접 고치지 않습니다. 손으로 갱신할 때는 `npm run pages`를 실행합니다. 자동 갱신이 `main`에 커밋을 더할 수 있으므로 이어서 작업하기 전에 `git pull`을 먼저 합니다. 설치 안내, 접속 안내, 공유 그림과 아이콘은 `public/`에 있습니다. 모험 기록은 주소마다 따로 저장됩니다.
 
-## 3.4 제작과 이전 판 보존
+## 3.5 제작과 이전 판 보존
 
-- 3.3판의 화면과 원본을 `v33/`에, 3.2판을 `v32/`에, 3.1판을 `v31/`에, 3.0판을 `v30/`에, 2.5판을 `previous/`에 보존합니다. 제작할 때 `dist/index.html`, `dist/v33/index.html`, `dist/v32/index.html`, `dist/v31/index.html`, `dist/v30/index.html`, `dist/previous/index.html`을 함께 만듭니다. 3.3의 원본은 068bbbf8e348d44f9cc7a7d6110d2fd944a6afea, 3.2의 원본은 7dcab7d5b460a8fa84fbfa2caf0ee3e5a06f90bd, 3.1의 원본은 1d6db3f365be5b336d7cf1ecb7ab6b18f587c17a, 3.0의 원본은 1d8d92fb6e427358c9ae7ff9f00dc61132aca9e1, 2.5의 원본은 bba29b412dc9f6595f9c878222c7e1749591cfee입니다.
+- 3.4판의 화면과 원본을 `v34/`에, 3.3판을 `v33/`에, 3.2판을 `v32/`에, 3.1판을 `v31/`에, 3.0판을 `v30/`에, 2.5판을 `previous/`에 보존합니다. 제작할 때 `dist/index.html`, `dist/v34/index.html`, `dist/v33/index.html`, `dist/v32/index.html`, `dist/v31/index.html`, `dist/v30/index.html`, `dist/previous/index.html`을 함께 만듭니다. 3.4의 원본은 5fa98e2f9249d5ba12c8153e1b928dbc9446726c, 3.3의 원본은 068bbbf8e348d44f9cc7a7d6110d2fd944a6afea, 3.2의 원본은 7dcab7d5b460a8fa84fbfa2caf0ee3e5a06f90bd, 3.1의 원본은 1d6db3f365be5b336d7cf1ecb7ab6b18f587c17a, 3.0의 원본은 1d8d92fb6e427358c9ae7ff9f00dc61132aca9e1, 2.5의 원본은 bba29b412dc9f6595f9c878222c7e1749591cfee입니다.
 - `src/bindings.ts`는 글쇠 배치, `src/display.ts`는 전체 화면과 복귀, `src/leap.ts`는 뛰기와 안전한 착지, `src/leap.css`는 새 단추와 안내를 맡습니다.
 - `src/trail.css`에서 화면의 크기와 방향에 따라 조작부를 배치합니다. `src/main.ts`는 손과 글쇠의 입력, `src/arrows.ts`는 대화와 차림표의 선택, `src/ui.ts`는 모험 화면과 창을 맡습니다.
-- `src/figures.ts`는 모험가의 동작을, `src/citadel.ts`는 성과 마을을, `src/seasons.ts`는 마당별 풍경과 걸음의 흔적을 맡습니다. 그림과 발자국은 모험 기록에 넣지 않습니다.
+- `src/hero.ts`는 모험가의 동작을, `src/village.ts`는 건물과 나무를, `src/meadow.ts`는 땅과 길을, `src/seasons.ts`는 마당별 풍경과 걸음의 흔적을 맡습니다. 그림과 발자국은 모험 기록에 넣지 않습니다.
 - `src/storage.ts`는 두 저장소에서 온전한 최신 기록을 찾아 첫 복사 때만 이전 이름을 읽고 새 이름에만 씁니다. 실제 이용자의 자료를 전송하거나 수집하지 않습니다.
-- `src/bloom.ts`는 낱말의 발자취, `src/landscape.ts`는 왕국 풍경과 지도, `src/yard.ts`는 정원, `src/wardrobe.ts`는 물건과 보물 상자를 맡습니다. 새 그림은 기존 작품의 그림과 이 판에서 직접 만든 그림으로 이루어집니다. 외부 그림이나 음악은 추가하지 않았습니다.
+- `src/bloom.ts`는 낱말의 발자취, `src/landscape.ts`는 왕국 풍경과 지도, `src/yard.ts`는 정원, `src/wardrobe.ts`는 물건과 보물 상자를 맡습니다. 그림 원본은 이 판을 위해 새로 만들었으며 음악은 3.4판의 곡을 그대로 씁니다.
 - 3.0에서 추가한 확인 항목은 이전 마당 건너뛰기, 말씨앗 1,000개 모으기, 처음 만난 말과 다시 만난 말 구별, 첫 꽃밭 순서 유지, 정답과 보상 중복 방지입니다.

@@ -1,7 +1,7 @@
 import type {Mix} from './sound'
 import {Adventure,upgrade} from './game'
 import {catalog} from './data'
-const key='urimal.v34.'+catalog.version, recent='urimal.v33.'+catalog.version, lastEdition='urimal.v32.'+catalog.version, beforeLast='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
+const key='urimal.v35.'+catalog.version, previous='urimal.v34.'+catalog.version, recent='urimal.v33.'+catalog.version, lastEdition='urimal.v32.'+catalog.version, beforeLast='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
 export let copied=0
 export let damaged=false
 export type Settings={mix?:Mix,classic?:boolean,hideKeys?:boolean,practised?:boolean,arrows?:boolean,roomy?:boolean,trim?:boolean,calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
@@ -38,7 +38,8 @@ export async function restore(){
  let records=await copies(key)
  const moving=!records.length
  if(moving){
-  records=await copies(recent)
+  records=await copies(previous)
+  if(!records.length)records=await copies(recent)
   if(!records.length)records=await copies(lastEdition)
   if(!records.length)records=await copies(beforeLast)
   if(!records.length)records=await copies(prior)

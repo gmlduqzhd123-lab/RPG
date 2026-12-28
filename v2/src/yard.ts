@@ -1,3 +1,5 @@
+import {ink,hq,vistaDraw,swatch} from './ink'
+import {prop} from './village'
 import {Adventure} from './game'
 import {garden,list,steps,growth} from './bloom'
 import {newCanvas} from './terrain'
@@ -25,28 +27,21 @@ export class Yard{
  field:HTMLCanvasElement
  constructor(public s:Adventure,public page:number,public found:(no:number)=>void,public inspect:(no:number)=>void){
   const canvas=this.field=document.getElementById('yard') as HTMLCanvasElement
-  canvas.width=320;canvas.height=174
+  hq(canvas,320,174)
   const fixed=newCanvas(320,174),a=garden(s),ids=list(s),n=ids.length
   const flowers=ids.slice(page*12,page*12+12),rng=rand(99)
-  const {c,r,d,tree,star,cloud}=tools(fixed)
+  hq(fixed,320,174)
+  const {c,r,d,star}=tools(fixed)
   const sky=c.createLinearGradient(0,0,0,70);sky.addColorStop(0,'#318acc');sky.addColorStop(1,'#befbf0')
   c.fillStyle=sky;c.fillRect(0,0,320,80)
-  cloud(50,26,1,'#dcfefc');cloud(234,16,.66,'#fffcf1');d(274,25,15,15,'#fff4b8')
-  for(let i=0;i<7;i++)d(i*55,73,59,28+(i%3)*8,i%2?'#409597':'#5ab99c')
+  vistaDraw(c,0,0,0,320,92)
   if(n>=500)for(let i=0;i<6;i++){c.beginPath();c.arc(99,87,76-i*3,Math.PI,2*Math.PI);c.strokeStyle=petals[i];c.lineWidth=3;c.stroke()}
-  for(let i=0;i<45;i++)tree(rng()*320,68+rng()*8,15+rng()*20,'#257979','#42ae7f')
-  r(0,70,320,104,'#7bca60')
-  for(let i=0;i<1100;i++){
-   const x=rng()*320,y=69+rng()*107
-   r(x,y,1+rng()*6,1,i%2?'#b8e663':'#57b863')
-  }
-  for(let x=0;x<320;x++){
-   const y=117+Math.sin(x*.042)*3;r(x,y,1,15+rng()*5,'#e9c071')
-   r(x,y+rng()*14,2,2,'#fce298')
-  }
-  for(let y=67;y<174;y++){
-   const x=149+Math.sin(y*.06)*3;r(x,y,20+rng()*4,1,'#e9c071');r(x+rng()*20,y,3,1,'#f7d688')
-  }
+  const pen=ink(c)
+  pen.rect(0,70,320,104,0,pen.wash(70,174,'#77be6c','#c0dd79','#6aba6b'))
+  const meadow=swatch(c,0,134)
+  if(meadow){c.fillStyle=meadow;c.globalAlpha=.57;c.fillRect(0,70,320,104);c.globalAlpha=1}
+  for(let i=0;i<400;i++)d(rng()*320,70+rng()*107,.6+rng(),.58,i%2?'#f7ffb76e':'#3798536e')
+  pen.path('M0 126 C126 115 184 136 320 126 M161 69 Q155 134 162 175','','#ffda90',19)
   for(let i=0;i<2;i++)for(let j=0;j<6;j++){
    const x=13+j*20+i*197
    r(x,66,18,3,'#6c4a46');r(x,65,18,2,'#fff1af');r(x,60,5,14,'#89514a');r(x+1,60,3,13,'#f8d194')
@@ -60,20 +55,12 @@ export class Yard{
    d(33,72,6,2,'#358468');star(35,69,1,'#ff9bbb')
   }
   if(n>=200){
-   r(239,42,41,32,'#643248');r(241,46,37,26,'#ffd393');r(246,53,11,20,'#6c4341');r(264,54,9,10,'#8e4439')
-   r(265,55,7,7,'#fffc92')
-   for(let i=0;i<19;i++){r(259-i*1.35,29+i,i*2.7+1,1,i%5?'#e04e46':'#aa3440')}
+   c.drawImage(prop('house',1,0,true),216,3,86,77)
    c.drawImage(character('cat',0),259,51,26,26)
   }
   if(n>=300){
    const gold=n>=1000
-   r(151,37,16,33,'#7b4250');r(154,37,4,33,'#b26b48');d(158,70,18,3,'#946046')
-   for(let i=0;i<22;i++){
-    const x=158+Math.cos(i*2)*rng()*31,y=38-(i*.97)
-    d(x,y,16,13,gold?'#c9712e':'#265572')
-    d(x,y-3,15,11,gold?'#ffbc38':'#309c68')
-    d(x-5,y-7,9,7,gold?'#fff087':'#8ad655')
-   }
+   c.drawImage(prop('tree',gold?2:0,gold?22:0,true),81,-53,155,139)
    for(let i=0;i<16;i++)star(130+rng()*57,12+rng()*29,1)
   }else{
    d(160,70,11,3,'#2b7a55');r(159,55,2,14,'#346e41');d(153,57,6,3,'#72cf64');d(165,53,5,4,'#baee64')
@@ -136,7 +123,7 @@ export class Yard{
     }else{this.x+=dx*move/dist;this.y+=dy*move/dist}
    }
    const {c,r,d,star}=tools(canvas)
-   c.drawImage(fixed,0,0)
+   c.drawImage(fixed,0,0,320,174)
    if(n>=700)for(let i=0;i<12;i++)star(35+i*7%17,40+(i*7+f*25)%34)
    if(n>=50)for(let i=0;i<5;i++){
     const x=150+Math.cos(f+i*2)*119,y=62+Math.sin(f*2+i*7)*24,j=Math.round(Math.sin(f*12+i)*1.7)+2

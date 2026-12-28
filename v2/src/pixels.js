@@ -9,10 +9,10 @@ const colors={
 }
 function brush(canvas,width,height){
  canvas.width=width; canvas.height=height
- const c=canvas.getContext('2d'); c.imageSmoothingEnabled=false
+ const c=canvas.getContext('2d'); c.imageSmoothingEnabled=true
  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
  function disk(x,y,rx,ry,col){
-  for(let i=-ry;i<=ry;i++){const dx=Math.round(rx*Math.sqrt(Math.max(0,1-i*i/((ry+.35)**2))));rect(x-dx,y+i,2*dx+1,1,col)}
+  c.beginPath();c.ellipse(x,y,Math.abs(rx),Math.abs(ry),0,0,2*Math.PI);c.fillStyle=col;c.fill()
  }
  function draw(sprite,x=0,y=0,pal=colors){
   const rows=Array.isArray(sprite)?sprite:sprite.trim().split(/\s+/)

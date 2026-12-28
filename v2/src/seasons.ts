@@ -1,3 +1,4 @@
+import {ink as details} from './ink'
 import {pencil} from './figures'
 import {rand,W,H,Region,Point} from './world'
 type C=CanvasRenderingContext2D
@@ -350,7 +351,9 @@ export class Weather{
  private zone=-1
  private stride=1
  paint(c:C,z:number,s:Point,t:number,moving:boolean,dir:number,quiet:boolean){
-  const {r,d,star,line}=pencil(c),area=Math.floor(z/5)
+  const brush=details(c),area=Math.floor(z/5)
+  const r=(x:number,y:number,w:number,h:number,p:string)=>brush.rect(x,y,w,h,.5,p)
+  const d=brush.oval,line=brush.line,star=(x:number,y:number,p:string,s=1)=>brush.star(x,y,s*1.5,p,'',4)
   if(quiet||z!==this.zone){this.steps.length=0;this.zone=z}
   if(quiet)return
   const duration=[.55,.83,.61,1.05,.65,3.8][area]
@@ -389,12 +392,13 @@ export class Weather{
    const x=bx+Math.sin(a*.43)*22+push*(s.x>bx?-21:21),y=by+Math.cos(a)*9-34*push
    if(area===0&&z!==4){
     d(x,y+5,4,1,'#1849424f')
-    const u=1+Math.floor((1+Math.sin(t*12+j))*1.3)
+    const u=1.8+Math.sin(t*12+j)
     for(const k of [-1,1]){
-     d(x+k*u,y-3,u,3,'#613555');d(x+k*u,y-3,u-1,2,j%2?'#ffad42':'#ff8aa2')
-     r(x+k*u,y-5,1,2,white);r(x+k,y,2,2,'#fff4b2')
+     d(x+k*u,y-3,u,3.4,j%2?'#ffad42':'#ff8aa2','#783859',.4,k*.33)
+     d(x+k*u,y-4,.64,.9,white)
+     d(x+k*1.45,y,1.55,1.1,'#ffe5ad','#783859',.41)
     }
-    r(x,y-4,1,6,ink)
+    line(x,y-4,x,y+1,ink,.85)
    }else if(area===1||z===4){
     const X=x+Math.cos(a*1.6)*8,Y=y-9+Math.sin(a*1.7)*7
     if(Math.sin(t*1.6+j)>-.65){

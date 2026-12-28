@@ -1,4 +1,4 @@
-import {adorn,dressGround,Weather} from './seasons'
+import {Weather} from './seasons'
 import {calm} from './landscape'
 import {opponent} from './winter'
 import {sledPaint} from './frost'
@@ -6,7 +6,10 @@ import {stalls,actors,match,markColors,badge} from './folk'
 import {deep} from './deep'
 import {sail} from './tide'
 import {artIcon,character} from './actors'
-import {terrain,scenery,Can,newCanvas} from './terrain'
+import {ink as pen,hq,art as image} from './ink'
+import {prop} from './village'
+import {ground} from './meadow'
+import {Can,newCanvas} from './terrain'
 import {pets,mobs,npcNames,areas,tasks} from './data'
 import {isKeeper} from './wind'
 import {Expedition,danger,alive,level,Target} from './game'
@@ -17,35 +20,44 @@ const art=new Map<string,Can>()
 function sprite(k:string,n:number,z:number,active:boolean){
  const id=k+','+n+','+z+','+active
  let p=art.get(id)
- if(!p){p=scenery(k,n,z,active);adorn(p,k,n,z,active);art.set(id,p)}
+ if(!p){
+  p=prop(k,n,z,active)
+  if(art.size>=56)art.delete(art.keys().next().value!)
+  if(image('props'))art.set(id,p)
+ }
  return p
 }
 const names=['모리','보리','솔아','상점','단비','별이','바람','새봄','돌돌','낱말 도감','여울','바다','이슬','나래','샘','보름','새하','다래','우람','봄이','누리','하늬','윤슬','물새','마루','두리','은별','한결','두리번','바름','다정','해찬','소담','한빛','겨울이','솔잎','초승이','산들','새싹']
 const cream='#fff5c2',ink='#141c36',yellow='#ffcf4c'
 function box(c:C,x:number,y:number,w:number,h:number,col:string){
- c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
+ c.fillStyle=col
+ if(w>1&&h>1&&w<80&&h<80){c.beginPath();c.roundRect(x,y,w,h,Math.min(w,h,6)*.35);c.fill()}
+ else c.fillRect(x,y,w,h)
 }
 function oval(c:C,x:number,y:number,w:number,h:number,col:string,stroke=false,line=1){
- c.beginPath();c.ellipse(Math.round(x),Math.round(y),w,h,0,0,tau)
+ c.beginPath();c.ellipse(x,y,w,h,0,0,tau)
  if(stroke){c.lineWidth=line;c.strokeStyle=col;c.stroke()}
  else{c.fillStyle=col;c.fill()}
 }
 function label(c:C,t:string,x:number,y:number,col=cream,sz=10,bg=true){
- x=Math.round(x);y=Math.round(y)
- c.font=`bold ${sz}px DungGeunMo, "Malgun Gothic", sans-serif`
+ c.save()
+ c.font=`700 ${sz}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`
  c.textAlign='center';c.textBaseline='middle'
- const w=Math.ceil(c.measureText(t).width/2)+4
- if(bg){box(c,x-w,y-sz*.5-2,w*2,sz+5,'#10192bd6');box(c,x-w+1,y+sz*.5+2,w*2-2,1,'#090d21cc')}
- else {c.lineWidth=2;c.strokeStyle=ink;c.strokeText(t,x,y)}
- c.fillStyle=col;c.fillText(t,x,y)
+ const w=c.measureText(t).width/2+5
+ if(bg)pen(c).rect(x-w,y-sz*.5-3,w*2,sz+6,8,'#101f3be8','#fff2bc87',.55)
+ else{c.lineWidth=2;c.strokeStyle=ink;c.strokeText(t,x,y)}
+ c.fillStyle=col;c.fillText(t,x,y+.2)
+ c.restore()
 }
 function spark(c:C,x:number,y:number,col:string,r=2){
- box(c,x-r,y,r*2+1,1,col);box(c,x,y-r,1,r*2+1,col)
+ pen(c).star(x,y,r*1.33,col,'',4)
 }
-function shadow(c:C,x:number,y:number,w:number){oval(c,x,y,w,Math.max(2,w*.28),'#13252d60')}
+function shadow(c:C,x:number,y:number,w:number){
+ for(let i=0;i<3;i++)oval(c,x,y,w*(1.1-i*.14),Math.max(1,w*(.32-i*.05)),'#191e3534')
+}
 function actor(c:C,key:string,n:number,x:number,y:number,scale=1,f=0,dir=0,gear?:number[]){
  const a=character(key,n,f,dir,gear)
- c.drawImage(a,Math.round(x-24*scale),Math.round(y-47*scale),Math.round(48*scale),Math.round(48*scale))
+ c.drawImage(a,x-24*scale,y-47*scale,48*scale,48*scale)
 }
 function fire(c:C,x:number,y:number,col:string,r:number){
  const grad=c.createRadialGradient(x,y,0,x,y,r)
@@ -53,26 +65,29 @@ function fire(c:C,x:number,y:number,col:string,r:number){
  c.save();c.globalAlpha=.5;c.fillStyle=grad;c.fillRect(x-r,y-r,2*r,2*r);c.restore()
 }
 function questMark(c:C,x:number,y:number,t:number){
- y=Math.floor(y+Math.sin(t*4)*2)
- box(c,x-4,y-8,9,12,'#54352f');box(c,x-3,y-7,7,10,'#f7ac30');box(c,x-2,y-7,4,8,'#fff376')
- box(c,x-3,y+5,7,6,'#54352f');box(c,x-2,y+6,5,4,'#ffde43');box(c,x-1,y+6,3,2,'#fff6c5')
- spark(c,x-7,y-4,cream,1);spark(c,x+7,y+6,cream,1)
+ y+=Math.sin(t*4)*2
+ const {rect,oval,wash}=pen(c)
+ rect(x-3.4,y-10,6.8,12,3.4,wash(y-10,y+2,'#fffcc0','#ffc124'),'#613618',1.1)
+ oval(x,y+6.2,3.1,3.1,yellow,'#613618',1.1)
+ spark(c,x-6,y-6,cream,1.8);spark(c,x+6,y+2,cream,1.45)
 }
 export class Painter{
  x=0;y=0;w=0;h=0;cx=0;cy=0;zoom=1
  prompt?:{t:Target,key:string}
  lastZone=-1;flourish=false;ground:Can|null=null
  private weather=new Weather()
- map=newCanvas(150,100)
+ map=newCanvas(300,200)
+ painted=false
  constructor(public g:Expedition){}
  hitPoint(clientX:number,clientY:number):Point{return {x:clientX/this.zoom+this.x,y:clientY/this.zoom+this.y}}
  prepare(c:C){
   const g=this.g,s=g.s
   const bloom=s.q>=(Math.floor(g.zone/5)+1)*10
-  if(!this.ground||g.zone!==this.lastZone||this.flourish!==bloom){
-   this.lastZone=g.zone;this.flourish=bloom;this.ground=terrain(s.zone,this.flourish)
-   dressGround(this.ground,g.world,bloom)
-   const m=this.map.getContext('2d')!
+  const vivid=!!image('views')&&!!image('props')&&!!image('soils')
+  if(!this.ground||vivid!==this.painted||g.zone!==this.lastZone||this.flourish!==bloom){
+   this.lastZone=g.zone;this.flourish=bloom;this.ground=ground(s.zone,this.flourish)
+   this.painted=vivid
+   const m=hq(this.map,150,100,2)
    m.drawImage(this.ground,0,0,150,100)
    for(const p of g.world.props){
     if(!['tree','crystal','market','house','mill','shrine','pavilion','lodge','fir'].includes(p.kind))continue
@@ -80,7 +95,7 @@ export class Painter{
     oval(m,p.x*150/W,p.y*100/H,big?6:3,big?5:2,big?'#994e34':'#215443')
    }
   }
-  const width=c.canvas.width,height=c.canvas.height
+  const width=innerWidth,height=innerHeight
   this.zoom=Math.max(1.4,Math.min(4,Math.max(Math.min(width/496,height/302),Math.min(width/224,height/357))))
   if(width/height>1.4)this.zoom=Math.max(1.3,Math.min(4,width/508,height/266))
   if(document.body.classList.contains('panorama'))this.zoom*=.88
@@ -90,22 +105,22 @@ export class Painter{
   this.y=Math.round(clamp(s.y-h*off,-h*.13,Math.max(-h*.13,H+Math.max(32,h*.21)-h)))
   if(g.zone>=10){this.x=clamp(this.x,0,Math.max(W-w,0));this.y=clamp(this.y,0,Math.max(H-h,0))}
   this.cx=s.x-this.x;this.cy=s.y-this.y
-  c.imageSmoothingEnabled=false
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';c.lineJoin=c.lineCap='round'
   c.save();c.scale(this.zoom,this.zoom);c.translate(-this.x,-this.y)
   box(c,this.x,this.y,w+1,h+1,g.zone>=10?'#91cef9':g.zone===4?'#191832':'#28624d')
-  c.drawImage(this.ground,0,0)
+  c.drawImage(this.ground,0,0,W,H)
   if(g.zone>=10)return
   // Extend the forest beyond the playable edge.
   const border=g.zone===4?'crystal':'tree'
   if(this.y<50||this.y+h>H-50){
    for(let x=0;x<W+60;x+=29){
-    for(let y=24;y>=this.y;y-=36)c.drawImage(sprite(border,0,g.zone,false),x-80,y-132)
-    for(let y=H+40;y<this.y+h+70;y+=30)c.drawImage(sprite(border,1,g.zone,false),x-80,y-132)
+    for(let y=24;y>=this.y;y-=36)c.drawImage(sprite(border,0,g.zone,false),x-80,y-132,160,144)
+    for(let y=H+40;y<this.y+h+70;y+=30)c.drawImage(sprite(border,1,g.zone,false),x-80,y-132,160,144)
    }
   }
   for(let y=45;y<H+100;y+=29){
-   if(this.x<0)c.drawImage(sprite(border,0,g.zone,false),-98,y-132)
-   if(this.x+w>W)c.drawImage(sprite(border,0,g.zone,false),W-63,y-132)
+   if(this.x<0)c.drawImage(sprite(border,0,g.zone,false),-98,y-132,160,144)
+   if(this.x+w>W)c.drawImage(sprite(border,0,g.zone,false),W-63,y-132,160,144)
   }
  }
  draw(c:C){
@@ -146,17 +161,16 @@ export class Painter{
    const blooms=Math.floor(s.rewarded.length/10)
    for(const side of [-1,1]){
     const left=side<0?410:475
-    box(c,left,253,42,37,'#597b36')
-    box(c,left+1,254,40,35,'#9b653c')
-    box(c,left+3,256,36,31,'#754939')
+    pen(c).rect(left,253,42,37,10,'#966744','#743f2b',1.2)
+    pen(c).rect(left+2,255,38,33,9,'#754939','#f6c285',1)
     for(let i=0;i<50;i++){
      const x=left+5+(i%5)*8,y=258+Math.floor(i/5)*3
      if(2*i+(side===1?1:0)>=blooms){
-      box(c,x-1,y,3,1,'#a17848');continue
+      oval(c,x,y,1.6,.8,'#a17848');continue
      }
      box(c,x-2,y-1,5,3,'#4e7e36')
      box(c,x-1,y-2,2,3,'#9cc94a')
-     spark(c,x,y-3,['#ff839f','#ffbd57','#fff4de','#93e6fa','#da9cf8'][Math.floor(i/10)],2)
+     pen(c).flower(x,y-3,2.6,['#ff839f','#ffbd57','#fff4de','#93e6fa','#da9cf8'][Math.floor(i/10)])
      box(c,x,y-3,1,1,'#fff79d')
     }
    }
@@ -340,7 +354,7 @@ export class Painter{
       for(let i=-2;i<=2;i++)for(let j=0;j<19;j++)box(c,x+i*j*.31,y1-j-7,4,3,markColors[i+2])
       oval(c,x,y1-7,9,5,ink);oval(c,x,y1-8,8,4,sunshine);spark(c,x,y1-8,cream)
      }
-     if(a.mode==='toss')c.drawImage(sprite('jar',n,z,true),x-80,y1-132)
+     if(a.mode==='toss')c.drawImage(sprite('jar',n,z,true),x-80,y1-132,160,144)
      if(a.mode==='cake')for(let i=0;i<3;i++){
       oval(c,x,y1-5-i*8,21-3*i,7,ink);oval(c,x,y1-6-i*8,19-3*i,5,['#ffadad','#b8f9b0',cream][i])
      }
@@ -376,7 +390,7 @@ export class Painter{
       oval(c,x,y-2,17,8,ink);oval(c,x,y-3,14,5,'#43edec')
       for(let j=0;j<12;j++)box(c,x+Math.sin(j)*10,y-4-((t*31+j*6)%33),2,6,j%2?cream:'#84efff')
      }else if(step.kind==='beacon'){
-      c.drawImage(sprite('beacon',n,z,ready),x-80,y-132)
+      c.drawImage(sprite('beacon',n,z,ready),x-80,y-132,160,144)
       if(ready)fire(c,x,y-42,'#fff68c',92)
      }else if(step.kind==='fish'){
       fire(c,x,dy,'#ffe270',34)
@@ -404,7 +418,7 @@ export class Painter{
       c.restore();oval(c,x,y-23,3,3,cream)
      }else{
       const offset=step.art==='swallow'?Math.sin(t*4)*4:step.art==='kite'&&ready?-26+Math.sin(t*3)*7:0
-      c.drawImage(sprite(step.art,n,z,ready),Math.round(x)-80,Math.round(y+offset)-132)
+      c.drawImage(sprite(step.art,n,z,ready),Math.round(x)-80,Math.round(y+offset)-132,160,144)
      }
      if(ready){spark(c,x,y-26,'#aaffce',3);return}
      if(target){
@@ -449,7 +463,7 @@ export class Painter{
      const pic=sprite(kind==='passage'&&n===25?'snowgate':kind==='passage'&&n===20?'fairgate':kind==='passage'&&n===15?'arch':kind==='passage'&&n===10?'windgate':kind,n,z,active)
      c.save()
      if(['tree','shrine','house','mill','crystal','pavilion','gate'].includes(kind)&&s.y<y&&s.y>y-90&&Math.abs(s.x-x)<(['house','pavilion','gate'].includes(kind)?62:38))c.globalAlpha=.53
-     c.drawImage(pic,Math.round(x)-80,Math.round(y)-132+(kind==='ferry'?Math.round(Math.sin(t*2+n)*2):0))
+     c.drawImage(pic,Math.round(x)-80,Math.round(y)-132+(kind==='ferry'?Math.round(Math.sin(t*2+n)*2):0),160,144)
      if(kind==='lantern')fire(c,x,y-28,n?'#75daff':'#ffab42',32+Math.sin(t*3+x)*3)
      if(kind==='pavilion'){
       fire(c,x-48,y-38,'#ffa747',23);fire(c,x+48,y-38,'#ffa747',23)
@@ -754,14 +768,19 @@ export class Painter{
    if(e.kind==='text')label(c,e.str,x,y-18*k,e.color,13,false)
    if(e.kind==='ring'){oval(c,x,y,r*(.35+.65*k),r*(.35+.65*k),e.color,true,3*(1-k)+.4)}
    if(e.kind==='slash'){
+    c.shadowColor=e.color;c.shadowBlur=9
     c.strokeStyle=e.color;c.lineWidth=6*(1-k)+1
     c.beginPath();c.arc(x,y,r*(.75+.25*k),e.angle-1.68+k*1.5,e.angle+.5+k*1.5);c.stroke()
     c.lineWidth=2;c.strokeStyle='#fff';c.stroke()
    }else if(e.kind==='bolt'){
     const a=x+Math.cos(e.angle)*r*k,b=y+Math.sin(e.angle)*r*k
-    oval(c,a,b,5,5,e.color);spark(c,a,b,cream,3)
+    fire(c,a,b,e.color,16);oval(c,a,b,5,5,e.color);spark(c,a,b,cream,3)
    }else if(e.kind==='meteor'){
-    for(let i=-1;i<=1;i++)spark(c,x+20*i+(1-k)*28,y-(1-k)*125,e.color,7)
+    for(let i=-1;i<=1;i++){
+     const a=x+20*i+(1-k)*28,b=y-(1-k)*125
+     fire(c,a,b,e.color,24);pen(c).line(a,b,a+9,b-37,e.color,2.2)
+     pen(c).star(a,b,8,cream,e.color)
+    }
    }else if(e.kind==='burst'){
     for(let i=0;i<14;i++){
      const a=i*2.4,l=(.38+i%4*.17)*r*Math.sqrt(k)

@@ -1,3 +1,4 @@
+import {prepareArt} from './ink'
 import {setupSounds,soundScene} from './sound'
 import {chooseKey,watchFocus} from './arrows'
 import Phaser from 'phaser'
@@ -7,6 +8,7 @@ import {restore,storing,settings} from './storage'
 import {clamp} from './world'
 
 async function launch(){
+ prepareArt()
  await restore()
  setupSounds(settings)
  watchFocus($('sheet'))
@@ -185,7 +187,11 @@ async function launch(){
    const ctx=this.game.canvas.getContext('2d')!
    this.game.events.on(Phaser.Core.Events.POST_RENDER,()=>{
     if(!ui.started)return
-    ctx.resetTransform()
+    const w=Math.max(innerWidth,1),h=Math.max(innerHeight,1)
+    const ratio=Math.max(1,Math.min(devicePixelRatio||1,2.5,Math.sqrt(5500000/(w*h))))
+    const pw=Math.round(w*ratio),ph=Math.round(h*ratio)
+    if(ctx.canvas.width!==pw||ctx.canvas.height!==ph)this.scale.resize(pw,ph)
+    ctx.setTransform(pw/w,0,0,ph/h,0,0)
     ui.painter.draw(ctx)
    })
   }
@@ -209,7 +215,7 @@ async function launch(){
  new Phaser.Game({
   type:Phaser.CANVAS,parent:'field',backgroundColor:'#15213b',
   width:innerWidth,height:innerHeight,banner:false,
-  scale:{mode:Phaser.Scale.RESIZE},render:{pixelArt:true,roundPixels:true},
+  scale:{mode:Phaser.Scale.NONE},render:{pixelArt:false,roundPixels:false},
   input:{keyboard:false,mouse:false,touch:false,gamepad:false},
   audio:{noAudio:true},scene:Field
  })

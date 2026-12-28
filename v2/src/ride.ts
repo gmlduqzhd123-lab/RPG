@@ -1,3 +1,4 @@
+import {hq,vistaDraw,art} from './ink'
 import {screenButton} from './display'
 import {brush} from './pixels.js'
 import {character} from './actors'
@@ -13,9 +14,15 @@ const el=(id:string)=>document.getElementById(id)!
 const update=(id:string,line:string)=>{if(el(id).textContent!==line)el(id).textContent=line}
 const ink='#17204b',white='#fffef4',sun='#ffda64',mint='#76ffc5',light='#c9f8ff',rose='#ff6381',blue='#4e70ad'
 type Pen=ReturnType<typeof brush>
+function pine(b:Pen,x:number,y:number,height:number,n:number,glow=false){
+ const pic=art('props')
+ if(pic)b.c.drawImage(pic,726,2,358,358,x-height*.48,y-height*.95,height*.96,height)
+ else fir(b,x,y,height,n,glow)
+}
 function layers(i:number){
  const h=newCanvas(480,232),b=brush(h,480,232)
- skyline(b,480,161,i,154+i*92)
+ hq(h,480,232)
+ if(!vistaDraw(b.c,5,0,0,480,163))skyline(b,480,161,i,154+i*92)
  b.rect(0,152,480,80,'#516fa1')
  for(let x=0;x<480;x+=2){
   const y=146+Math.sin(x/53)*9+Math.sin(x/24)*3
@@ -23,7 +30,8 @@ function layers(i:number){
   b.rect(x,y,2,4,'#e6fcff')
  }
  const woods=newCanvas(480,188),t=brush(woods,480,188)
- for(let j=0;j<12;j++)fir(t,20+40*j,158+Math.sin(j)*5,32+(j*41)%35,i%3)
+ hq(woods,480,188)
+ for(let j=0;j<12;j++)pine(t,20+40*j,158+Math.sin(j)*5,32+(j*41)%35,i%3)
  if(i===0||i===4)for(let j=0;j<3;j++)lodge(t,60+j*157,165,.65+(j%2)*.24,i)
  if(i===3)for(let j=0;j<18;j++){
   const x=10+j*26,y=166
@@ -76,7 +84,7 @@ export class Ride{
  play(){
   this.stop()
   const pad=el('skiPath') as HTMLCanvasElement
-  const b=brush(pad,480,232)
+  const b=brush(pad,480,232);hq(pad,480,232)
   pad.onpointerdown=e=>{
    if(e.button!==0)return
    const r=pad.getBoundingClientRect()
@@ -99,12 +107,12 @@ export class Ride{
   const sprite=(key:string,x:number,y:number,size:number,id=0,scale=1)=>{
    c.drawImage(character(key,id,Math.floor(t*5)%2,0,s.gear),Math.round(x-size*24),Math.round(y-size*47*scale),48*size,48*size*scale)
   }
-  c.drawImage(this.images[0],0,0)
+  c.drawImage(this.images[0],0,0,480,232)
   const offset=Math.floor(dist*.32)%480
-  c.drawImage(this.images[1],-offset,0);c.drawImage(this.images[1],480-offset,0)
+  c.drawImage(this.images[1],-offset,0,480,188);c.drawImage(this.images[1],480-offset,0,480,188)
   for(let j=0;j<4;j++){
    const x=(652+j*166-Math.round(dist*.71)%664)%664-68
-   fir(b,x,183,57+(j*29)%55,j%3,m.i>=8)
+   pine(b,x,183,57+(j*29)%55,j%3,m.i>=8)
   }
   r(0,182,480,50,white);r(0,188,480,44,'#b7ebff');r(0,193,480,39,'#90c6ed')
   r(0,198,480,34,'#567dc1');r(0,203,480,29,'#345485')
@@ -190,7 +198,7 @@ export class Ride{
      r(x-10+j,ground-37-j*.42,7,9,ink)
      r(x-10+j,ground-35-j*.42,7,4,'#ab635c')
     }
-    fir(b,x+28,ground-37,106,1)
+    pine(b,x+28,ground-37,106,1)
     for(let j=0;j<5;j++){
      const xx=x-35+j*11,h=12+(j%3)*4
      for(let k=0;k<h;k++){r(xx-k/2,ground-43-h+k,k+1,2,'#0b4c5e');r(xx-k/2,ground-43-h+k,k*.5,2,k<h*.6?light:'#297c71')}

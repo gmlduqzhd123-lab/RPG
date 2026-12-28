@@ -1,9 +1,17 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const js=(await build({stdin:{contents:"export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
 const {hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
+// The original source of each archived release stays independent of the new art.
+for(const name of ['cover','heroes','props','views','pets','foes','soils']){
+ const buf=readFileSync('public/art/'+name+'.webp')
+ assert.equal(buf.subarray(8,12).toString(),'WEBP')
+ assert(buf.length>100000)
+}
+assert(readFileSync('v34/screen.html','utf8').includes('우리말 원정대 3.4'))
+assert(readFileSync('screen.html','utf8').includes('우리말 원정대 3.5'))
 assert.equal(Object.keys(tracks).length,11)
 for(const key of [...Object.keys(tracks),'leaf','brook','gust','tide','square','crystal','foley','rewards']){
  const buf=readFileSync('audio/'+key+'.mp3')
@@ -495,7 +503,7 @@ for(let job=0;job<3;job++)for(let direction=0;direction<4;direction++){
   assert.notEqual(images[7],images[8])
  }
 }
-console.log('Hero poses checked in all four directions')
+console.log('Archived 3.4 hero poses checked in all four directions')
 // Input by position, independent of spelling and Korean composition mode.
 for(const [key,action] of Object.entries({KeyA:'attack:0',KeyS:'act',KeyD:'attack:2',KeyF:'attack:1',KeyQ:'attack:4',KeyE:'word',Space:'leap'})){
  assert.equal(binding(key),action)
@@ -567,7 +575,7 @@ for(let zone=0;zone<30;zone++){
 console.log('Jump at four frame rates, low and tall barriers, safe landing, pet, air hit, ground dodge, 30 word seeds and bindings checked')
 // Exercise prior releases with a private, in-memory store.
 const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version,v32='urimal.v32.'+catalog.version
-const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version
+const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version,v35='urimal.v35.'+catalog.version
 const latest=JSON.stringify({slots:[createSave(0),seed,...Array(16).fill(null),newWinter(2)],settings:{selected:2,open:true,calm:true}})
 fixture.set(v25,JSON.stringify({slots:[createSave(0),newVoyage(1)],settings:{selected:1,open:true}}))
 fixture.set(v30,latest)
@@ -581,20 +589,33 @@ Object.assign(saved32.settings,{arrows:true,roomy:true})
 fixture.set(v32,JSON.stringify(saved32))
 Object.defineProperty(globalThis,'localStorage',{value:{
  getItem:k=>fixture.get(k)??null,
- setItem(k,v){assert.equal(k,v34);fixture.set(k,v)}
+ setItem(k,v){assert.equal(k,v35);fixture.set(k,v)}
 },configurable:true})
 assert.equal(settings.audio,false)
 const saved33=structuredClone(saved32)
 saved33.slots[0].airSeeds=[1,7,11]
 Object.assign(saved33.settings,{audio:true,classic:true,practised:true})
 fixture.set(v33,JSON.stringify(saved33))
+const saved34=structuredClone(saved33)
+saved34.slots[0].gold+=137
+saved34.settings.mix={master:63,music:11,fx:37,nature:42,word:88}
+fixture.set(v34,JSON.stringify(saved34))
+await restore()
+assert.deepEqual(slots,saved34.slots)
+assert.deepEqual(settings.mix,saved34.settings.mix)
+slots[0].gold++;settings.mix.music=45;save()
+await restore()
+assert.equal(slots[0].gold,saved34.slots[0].gold+1)
+assert.equal(settings.mix.music,45)
+assert.equal(fixture.get(v34),JSON.stringify(saved34))
+fixture.delete(v35);fixture.delete(v34)
 await restore()
 assert.deepEqual(slots,saved33.slots)
 assert(settings.audio&&settings.classic&&settings.practised)
 settings.mix={master:75,music:20,fx:30,nature:10,word:80}
 save();delete settings.mix;await restore();assert.equal(settings.mix.music,20)
 assert.equal(fixture.get(v33),JSON.stringify(saved33))
-fixture.delete(v34);fixture.delete(v33)
+fixture.delete(v35);fixture.delete(v33)
 await restore()
 assert.deepEqual(slots,saved32.slots);assert(settings.arrows&&settings.roomy);assert(settings.side);assert.equal(settings.shortcut,4)
 assert.equal(count(slots[1]),1000);assert.equal(slots[18].q,50);assert.equal(settings.open,false);assert(settings.calm)
@@ -604,11 +625,11 @@ Object.assign(settings,{trim:true,roomy:true,arrows:true});save()
 Object.assign(settings,{trim:false,roomy:false,arrows:false});await restore()
 assert(settings.trim&&settings.roomy&&settings.arrows);assert.equal(slots[1],null)
 assert.equal(fixture.get(v32),JSON.stringify(saved32))
-fixture.delete(v34);fixture.delete(v32)
+fixture.delete(v35);fixture.delete(v32)
 await restore();assert.deepEqual(slots,saved31.slots)
-fixture.delete(v34);fixture.delete(v31)
+fixture.delete(v35);fixture.delete(v31)
 await restore();assert.deepEqual(slots,JSON.parse(latest).slots)
-fixture.delete(v34);fixture.delete(v30)
+fixture.delete(v35);fixture.delete(v30)
 await restore();assert.equal(slots[1].q,10)
 console.log('Previous editions preserved after migration and reload')
 console.log('All checks passed')

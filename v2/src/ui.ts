@@ -5,7 +5,7 @@ import {gardenView,Yard,stroll} from './yard'
 import {itemArt,wardrobe,dress,victory} from './wardrobe'
 import {Adventure} from './game'
 import {copied,damaged} from './storage'
-import {vista,atlas,pins,calm,drawMemory} from './landscape'
+import {atlas,pins,calm,drawMemory} from './landscape'
 import {region,garden,meet,seed,plant,chapters,gifts,cleared,title,honours,count,list} from './bloom'
 import {populate} from './arrows'
 import {sail,seals,letters} from './tide'
@@ -13,7 +13,7 @@ import {areas,tasks,words,storySize,jobs,npcNames,greetings,pets,items,symbols,m
 import {Expedition,attributes,earn,wear,experience,newWinter,newFestival,newDive,newVoyage,newFlight,limit,createSave,buy,best,level,learn} from './game'
 import {slots,settings,save,storing,playFX} from './storage'
 import {picture,character} from './actors'
-import {logo,paintLand,brush} from './pixels.js'
+import {hq} from './ink'
 import {Painter} from './paint'
 import {Point,W,H,dist,worlds,rand,home} from './world'
 import {StarSwim} from './swim'
@@ -78,34 +78,6 @@ const header=()=>`<div class="sys">${location.protocol==='file:'?'':'<button typ
 const card=(im:string,title:string,body:string,back='close',wide=false)=>`<section role="dialog" aria-modal="true" class="window ${wide?'wide':''}" aria-label="${title}"><div class="top">${icon(im)}<h2>${title}</h2>${back?square(back,'close','닫기'):''}</div><div class="content">${body}</div></section>`
 const stat=(a:number,b:number,cls='')=>`<span class="bar ${cls}"><i style="width:${Math.min(100,a/b*100)}%"></i></span>`
 const elem=(id:string,html:string)=>{const el=$(id);if(el&&el.dataset.current!==html){el.dataset.current=html;el.innerHTML=html}}
-const pictureCache:Record<string,string>={}
-function portrait(job:number){
- if(pictureCache[job])return pictureCache[job]
- const b=newCanvas(128,72),{rect:r,plus,disk,c}=brush(b,128,72)
- const colors=[['#522134','#aa3e3e','#ffad53','#ffeb95'],['#34265d','#623aa3','#bb8bf8','#fff9d2'],['#0f3d48','#12796a','#83dc96','#ffff92']][job]
- const grad=c.createRadialGradient(64,49,10,64,40,73)
- grad.addColorStop(0,colors[2]);grad.addColorStop(.7,colors[1]);grad.addColorStop(1,colors[0]);r(0,0,128,72,grad)
- const rng=rand(job+18)
- for(let i=0;i<64;i++){
-  const x=rng()*127,y=rng()*58
-  if(i%8===0)plus(x,y,i%16?1:2,colors[3]);else r(x,y,1,1,colors[2])
- }
- for(let j=0;j<3;j++){
-  c.globalAlpha=[.36,.68,.89][j]
-  for(let x=0;x<128;x+=3){
-   const a=43+j*7+Math.sin(x*.13+j)*4-Math.max(0,(32-j*8)/2-Math.min(x,128-x)*.4)
-   const tall=4+Math.floor(13*rng())
-   for(let i=0;i<tall;i++){
-    const wd=Math.floor(i*.31)
-    r(x-wd,a+i,wd*2+1,1,colors[0])
-   }
-   r(x,a+tall*.7,3,72,colors[0])
-  }
- }
- c.globalAlpha=1
- disk(64,63,37,6,colors[1]);disk(64,62,34,4,colors[2]);disk(64,62,29,3,colors[0])
- return pictureCache[job]=b.toDataURL()
-}
 const routeNames=['첫째','둘째','셋째','넷째','다섯째','여섯째']
 const chapterActions=['start','shore','sky','sea','festival','winter']
 const ordered=()=>slots.map((s,i)=>s?i:-1).filter(i=>i>=0).sort((i,j)=>(slots[j]?.lastSaved||0)-(slots[i]?.lastSaved||0))
@@ -121,9 +93,9 @@ function landing(){
  populate(sheet,`<canvas id="kingdom" aria-hidden="true"></canvas>
  <div class="mist"></div>
  ${header()}
- <div class="edition">${icon('star')} 우리말 원정대 3.4</div>
+ <div class="edition">${icon('star')} 우리말 원정대 3.5</div>
  <div class="front">
- <div class="royal"><h1>우리말 원정대</h1><canvas id="gametitle" aria-hidden="true"></canvas>
+ <div class="royal"><h1 id="gametitle">우리말 <b>원정대</b></h1>
  <div class="legend"><i></i>${icon('spark')}말꽃이 피는 왕국${icon('spark')}<i></i></div></div>
  <div class="door">
  ${s?btn('resumeSlot:'+id,`${art('hero',s.job)}<span>이어서 모험하기<small>${jobs[s.job].name} ${level(s)}단계 · ${areas[s.zone]}</small></span>${icon('arrow')}`,'gold primary'):btn('new',icon('sword')+'새로운 모험'+icon('arrow'),'gold primary')}
@@ -132,10 +104,9 @@ function landing(){
  <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 옮겼어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'여섯 마당을 누비며 우리말 천 가지를 만나요.'}</p>
  </div></div>
  <div class="placard">${icon('pin')}${chapters[area]}</div>
- ${btn('prior','3.3판 열기','prior')}
+ ${btn('prior','3.4판 열기','prior')}
  <p class="credit">© 2026 엽쌤 · 모든 권리 보유 · <a href="https://gmlduqzhd123-lab.github.io/YScode/">다른 작품 보기 →</a></p>`,'home')
- logo($('gametitle'))
- vista($('kingdom') as HTMLCanvasElement,s??undefined)
+
 }
 function kingdomMap(s?:Adventure){
  const plot=s&&garden(s)
@@ -149,7 +120,7 @@ function kingdomMap(s?:Adventure){
 function chooseStart(area:number){
  const id=area*3+settings.selected,s=slots[id]
  return card('sword',chapters[area],`<h3>함께할 모험가를 골라요</h3>
- <div class="jobs">${jobs.map((j,k)=>btn('pick:'+k,`<span class="avatar" style="background-image:url('${portrait(k)}')">${picture('hero',k,'standing')}<span class="picked">${icon('check')}</span></span><strong style="color:${j.hex}">${j.name}</strong><span class="trait">${j.style}</span>`,'role',`aria-pressed="${k===settings.selected}"`)).join('')}</div>
+ <div class="jobs">${jobs.map((j,k)=>btn('pick:'+k,`<span class="avatar" style="background-position:${k*50}% center"><span class="picked">${icon('check')}</span></span><strong style="color:${j.hex}">${j.name}</strong><span class="trait">${j.style}</span>`,'role',`aria-pressed="${k===settings.selected}"`)).join('')}</div>
  <p class="caption">${jobs[settings.selected].ability} · ${jobs[settings.selected].tip}</p>
  ${s?'<p>'+areas[s.zone]+' · '+level(s)+'단계까지 모험했어요.</p>':'<p class="caption">'+(area?area*10+'단계에서 시작해요.':'첫걸음을 내디뎌요.')+' 이 기기에 따로 저장해요.</p>'}
  <div class="actions">${btn(chapterActions[area],s?'이 모험 이어가기':'모험 떠나기','gold')}${s?btn('another','새 기록으로 시작') : btn('pickLand','마당 바꾸기')}</div>`,'close',true)
@@ -410,8 +381,8 @@ export class Client{
   elem('xp',`${stat((lv===limit(s))?100:s.xp%100,100,'xp')}<small>${(lv===limit(s))?'최고':s.xp%100+'%'}</small>`)
   elem('place',areas[s.zone])
   elem('where',s.q>=50?btn('breeze',icon('spark')+(g.surgeWait>0?'낱말 불씨 · '+Math.ceil(g.surgeWait)+'초':'낱말 불씨'),'power frame winterStart',g.surgeWait>0?'disabled':''):s.q>=40?btn('breeze',icon('spark')+(g.surgeTime>0?'바람을 타요 · '+Math.ceil(g.surgeTime)+'초':g.surgeWait>0?'낱말 부채 · '+Math.ceil(g.surgeWait)+'초':'낱말 부채'),'power frame feastStart',g.surgeWait>0?'disabled':''):s.q>=30?btn('surge',icon('spark')+(g.surgeTime>0?'파도 되치기 · '+Math.ceil(g.surgeTime)+'초':g.surgeWait>0?'낱말 파도 · '+Math.ceil(g.surgeWait)+'초':'낱말 파도'),'power frame seaStart',g.surgeWait>0?'disabled':''):s.q>=20?btn('kite',icon('star')+(g.kiteTime>0?'낱말 연 · '+Math.ceil(g.kiteTime)+'초':'낱말 연 날리기'),'power frame kitePower',g.kiteTime>0?'disabled':''):s.q>=10?btn('letter',icon('spark')+(g.hush>1?'달빛이 지켜 줘요':g.mailTime>0?'달빛 편지 · '+Math.ceil(g.mailTime)+'초':'달빛 편지'),'power frame moonPower',g.mailTime>0?'disabled':''):q?btn('power',icon(s.boost===s.q+1?'check':'spark')+(s.boost===s.q+1?'낱말의 힘 발동!':'낱말의 힘 얻기'),'power frame',s.boost===s.q+1?'disabled':''):'')
-  const map=$('map') as HTMLCanvasElement,mc=map.getContext('2d')!
-  mc.drawImage(this.painter.map,0,0)
+  const map=$('map') as HTMLCanvasElement,mc=hq(map,150,100,2)
+  mc.drawImage(this.painter.map,0,0,150,100)
   const dot=(p:Point,col:string,r:number)=>{
    mc.beginPath();mc.arc(p.x/W*150,p.y/H*100,r,0,Math.PI*2)
    mc.strokeStyle='#172036';mc.lineWidth=1.3;mc.stroke();mc.fillStyle=col;mc.fill()
@@ -611,7 +582,7 @@ export class Client{
    playFX(tone[k]||'tap')
   }
   if(k==='pick'){settings.selected=i;this.drawWindow();return}
-  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v33/index.html':'urimal33.html'):'./v33/';return}
+  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v34/index.html':'urimal34.html'):'./v34/';return}
   if(k==='new'){this.show('choose',0);return}
   if(k==='visit'){this.show('choose',i);return}
   if(k==='records'||k==='pickLand'){this.show(k);return}
