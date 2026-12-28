@@ -133,6 +133,21 @@ export class Painter{
   const rows:{y:number,fn:()=>void}[]=[]
   const add=(y:number,fn:()=>void)=>rows.push({y,fn})
   const matches=(p:Target)=>goal&&goal.kind===p.kind&&goal.n===p.n
+  if(g.gardenLight){
+   const {x,y,until}=g.gardenLight
+   c.save()
+   c.globalAlpha=clamp((until-t)*2,0,1)
+   const light=c.createRadialGradient(x,y,8,x,y,92)
+   light.addColorStop(0,'#fff79924');light.addColorStop(.76,'#ffe85b54');light.addColorStop(1,'#bcff8c98')
+   c.fillStyle=light;c.beginPath();c.arc(x,y,91,0,tau);c.fill()
+   oval(c,x,y,91,91,'#faffbc',true,1.4)
+   oval(c,x,y,86,86,'#ffffffa0',true,.7)
+   for(let i=0;i<14;i++){
+    const a=i*tau/14+(quiet?0:t*.22)
+    spark(c,x+Math.cos(a)*87,y+Math.sin(a)*87,cream,i%2?2:4)
+   }
+   c.restore()
+  }
   if(z===2){
    for(let i=0;i<95;i++){
     const x=429+(i*823)%105,y=Math.floor(i*51+t*13)%H
@@ -428,7 +443,7 @@ export class Painter{
     }else if(kind==='npc'){
      shadow(c,x,y,n?12:10)
      actor(c,'npc',n,x,y-(!quiet&&Math.sin(2*t+n)>0?1:0),n?1.39:1.63,quiet?0:!n?Math.floor(t*3)%4:(t+n)%4.7<.17?4:dist(s,p)<72&&t%2<.6?10:0)
-     const phrase=prompt?prompt.key+names[n]+(n===3?' 상점':n===9?' 도감':' 말 걸기'):names[n]
+     const phrase=prompt&&s.q===0&&n===0?prompt.key+'사뿐사뿐':prompt?prompt.key+names[n]+(n===3?' 상점':n===9?' 도감':' 말 걸기'):names[n]
      label(c,phrase,x,y-(n?46:38),target||prompt?'#ffdf74':cream,9)
      top=n?67:59
     }else if(kind==='bread'||kind==='sheep'){
@@ -462,7 +477,7 @@ export class Painter{
      const active=kind==='chest'?s.opened.includes(n):kind==='gate'?s.q>=19:kind==='lantern'||s.q>=(Math.floor(z/5)+1)*10
      const pic=sprite(kind==='passage'&&n===25?'snowgate':kind==='passage'&&n===20?'fairgate':kind==='passage'&&n===15?'arch':kind==='passage'&&n===10?'windgate':kind,n,z,active)
      c.save()
-     if(['tree','shrine','house','mill','crystal','pavilion','gate'].includes(kind)&&s.y<y&&s.y>y-90&&Math.abs(s.x-x)<(['house','pavilion','gate'].includes(kind)?62:38))c.globalAlpha=.53
+     if(['tree','shrine','house','mill','crystal','pavilion','gate','market','loom','lodge','fir','arch','passage','snowgate','windgate','fairgate'].includes(kind)&&s.y<y+2&&s.y>y-122&&Math.abs(s.x-x)<(['house','pavilion','gate','loom','lodge','market','mill','shrine','passage'].includes(kind)?77:48))c.globalAlpha=.28
      c.drawImage(pic,Math.round(x)-80,Math.round(y)-132+(kind==='ferry'?Math.round(Math.sin(t*2+n)*2):0),160,144)
      if(kind==='lantern')fire(c,x,y-28,n?'#75daff':'#ffab42',32+Math.sin(t*3+x)*3)
      if(kind==='pavilion'){
@@ -503,7 +518,7 @@ export class Painter{
      c.restore()
     }
     if(prompt&&['bread','wood','chest','sheep'].includes(kind)){
-     const name=kind==='chest'?'열기':kind==='wood'?'줍기':kind==='bread'?'잡기':'데려가기'
+     const name=kind==='chest'?'열기':kind==='wood'?'줍기':kind==='bread'?'잡기':'부르기'
      label(c,prompt.key+name,x,y-top,'#fff5a4',10)
     }else if(target)questMark(c,x,y-top,t)
    })
@@ -550,7 +565,8 @@ export class Painter{
      box(c,ax-1,ay-5,3,6,'#fffad5');box(c,ax-1,ay+2,3,3,'#fffad5')
     })
    }
-   add(y,()=>{
+   const nearHero=Math.abs(s.x-x)<(boss?53:22)&&y>=s.y&&y<s.y+(boss?90:36)
+   add(nearHero?s.y-1:y,()=>{
     shadow(c,x,y,11*scl)
     const fly=['bat','slime','heron','owl','dragon','frost','puff','whale','puffer','ray','octopus'].includes(m.shape)
     const jump=boss&&e.wind>0?18*Math.sin(e.wind*Math.PI/1.1):0
@@ -576,11 +592,33 @@ export class Painter{
     if(e.flash>0&&s.phase==='field')c.globalAlpha=.72
     actor(c,'mob',n,x,yy,scl,e.wind>0?6:e.flash>0?5:quiet?0:Math.floor(t*5+e.hue)%4)
     c.restore()
+    if(e.ice&&e.ice>0){
+     oval(c,x,yy-15,19,21,'#9be6ff87');oval(c,x,yy-15,19,21,'#d6ffff',true,1.7)
+     for(let i=-1;i<=1;i++)spark(c,x+i*12,yy-31+Math.abs(i)*5,'#f1ffff',4)
+    }
+    if(n===8&&g.mouthOpen){
+     oval(c,x,yy-27,12,10,'#fff2a5')
+     oval(c,x,yy-27,10,8,'#512344')
+     oval(c,x,yy-23,6,3,'#ff87a4')
+     spark(c,x+16,yy-35,cream,5);spark(c,x-16,yy-31,cream,4)
+    }
     const top=yy-(n===8?88:n===16||n===20?85:boss?70:35),w=boss?72:30
     if(n>=24&&g.goal()?.n===e.uid&&dist(s,e)>120)questMark(c,x,top-18,t)
     if(!boss&&(g.lastTarget===e||matches({x,y,n:e.uid,kind:'enemy',name:''})))label(c,m.name,x,top-9,'#ffe7cc',9)
-    box(c,x-w/2-1,top,w+2,5,ink);box(c,x-w/2,top+1,w*e.hp/m.hp,3,boss?'#cf7bfa':'#fb675e')
+    if(!boss||dist(s,e)>=245){box(c,x-w/2-1,top,w+2,5,ink);box(c,x-w/2,top+1,w*e.hp/m.hp,3,boss?'#cf7bfa':'#fb675e')}
     if(g.goal()?.kind==='enemy'&&goal?.n===e.uid&&!boss)questMark(c,x,top-29,t)
+   })
+  }
+  if(goal?.kind==='bell'&&goal.n===0){
+   const {x,y}=goal
+   add(y+5,()=>{
+    const h=y-19+(quiet?0:Math.sin(t*3)*3)
+    oval(c,x,y,21,8,'#ffa44c70')
+    oval(c,x,y,22,9,'#fff7a6',true,1.5)
+    fire(c,x,h,'#ffe07d',43)
+    c.drawImage(artIcon('bell'),x-15,h-15,30,30)
+    spark(c,x+16,h-8,cream,4)
+    if(dist(goal,s)<84)label(c,'소리 종',x,h-26,cream,10)
    })
   }
   const {x:bx,y:by,stone}=g.bud
@@ -679,6 +717,15 @@ export class Painter{
     }
    }
    if(g.shine>0)fire(c,xx,yy-15,'#ff6331',27)
+   if(g.charge>0){
+    const r=24+8*g.charge
+    for(let i=0;i<5;i++){
+     const a=(quiet?0:t*3)+i*tau/5
+     const x=xx+r*Math.cos(a),y=yy-17+r*Math.sin(a)*.68
+     fire(c,x,y,'#72ecff',8+g.charge*4);spark(c,x,y,'#d8ffff',2+2*g.charge)
+    }
+   }
+   if(g.swings>0)for(let i=0;i<3;i++)oval(c,xx+(i-1)*7,yy-43,2.6,2.6,i<g.swings?'#ffdf6f':'#482f57')
    if(g.sneaking)label(c,'사뿐사뿐',s.x,s.y-48,cream,10)
    c.restore()
   })
@@ -765,7 +812,13 @@ export class Painter{
     for(let i=1;i<9;i++)c.lineTo(i*r/9,Math.sin(i*31+k*15)*6)
     c.lineTo(r,0);c.lineWidth=5;c.strokeStyle='#a071f5';c.stroke();c.lineWidth=1.8;c.strokeStyle='white';c.stroke()
    }
-   if(e.kind==='text')label(c,e.str,x,y-18*k,e.color,13,false)
+   if(e.kind==='text'){
+    const near=Math.abs(x-this.g.s.x)<31&&Math.abs(y-this.g.s.y+26)<15
+    const left=x<this.g.s.x?-1:1
+    const isNumber=/^[+−]/.test(e.str)
+    const dx=near&&isNumber?left*(30+k*12):0
+    label(c,e.str,x+dx,y-(near&&!isNumber?22:0)-18*k,e.color,near?11:12,false)
+   }
    if(e.kind==='ring'){oval(c,x,y,r*(.35+.65*k),r*(.35+.65*k),e.color,true,3*(1-k)+.4)}
    if(e.kind==='slash'){
     c.shadowColor=e.color;c.shadowBlur=9

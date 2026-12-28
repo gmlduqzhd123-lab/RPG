@@ -2,10 +2,10 @@ import {build} from 'esbuild'
 import {readdirSync,cpSync,readFileSync as read,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const license=read('node_modules/phaser/LICENSE.md','utf8')
-for (const path of ['previous/','v30/','v31/','v32/','v33/','v34/','']) {
+for (const path of ['previous/','v30/','v31/','v32/','v33/','v34/','v35/','']) {
  const bundle=await build({entryPoints:[path+'src/main.ts'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:true,write:false,legalComments:'inline',charset:'utf8'})
  const source=read(path+'screen.html','utf8')
- .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||path==='v33/'||path==='v34/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path==='v33/'||path==='v34/'||!path?'\n'+read(path+'src/leap.css','utf8'):'')+(path==='v34/'||!path?'\n'+read(path+'src/sound.css','utf8'):'')+(path?'':'\n'+read('src/fable.css','utf8'))+'</style>')
+ .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||path==='v33/'||path==='v34/'||path==='v35/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path==='v33/'||path==='v34/'||path==='v35/'||!path?'\n'+read(path+'src/leap.css','utf8'):'')+(path==='v34/'||path==='v35/'||!path?'\n'+read(path+'src/sound.css','utf8'):'')+(path==='v35/'||!path?'\n'+read(path+'src/fable.css','utf8'):'')+(path?'':'\n'+read('src/intent.css','utf8'))+'</style>')
  .replace('<!--PROGRAM-->',()=>'<script>/*\n'+license+'\n*/\n'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
  const dir='dist/'+path
  mkdirSync(dir,{recursive:true})
@@ -32,3 +32,7 @@ cpSync('v34/public','dist/v34',{recursive:true})
 mkdirSync('dist/v34/v33',{recursive:true})
 writeFileSync('dist/v34/v33/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 3.3</title><script>location.replace("../../v33/")</script><a href="../../v33/">3.3판 열기</a></html>')
 cpSync('dist/sounds','dist/v34/sounds',{recursive:true})
+cpSync('v35/public','dist/v35',{recursive:true})
+mkdirSync('dist/v35/v34',{recursive:true})
+writeFileSync('dist/v35/v34/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 3.4</title><script>location.replace("../../v34/")</script><a href="../../v34/">3.4판 열기</a></html>')
+cpSync('dist/sounds','dist/v35/sounds',{recursive:true})

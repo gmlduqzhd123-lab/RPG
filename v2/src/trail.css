@@ -65,7 +65,7 @@
 #hud .bossmeter .bar{height:11px}
 #hud #banner{top:32%;pointer-events:none}
 #hud.trim{--height:54px}
-#hud.trim :is(.task span,#xp,.chart #map,.quickKey kbd){display:none}
+#hud.trim :is(#xp,.chart #map,.quickKey kbd){display:none}
 #hud.trim .chart{height:var(--height);gap:6px;flex-direction:row}
 #hud.trim .chart img{display:block;width:22px;height:22px}
 #hud.trim .crest .face{width:40px;height:40px}

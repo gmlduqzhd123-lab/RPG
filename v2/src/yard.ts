@@ -23,6 +23,7 @@ export function gardenView(s:Adventure,page:number){
  <div class="actions"><button data-action="album">만난 말 모아 보기</button><button data-action="archive">모험 발자취</button></div>`
 }
 export class Yard{
+ private travelling=false
  x=160;y=129;tx=160;ty=129;id=0;walk=false;time=0;side=0;last=0;target=-1
  field:HTMLCanvasElement
  constructor(public s:Adventure,public page:number,public found:(no:number)=>void,public inspect:(no:number)=>void){
@@ -86,8 +87,7 @@ export class Yard{
    this.tx=Math.max(14,Math.min(306,x));this.ty=Math.max(78,Math.min(164,y))
    this.walk=true;this.id=0
    this.caption(0)
-   const stride=stroll[a.seed][0]
-   if(!a.first[stride])this.found(stride)
+   this.travelling=Math.hypot(this.tx-this.x,this.ty-this.y)>6
   }
   canvas.onpointerdown=e=>{
    const b=canvas.getBoundingClientRect()
@@ -119,6 +119,7 @@ export class Yard{
     this.side=dx<0?1:0
     if(dist<=move||calm()){
      this.x=this.tx;this.y=this.ty;this.walk=false
+     if(this.travelling)this.found(stroll[a.seed][0])
      if(this.target>=0){this.id=flowers[this.target];this.caption(this.id)}
     }else{this.x+=dx*move/dist;this.y+=dy*move/dist}
    }

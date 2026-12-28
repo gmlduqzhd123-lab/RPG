@@ -2,7 +2,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
 const js=(await build({stdin:{contents:"export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const {hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // The original source of each archived release stays independent of the new art.
 for(const name of ['cover','heroes','props','views','pets','foes','soils']){
@@ -11,7 +11,8 @@ for(const name of ['cover','heroes','props','views','pets','foes','soils']){
  assert(buf.length>100000)
 }
 assert(readFileSync('v34/screen.html','utf8').includes('우리말 원정대 3.4'))
-assert(readFileSync('screen.html','utf8').includes('우리말 원정대 3.5'))
+assert(readFileSync('v35/screen.html','utf8').includes('우리말 원정대 3.5'))
+assert(readFileSync('screen.html','utf8').includes('우리말 원정대 3.6'))
 assert.equal(Object.keys(tracks).length,11)
 for(const key of [...Object.keys(tracks),'leaf','brook','gust','tide','square','crystal','foley','rewards']){
  const buf=readFileSync('audio/'+key+'.mp3')
@@ -61,7 +62,7 @@ for(const w of worlds){
  }
 }
 for(let j=0;j<3;j++)for(let easy of [false,true]){
- let s=createSave(j);s.easy=easy;s.short=false
+ let s=createSave(j);s.easy=easy;s.assist=true;s.auto=true;s.short=false
  let falls=0
  let g=new Expedition(s,(e,m)=>{if(e==='rest')falls++})
  let times=[],t=0
@@ -97,6 +98,7 @@ learn(a,281,false);assert(a.mastered.includes('283'));assert(!a.mastered.include
 const old=createSave(2)
 old.short=false;old.inventory.length=30;old.q=10;old.xp=900;learn(old,33,true)
 assert.equal(upgrade(old,2).inventory.length,120);assert.equal(old.mastered[0],'34')
+old.assist=true
 const g0=new Expedition(old,()=>{})
 assert.equal(g0.goal().kind,'passage')
 g0.guide();for(let k=0;k<180;k++)g0.tick(1/30)
@@ -121,7 +123,7 @@ for(const [i,t] of tasks.entries())if(i>=10&&i<30){
  }
 }
 for(let job=0;job<3;job++)for(const easy of [false,true]){
- const s=newVoyage(job);s.easy=easy;s.short=false
+ const s=newVoyage(job);s.easy=easy;s.assist=true;s.auto=true;s.short=false
  let falls=0,answers=0
  const onEvent=e=>{if(e==='rest')falls++}
  let g=new Expedition(s,onEvent)
@@ -197,12 +199,13 @@ field.cast(false);assert(cloud.hp<mobs[21].hp&&field.hush>3)
 const oldMoon=newVoyage(1)
 oldMoon.short=false;oldMoon.q=20;oldMoon.xp=1900;oldMoon.inventory.length=40
 assert.equal(upgrade(oldMoon,1).inventory.length,120)
+oldMoon.assist=true
 const ship=new Expedition(oldMoon,()=>{})
 assert.equal(ship.goal().n,10);ship.guide()
 for(let t=0;t<180;t++)ship.tick(1/30)
 assert.equal(oldMoon.zone,10);assert.equal(ship.step.no,481)
 for(let job=0;job<3;job++)for(const easy of [false,true]){
- const s=newFlight(job);s.easy=easy;s.short=false
+ const s=newFlight(job);s.easy=easy;s.assist=true;s.auto=true;s.short=false
  let falls=0,answers=0
  const onEvent=e=>{if(e==='rest')falls++}
  let g=new Expedition(s,onEvent)
@@ -239,6 +242,7 @@ for(const [j,steps] of deep.entries()){
 const fromSky=newFlight(2)
 fromSky.q=30;fromSky.inventory.length=50;fromSky.xp=2900
 assert.equal(upgrade(fromSky,2).inventory.length,120)
+fromSky.assist=true
 const swim=new Expedition(fromSky,()=>{})
 assert.equal(swim.goal().n,15)
 swim.guide()
@@ -246,7 +250,7 @@ for(let t=0;t<110;t++)swim.tick(1/30)
 assert.equal(swim.zone,15);assert.equal(fromSky.done[0],538)
 for(let job=0;job<3;job++)for(const easy of [false,true]){
  const s=newDive(job)
- s.easy=easy
+ s.easy=easy;s.assist=true;s.auto=true
  let falls=0
  const notice=e=>{assert(!['scene','word'].includes(e));if(e==='rest')falls++}
  let g=new Expedition(s,notice)
@@ -315,7 +319,7 @@ function playFair(s,g){
  assert(g.finishFair(d));assert(!g.finishFair(d))
 }
 for(let job=0;job<3;job++)for(const easy of [false,true]){
- const s=newFestival(job);s.easy=easy
+ const s=newFestival(job);s.easy=easy;s.assist=true;s.auto=true
  const g=new Expedition(s,k=>{assert(!['word','scene'].includes(k))})
  for(let n=40;n<50;n++){
   g.guide()
@@ -396,7 +400,7 @@ function ride(s,g,replay=-1){
  if(replay<0)assert(!g.land(d))
 }
 for(let job=0;job<3;job++)for(const easy of [false,true]){
- const s=newWinter(job);s.easy=easy
+ const s=newWinter(job);s.easy=easy;s.assist=true;s.auto=true
  const g=new Expedition(s,k=>{assert(!['word','scene','fair'].includes(k))})
  for(let n=50;n<60;n++){
   g.guide()
@@ -428,10 +432,16 @@ for(let n=0;n<60;n++){
    if(tour.phase==='word')earn(tour)
    else path.resolve()
   }else{
-   if(!path.following&&!path.walk.length&&ticks%7===0)path.guide()
+   const target=path.goal()
+   if(!path.following&&!path.walk.length&&ticks%7===0){
+    if(target&&target.kind!=='enemy'&&path.adjacent()?.kind===target.kind&&path.adjacent()?.n===target.n)path.interact()
+    else path.guide()
+   }
+   if(tour.phase!=='field')continue
+   path.held=!!path.nearest(path.job.reach)&&!path.bellStage
    if(path.nearest(91)&&ticks%10===0){path.attack(1);path.attack(3)}
    if(tour.hp<path.a.hp*.4&&ticks%21===0)path.eat()
-   if(n>=30)path.held=true
+   if(path.duel)path.held=true
    path.tick(1/30)
   }
  }
@@ -440,8 +450,8 @@ for(let n=0;n<60;n++){
  if(tour.phase==='ending')tour.phase='field'
  assert(valid(tour,0))
 }
-assert.deepEqual(prompts,[5,10,10,0,0,0])
-assert.equal(tour.mastered.length,0)
+assert.deepEqual(prompts,[0,10,10,0,0,0])
+assert(tour.mastered.length>=2);assert(Object.keys(garden(tour).uses).length>60)
 console.log('Short path',prompts)
 assert.equal(honours(tour).length,6)
 assert(story.flat().every(i=>garden(tour).first[i+1]))
@@ -527,10 +537,10 @@ for(const hz of [24,30,60,120]){
  }
  assert(over>1&&high>32&&high<=33.01&&pet>23&&pet<25)
  assert.equal(g.leap.high,0);assert.equal(g.leap.friend,0);assert(!g.landing)
- assert(s.x<375);assert.deepEqual(s.airSeeds,[0]);assert.equal(count(s),1);assert.equal(s.mastered.length,0)
+ assert(s.x<375);assert.deepEqual(s.airSeeds,[0]);assert.equal(count(s),2);assert.equal(s.mastered.length,0)
  assert(g.jump())
  for(let i=0;i<hz;i++)g.tick(dt,1,0)
- assert.deepEqual(s.airSeeds,[0]);assert.equal(count(s),1)
+ assert.deepEqual(s.airSeeds,[0]);assert.equal(count(s),2)
  // Stopping over a low obstacle must return to solid ground.
  Object.assign(s,{x:g.bud.x+19,y:g.bud.y})
  g.jump();for(let i=0;i<hz;i++)g.tick(dt,i<hz*.15?-1:0,0)
@@ -574,8 +584,77 @@ for(let zone=0;zone<30;zone++){
 }
 console.log('Jump at four frame rates, low and tall barriers, safe landing, pet, air hit, ground dodge, 30 word seeds and bindings checked')
 // Exercise prior releases with a private, in-memory store.
+
+// 첫 길은 안내만 한다. 선택을 맡겼을 때만 예전처럼 도착과 함께 진행한다.
+for(const help of [false,true]){
+ const s=createSave(0),g=new Expedition(s,()=>{})
+ assert(!s.assist&&!s.auto)
+ s.assist=help;g.guide()
+ for(let i=0;i<250;i++)g.tick(1/30)
+ if(!help){
+  assert.equal(s.phase,'field');assert.equal(s.q,0);assert.equal(count(s),0)
+  assert.equal(g.adjacent().kind,'npc')
+  g.interact()
+  for(let j=0;j<30;j++)g.tick(1/30)
+  assert.equal(garden(s).uses[527],'모리에게 다가가기')
+  assert.equal(useWord(s,527,'모리에게 다가가기'),0)
+  assert.equal(s.mastered.length,0)
+  assert.equal(useWord(s,527,'말꽃 정원 산책'),2)
+  assert.equal(useWord(s,527,'말꽃 정원 산책'),0)
+  assert.deepEqual(s.mastered,['527']);assert.deepEqual(s.rewarded,[])
+ }else assert(!garden(s).uses?.[527])
+ assert.equal(s.q,1);assert.equal(s.phase,'prize')
+ g.next();g.guide()
+ for(let k=0;k<330;k++)g.tick(1/30)
+ assert.equal(s.done.length,help?1:0)
+}
+for(const job of [0,1,2]){
+ const s=createSave(job),g=new Expedition(s,()=>{})
+ s.xp=400;s.pet=0
+ const e=g.spawn(22,s.x+22,s.y),other=g.spawn(22,s.x+33,s.y)
+ const atk=g.a.atk,initial=e.hp
+ if(job===0){
+  for(let n=0;n<3;n++){g.cd[0]=0;g.attack()}
+  assert.equal(e.hp,initial-2*atk-Math.ceil(atk*1.85));assert.equal(g.swings,0)
+  g.attack(1);const hp=e.hp
+  e.wind=.01;e.radius=40;e.target={x:s.x,y:s.y};g.monsterTick(e,.02)
+  assert.equal(g.block,0);assert.equal(e.hp,hp-2*atk)
+ }else if(job===1){
+  g.held=true
+  for(let n=0;n<68;n++)g.tick(1/60)
+  assert(e.ice>0&&other.ice>0);g.held=false;g.tick(.04);assert.equal(g.charge,0)
+ }else{
+  s.hp=7;g.attack(1);const hp=s.hp
+  assert(g.gardenLight&&garden(s).uses[454])
+  g.invuln=9
+  for(let n=0;n<65;n++)g.tick(1/60)
+  assert(s.hp>hp&&e.hp<initial)
+  for(let n=0;n<260;n++)g.tick(1/60)
+  assert.equal(g.gardenLight,undefined)
+ }
+}
+// 종 줍기와 종 울리기는 자동 공격으로 건너뛸 수 없고 도중에 다시 열어도 이어진다.
+{
+ const s=createSave(1)
+ Object.assign(s,{zone:4,x:680,y:325,q:9,xp:900,auto:true})
+ const g=new Expedition(s,()=>{})
+ assert(walkable(4,626,232,9))
+ g.hit(g.boss,9999);assert.equal(s.bell,1)
+ const hp=g.boss.hp;g.hit(g.boss,9999);assert.equal(g.boss.hp,hp)
+ s.x=g.goal().x;s.y=g.goal().y;g.interact()
+ assert.equal(s.bell,2)
+ const h=new Expedition(upgrade(structuredClone(s),1),()=>{})
+ assert.equal(h.bellStage,2);assert.equal(h.boss.hp,hp)
+ h.s.x=h.boss.x-15;h.s.y=h.boss.y;h.interact();assert.equal(h.s.q,9)
+ h.invuln=15
+ for(let n=0;n<125&&!h.mouthOpen;n++)h.tick(1/30)
+ assert(h.mouthOpen);assert.equal(h.s.phase,'field')
+ h.interact();assert.equal(h.s.phase,'prize');assert.equal(h.s.q,10)
+}
+console.log('Guidance, words in two contexts, three occupations and bell rescue checked')
+
 const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version,v32='urimal.v32.'+catalog.version
-const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version,v35='urimal.v35.'+catalog.version
+const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version,v35='urimal.v35.'+catalog.version,v36='urimal.v36.'+catalog.version
 const latest=JSON.stringify({slots:[createSave(0),seed,...Array(16).fill(null),newWinter(2)],settings:{selected:2,open:true,calm:true}})
 fixture.set(v25,JSON.stringify({slots:[createSave(0),newVoyage(1)],settings:{selected:1,open:true}}))
 fixture.set(v30,latest)
@@ -589,7 +668,7 @@ Object.assign(saved32.settings,{arrows:true,roomy:true})
 fixture.set(v32,JSON.stringify(saved32))
 Object.defineProperty(globalThis,'localStorage',{value:{
  getItem:k=>fixture.get(k)??null,
- setItem(k,v){assert.equal(k,v35);fixture.set(k,v)}
+ setItem(k,v){assert.equal(k,v36);fixture.set(k,v)}
 },configurable:true})
 assert.equal(settings.audio,false)
 const saved33=structuredClone(saved32)
@@ -600,6 +679,16 @@ const saved34=structuredClone(saved33)
 saved34.slots[0].gold+=137
 saved34.settings.mix={master:63,music:11,fx:37,nature:42,word:88}
 fixture.set(v34,JSON.stringify(saved34))
+const saved35=structuredClone(saved34)
+saved35.slots[0].gold+=55
+saved35.slots[0].auto=true
+fixture.set(v35,JSON.stringify(saved35))
+await restore()
+assert.deepEqual(slots,saved35.slots)
+slots[0].auto=false;save();await restore()
+assert.equal(slots[0].auto,false)
+assert.equal(fixture.get(v35),JSON.stringify(saved35))
+fixture.delete(v36);fixture.delete(v35)
 await restore()
 assert.deepEqual(slots,saved34.slots)
 assert.deepEqual(settings.mix,saved34.settings.mix)
@@ -608,14 +697,14 @@ await restore()
 assert.equal(slots[0].gold,saved34.slots[0].gold+1)
 assert.equal(settings.mix.music,45)
 assert.equal(fixture.get(v34),JSON.stringify(saved34))
-fixture.delete(v35);fixture.delete(v34)
+fixture.delete(v36);fixture.delete(v34)
 await restore()
 assert.deepEqual(slots,saved33.slots)
 assert(settings.audio&&settings.classic&&settings.practised)
 settings.mix={master:75,music:20,fx:30,nature:10,word:80}
 save();delete settings.mix;await restore();assert.equal(settings.mix.music,20)
 assert.equal(fixture.get(v33),JSON.stringify(saved33))
-fixture.delete(v35);fixture.delete(v33)
+fixture.delete(v36);fixture.delete(v33)
 await restore()
 assert.deepEqual(slots,saved32.slots);assert(settings.arrows&&settings.roomy);assert(settings.side);assert.equal(settings.shortcut,4)
 assert.equal(count(slots[1]),1000);assert.equal(slots[18].q,50);assert.equal(settings.open,false);assert(settings.calm)
@@ -625,11 +714,11 @@ Object.assign(settings,{trim:true,roomy:true,arrows:true});save()
 Object.assign(settings,{trim:false,roomy:false,arrows:false});await restore()
 assert(settings.trim&&settings.roomy&&settings.arrows);assert.equal(slots[1],null)
 assert.equal(fixture.get(v32),JSON.stringify(saved32))
-fixture.delete(v35);fixture.delete(v32)
+fixture.delete(v36);fixture.delete(v32)
 await restore();assert.deepEqual(slots,saved31.slots)
-fixture.delete(v35);fixture.delete(v31)
+fixture.delete(v36);fixture.delete(v31)
 await restore();assert.deepEqual(slots,JSON.parse(latest).slots)
-fixture.delete(v35);fixture.delete(v30)
+fixture.delete(v36);fixture.delete(v30)
 await restore();assert.equal(slots[1].q,10)
 console.log('Previous editions preserved after migration and reload')
 console.log('All checks passed')
