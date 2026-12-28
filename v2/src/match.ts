@@ -30,6 +30,7 @@ export class Match{
  prize=0
  posts:Body[]=[]
  contact=false
+ bond=0
  constructor(public d:FairRecord,public job:number,public easy:boolean,public charm:number|undefined,public cub:boolean,private report:Notice=()=>{}){
   this.reset()
   if(d.wins>=this.stall.count)this.state='finished'
@@ -111,7 +112,7 @@ export class Match{
  }
  private success(perfect:boolean){
   const d=this.d
-  const bonus=Math.round((perfect?150:100)*(badge(this.charm)===0?1.2:1)*(this.cub?1.1:1))
+  const bonus=Math.round((perfect?150:100)*(badge(this.charm)===0?1.2:1)*(this.cub?1.1+.05*this.bond:1))
   this.prize=bonus;d.points+=bonus;d.wins++;d.misses=0
   if(d.wins===2)d.boosts++
   this.assist=false

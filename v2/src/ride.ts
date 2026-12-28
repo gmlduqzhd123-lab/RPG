@@ -58,6 +58,7 @@ export class Ride{
    }else if(event==='bump'||event==='ward'){playFX(event==='bump'?'hurt':'ping');if(!this.replay)g.mark()}
    else playFX(event==='throw'?'throw':'sled')
   })
+  this.m.bond=g.friendship
  }
  html(){
   const m=this.m

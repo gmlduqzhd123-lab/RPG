@@ -1,3 +1,5 @@
+import {Picnic,awake,hearts,befriend,accompany,picnics,signs,rememberOutfit,pattern} from './companions'
+import {companyPanel,clothPanel,woven,portrait,picnicView,playScene} from './companyView'
 import {changeSounds,currentSong,hasSound,listenWord,profiles,scales,soundScene,updateVolume,volumes,type Channel} from './sound'
 import {screenButton,watchScreen,panorama,wide} from './display'
 import {combatLabels,jumpLabel,actionLabel} from './bindings'
@@ -10,7 +12,7 @@ import {region,garden,meet,useWord,seed,plant,chapters,gifts,cleared,title,honou
 import {populate} from './arrows'
 import {sail,seals,letters} from './tide'
 import {areas,tasks,words,storySize,jobs,npcNames,greetings,pets,items,symbols,mobs,tiers,tierColors,kinds,catalog,topics,story,cues} from './data'
-import {Expedition,attributes,earn,wear,experience,newWinter,newFestival,newDive,newVoyage,newFlight,limit,createSave,buy,best,level,learn} from './game'
+import {Expedition,setTie,recall,attributes,earn,wear,experience,newWinter,newFestival,newDive,newVoyage,newFlight,limit,createSave,buy,best,level,learn} from './game'
 import {slots,settings,save,storing,playFX} from './storage'
 import {picture,character} from './actors'
 import {hq} from './ink'
@@ -93,7 +95,7 @@ function landing(){
  populate(sheet,`<canvas id="kingdom" aria-hidden="true"></canvas>
  <div class="mist"></div>
  ${header()}
- <div class="edition">${icon('star')} 우리말 원정대 3.6</div>
+ <div class="edition">${icon('star')} 우리말 원정대 3.7</div>
  <div class="front">
  <div class="royal"><h1 id="gametitle">우리말 <b>원정대</b></h1>
  <div class="legend"><i></i>${icon('spark')}말꽃이 피는 왕국${icon('spark')}<i></i></div></div>
@@ -104,7 +106,7 @@ function landing(){
  <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 옮겼어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'여섯 마당을 누비며 우리말 천 가지를 만나요.'}</p>
  </div></div>
  <div class="placard">${icon('pin')}${chapters[area]}</div>
- ${btn('prior','3.5판 열기','prior')}
+ ${btn('prior','3.6판 열기','prior')}
  <p class="credit">© 2026 엽쌤 · 모든 권리 보유 · <a href="https://gmlduqzhd123-lab.github.io/YScode/">다른 작품 보기 →</a></p>`,'home')
 
 }
@@ -190,6 +192,10 @@ export class Client{
  folded=false
  rival=-1
  yard?:Yard
+ picnic?:Picnic
+ petPrize=false
+ tieSlot=0
+ confirmSet=-1
  plot=0
  focusItem=-1
  fromYard=false
@@ -475,6 +481,8 @@ export class Client{
    return
   }
   if(!this.started){this.home();return}
+  if(this.view==='picnic'){this.handle('pets');return}
+  if(this.view==='tailor'||this.view==='looks'){this.handle('bag');return}
   if(this.view==='sled'){this.pauseRide();return}
   if(this.view==='resting'){this.backRide();return}
   if(this.view==='contest'){this.leaveStall();return}
@@ -590,7 +598,7 @@ export class Client{
    playFX(tone[k]||'tap')
   }
   if(k==='pick'){settings.selected=i;this.drawWindow();return}
-  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v35/index.html':'urimal35.html'):'./v35/';return}
+  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v36/index.html':'urimal36.html'):'./v36/';return}
   if(k==='new'){this.show('choose',0);return}
   if(k==='visit'){this.show('choose',i);return}
   if(k==='records'||k==='pickLand'){this.show(k);return}
@@ -734,6 +742,65 @@ export class Client{
    else if(s.visited.includes(z)){this.resume();g.travel(z,true)}
    return
   }
+  if(k==='pets'){this.picnic=undefined;this.show('pets',Math.max(s.pet,0));return}
+  if(k==='see'&&this.view==='pets'&&pets[i]){this.index=i;this.note='';this.drawWindow();return}
+  if(k==='pet'&&this.view==='pets'){
+   if(accompany(s,i)){
+    g.petTimer=0;g.petJoy=1;this.index=i;this.note='이제 '+pets[i].name+' 곁에서 모험해요!'
+    playFX('friend');this.save();this.drawWindow()
+   }
+   return
+  }
+  if(k==='keepFriend'&&this.view==='pets'){
+   s.kept=!s.kept
+   this.note=s.kept?'새 친구를 만나도 지금 친구와 함께 다녀요.':'새 친구를 만나면 그 친구와 다녀요.'
+   this.save();this.drawWindow();return
+  }
+  if(k==='petHug'&&this.view==='pets'&&s.pet===this.index){
+   const prize=befriend(s,'stroke')
+   this.note=prize?hearts(s)===5?'마음이 무럭무럭 자랐어요! 함께 별빛을 쏴요.':hearts(s)===2?'단짝이 됐어요! 재주가 더 좋아졌어요.':'마음 한 칸! 머리를 살며시 쓰다듬었어요.':
+    hearts(s)===5?'좋아해! 곁에 있어 줘서 고마워.':'기분이 좋아요! 다음 임무를 마치고 또 쓰다듬어요.'
+   g.petJoy=1.1;playFX('friend');this.save();this.drawWindow();return
+  }
+  if(k==='picnic'&&picnics[i]&&awake(s,s.pet)){
+   this.petPrize=false;this.picnic=new Picnic(i,s.easy,calm(),s.pet)
+   this.show('picnic',i);return
+  }
+  if(k==='tryPlay'&&this.view==='picnic'&&this.picnic){
+   const m=this.picnic,outcome=m.act(i)
+   if(outcome==='won'){
+    this.petPrize=befriend(s,'play',m.kind)
+    playFX('win');listenWord(m.game.no);this.save();this.drawWindow()
+   }else if(outcome==='hit')playFX(['jump','soft','coin','splash'][m.kind])
+   return
+  }
+  if(k==='ties'||k==='wardrobe'){
+   const worn=s.gear.findIndex(id=>id>=0)
+   if(this.view==='bag')this.tieSlot=this.tab<5&&s.gear[this.tab]>=0?this.tab:Math.max(worn,0)
+   this.confirmSet=-1;this.show(k==='ties'?'tailor':'looks');return
+  }
+  if(k==='placeTie'&&this.view==='tailor'&&s.gear[i]>=0){
+   this.tieSlot=i;this.note='';this.drawWindow();return
+  }
+  if(k==='bind'&&this.view==='tailor'){
+   if(setTie(s,this.tieSlot,i)){
+    this.note=i<0?'매듭을 풀었어요.':kinds[this.tieSlot]+'에 ‘'+words[signs[i].no-1].word+'’ 매듭을 묶었어요.'
+    playFX('dress')
+    if(i>=0){meet(s,signs[i].no,10);if(hasSound(signs[i].no))listenWord(signs[i].no)}
+    this.save();this.drawWindow()
+   }
+   return
+  }
+  if((k==='saveLook'||k==='writeLook'||k==='equipLook')&&this.view==='looks'&&(i===0||i===1)){
+   if(k==='saveLook'&&s.outfits?.[i]){
+    this.confirmSet=i;this.note='전에 기억한 차림을 지금 차림으로 바꿀까요?';this.drawWindow();return
+   }
+   if(k==='writeLook'&&this.confirmSet!==i)return
+   const load=k==='equipLook',ok=load?recall(s,i):rememberOutfit(s,i)
+   this.note=ok?(i?'두 번째':'첫 번째')+(load?' 차림으로 갈아입었어요.':' 차림을 기억했어요.'):'장비를 다시 확인해 주세요.'
+   if(ok){playFX('dress');this.save()}
+   this.confirmSet=-1;this.drawWindow();return
+  }
   if(k==='bag'||k==='stickers'){this.focusItem=-1;this.show('bag');if(k==='stickers'){this.tab=6;this.drawWindow()}return}
   if(k==='unseen'){
    const next=s.unread?.find(n=>s.inventory[n]&&items[n])
@@ -870,7 +937,7 @@ export class Client{
   else if(k==='short'){s.short=!s.short}
   else if(k==='cat'){this.tab=i;this.note='';this.page=0}
   else if(k==='page'){this.page=i}
-  else if(k==='pet'){if(s.q>=pets[i].need)s.pet=i;this.note=pets[i].name+([2,3,4,6].includes(i)?'과':'와')+' 함께 모험해요.'}
+  else if(k==='pet')return
   else if(k==='wear'){wear(s,i);playFX('dress');this.note=items[i].name+(s.charm===i||s.gear.includes(i)?' 착용!':' 해제')}
   else if(k==='quick'){best(s);playFX('dress');this.note='가진 장비 중 가장 좋은 장비를 입었어요.'}
   else if(k==='eat'){if(g.eat(i)){this.resume();return}else this.note=toast.textContent||''}
@@ -969,6 +1036,8 @@ export class Client{
    <p><b>15　뛰어오르기</b> 낮은 돌과 울타리를 넘고 공중에서 말씨앗을 잡아 봐요. 높이 뛰면 땅울림을 피할 수 있어요. 공중 공격은 힘이 25% 늘어요. 구르기는 5단계부터 더 멀리 나아가요.</p>
    <p><b>16　글쇠</b> ${guideText()}</p>
    <p><b>17　소리</b> 소리 그림을 누르면 모든 소리를 한 번에 켜고 꺼요. 차림표의 ‘소리 설정’에서 수업용과 모험용을 골라요. 우리말 도감의 ‘소리와 모양’에서 쉰 가지 낱말에 어울리는 소리를 들어 보세요.</p>
+    <p><b>18　동물 친구</b> 쓰다듬고 함께 놀거나 임무를 마치면 마음이 자라요. 마음이 두 칸이면 단짝이 돼요. 다섯 칸이면 직업 재주를 쓸 때 함께 별빛을 쏴요.</p>
+   <p><b>19　낱말 매듭</b> 봇짐에서 장비를 고르고 낱말을 묶어요. 같은 말을 세 곳에 묶으면 특별한 힘이 생겨요. 마음에 든 차림은 두 벌까지 기억할 수 있어요.</p>
    ${badge(settings.classic?'ㅈ ㅁ ㄴ ㅇ 이동 · 1~3 재주 · 4 간식 · 5 낱말의 힘':'ㅇ 구르기 · ㄹ 직업 재주 · ㅂ 간식 · ㄷ 낱말의 힘')}
    ${badge('0 길찾기 · 1 직업 재주 · 2 구르기 · 3 소리 종 · 4 간식 · 5 낱말의 힘')}
    ${badge('6과 7은 바로 열기 · 8은 지도 · 9는 차림표')}
@@ -1155,7 +1224,11 @@ export class Client{
   }else if(view==='talk'){
    html=card('star',npcNames[n],`${bubble(n,q&&q.npc===n?q.intro:greetings[n])}${q?pair('guide','임무 길찾기'):pair('book','낱말 모으기')}`)
   }else if(view==='pets'){
-   html=card('paw','동물 친구',`${msg}<div class="rows">${pets.map((a,i)=>`<div class="row">${art(a.key,0)}<div><b>${a.name}${s.q>=a.need+5?' · 다 자랐어요':s.q>=a.need?' · 자라는 중':''}</b><small>${a.desc}</small></div>${btn('pet:'+i,s.q<a.need?a.need+'번 임무':s.pet===i?'함께하는 중':'데려가기',s.pet===i?'chosen':'',s.q<a.need||s.pet===i?'disabled':'')}</div>`).join('')}</div>${badge('임무를 마치면 새 친구가 찾아와요. 한 번에 한 친구와 다닐 수 있어요.')}`)
+   html=card('paw','동물 친구',companyPanel(s,n,this.note),'close',true)
+  }else if(view==='picnic'&&this.picnic){
+   html=card('paw',this.picnic.game.name,picnicView(s,this.picnic,this.petPrize),'pets',true)
+  }else if(view==='tailor'||view==='looks'){
+   html=card('hat','내 옷차림',clothPanel(s,this.tieSlot,view==='looks',this.note,this.confirmSet),'bag',true)
   }else if(view==='garden'){
    html=card('flower','말꽃 정원',gardenView(s,this.plot),'close',true)
   }else if(view==='bag'){
@@ -1283,11 +1356,17 @@ export class Client{
   if(view==='prize'){
    const completed=tasks[s.q-1]
    const loot='<div class="treasure"><canvas id="chest" width="192" height="58" aria-hidden="true"></canvas>'+itemArt(completed.reward)+'</div><div class="rise" aria-label="성장 '+level(s)+'단계"><i></i></div>'
-   html=html.replace('<div class="content">','<div class="content">'+loot)
+   const friend=pets.find(p=>p.need===s.q),earned=s.thanks?.at===s.q?s.thanks:undefined
+   const event=friend?friend.name+'도 동물 친구가 됐어요! 차림표에서 함께 놀아요.':
+    earned?pets[earned.pet].name+' · 마음 '+earned.hearts+'/5'+(earned.hearts===2?' · 단짝이 됐어요!':earned.hearts===5?' · 무럭무럭 자라 둘도 없는 벗!':''):''
+   html=html.replace('<div class="content">','<div class="content">'+loot+(event?'<p class="friendNews">'+icon('paw')+' '+event+'</p>':''))
   }
   if(view==='swim'){sheet.dataset.page=view;sheet.innerHTML=html}
   else populate(sheet,html,view)
   if(view==='bag')dress(s)
+  if(view==='pets')portrait(s,n)
+  if(view==='picnic'&&this.picnic&&!this.picnic.won)playScene(s,this.picnic)
+  if(view==='tailor'||view==='looks')woven(s)
   if(view==='garden'){
    this.yard=new Yard(s,this.plot,no=>{
     const n=useWord(s,no,'말꽃 정원 산책')

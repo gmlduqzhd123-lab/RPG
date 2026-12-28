@@ -1,3 +1,4 @@
+import {Company,pattern,signs,befriend,rank,hearts,checkCompany,tie,putOn} from './companions'
 import {Plot,garden,meet,useWord} from './bloom'
 import {Track,newTrack,validTrack} from './coast'
 import {winterWords,slopes,sceneIndex} from './winter'
@@ -10,7 +11,7 @@ import {areas,minQuest,items,mobs,tasks,story,words,jobs,pets,kinds} from './dat
 import {Leap} from './leap'
 import {buds,walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
-export type Adventure={
+export type Adventure=Company&{
  assist?:boolean,priorAuto?:boolean,bell?:number, garden?:Plot,unread?:number[],airSeeds?:number[]
  winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
@@ -71,7 +72,7 @@ export function upgrade(data:any,job:number):Adventure|null{
   data.track=d;data.phase='field'
  }
  if(!valid(data,job))return null
- return data
+ return checkCompany(data)
 }
 export function valid(s:any,job:number):s is Adventure{
  return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
@@ -85,16 +86,28 @@ export const limit=(s:Adventure)=>s.q<10?10:s.q<20?20:s.q<30?30:s.q<40?40:s.q<50
 export const level=(s:Adventure)=>Math.min(limit(s),1+Math.floor(s.xp/100))
 export function attributes(s:Adventure){
  const [a,h,d,feet,bonus]=s.gear.map(id=>items[id]?.value||0),lv=level(s)-1,j=jobs[s.job]
- return {hp:j.hp+lv*10+h,atk:j.atk+lv*2+a+(s.boost===s.q+1?6:0),def:d,speed:99+feet+(s.boost===s.q+1?20:0)+(s.pet===1?25:0),special:1+bonus*.01}
+ const {n,full}=pattern(s)
+ return {hp:j.hp+lv*10+h+6*n[1],atk:j.atk+lv*2+a+(s.boost===s.q+1?6:0)+2*n[0],
+  def:d+(full===1?3:0),speed:99+feet+(s.boost===s.q+1?20:0)+(s.pet===1?25+rank(s)*5:0)+4*n[2],
+  special:1+(bonus+(full===0?15:0))*.01}
+}
+export function setTie(s:Adventure,k:number,v:number){
+ if(!tie(s,k,v))return false
+ s.hp=Math.min(s.hp,attributes(s).hp);return true
+}
+export function recall(s:Adventure,n:number){
+ if(!putOn(s,n))return false
+ s.hp=Math.min(s.hp,attributes(s).hp);return true
 }
 export function experience(s:Adventure,n:number){const lv=level(s);s.xp=Math.min((limit(s)-1)*100,s.xp+n);if(level(s)>lv)s.hp=attributes(s).hp}
 export function acquire(s:Adventure,id:number,amount=1){
+ if(!Number.isInteger(id)||!items[id]||!Number.isSafeInteger(amount)||amount<1)return
  if(items[id].slot!==5&&s.inventory[id]){s.gold+=Math.floor(items[id].cost/2);return}
  s.inventory[id]+=amount
  if(!s.found.includes(id)){s.found.push(id);(s.unread??=[]).push(id)}
 }
 export function wear(s:Adventure,id:number){
- if(!s.inventory[id]||items[id].slot===5)return
+ if(!Number.isInteger(id)||!items[id]||!s.inventory[id]||items[id].slot===5)return
  if(items[id].slot===6){s.charm=s.charm===id?undefined:id;return}
  const k=items[id].slot
  s.gear[k]=s.gear[k]===id?-1:id
@@ -130,17 +143,21 @@ export function learn(s:Adventure,id:number,ok:boolean){
 export function earn(s:Adventure){
  if(s.phase!=='word'||!taskOf(s))return
  const q=taskOf(s)
+ s.thanks=undefined
+ befriend(s,'quest')
  for(const i of story[s.q])meet(s,i+1,0,q.zone)
  acquire(s,q.reward);s.gold+=24+2*s.q
  const item=items[q.reward]
  if(item.slot<5&&q.reward>s.gear[item.slot])wear(s,q.reward)
  experience(s,100);s.hp=attributes(s).hp;s.q++
  if(s.q===1)s.pet=0
- if(s.q===13)s.pet=3
- if(s.q===22)s.pet=4
- if(s.q===33)s.pet=5
- if(s.q===48)s.pet=6
- if(s.q===52)s.pet=7
+ if(!s.kept){
+  if(s.q===13)s.pet=3
+  if(s.q===22)s.pet=4
+  if(s.q===33)s.pet=5
+  if(s.q===48)s.pet=6
+  if(s.q===52)s.pet=7
+ }
  s.rush=undefined
  s.rivalHP=undefined;s.bell=undefined
  s.phase='prize';s.done=[];s.loss=0
@@ -252,6 +269,16 @@ export class Expedition {
  private sound(name:string){this.notify('fx',name)}
  private hear(n:number){if(n>=511&&n<=560)this.notify('listen',undefined,n)}
  petJoy=0
+ giftTime=0
+ private walked=0
+ private tieUse=[-1,-1,-1]
+ get friendship(){return rank(this.s)}
+ private useTie(i:number,scene:string){
+  const s=this.s
+  if(this.guided||!s.ties||this.tieUse[i]===s.q||!pattern(s).n[i])return
+  this.tieUse[i]=s.q
+  this.apply(signs[i].no,scene)
+ }
  get bud(){return buds[this.zone]}
  get seedHere(){return !this.s.airSeeds?.includes(this.zone)}
  get landing(){
@@ -267,6 +294,7 @@ export class Expedition {
  fieldStep(dt:number){
   const s=this.s
   this.petJoy=Math.max(0,this.petJoy-dt)
+  this.giftTime=Math.max(0,this.giftTime-dt)
   if(this.leap.step(dt,s)){
    this.sound(this.inSea?'splash':this.zone>=25?'foot5':'land')
    this.footDistance=0
@@ -309,7 +337,7 @@ export class Expedition {
  initZone(){
   const s=this.s
   this.charge=0;this.swings=0;this.block=0;this.gardenLight=undefined;this.approach=0;this.ringTime=0
-  this.leap.reset();this.roll=0;this.petJoy=0
+  this.leap.reset();this.roll=0;this.petJoy=0;this.giftTime=0;this.walked=0
   // A save made in an older edition may be exactly on the new low stone.
   if(!walkable(s.zone,s.x,s.y,s.q)&&walkable(s.zone,s.x,s.y,s.q,true)){
    for(let d=1;d<=40;d++){
@@ -494,7 +522,7 @@ export class Expedition {
   this.effect('burst',p.x,p.y-14,'#ffe981','',42,1.2)
   this.float(p,words[step.no-1].word,'#fff2a1')
   this.invuln=Math.max(this.invuln,2.1);this.hush=Math.max(1.25,this.hush)
-  this.heal(Math.round(this.a.hp*(s.pet===3?.25:.11)))
+  this.heal(Math.round(this.a.hp*(s.pet===3?.25+.05*this.friendship:.11)))
   if(e){
    e.phase=s.done.length;e.wind=0;e.wait=1.5;e.flash=.3
    e.hp=Math.ceil(mobs[e.n].hp*(1-s.done.length/this.task.count))
@@ -737,7 +765,7 @@ export class Expedition {
   if(s.mail!=null)useWord(s,s.mail+1,'달빛 편지')
   s.lastMail=s.mail;s.mail=undefined
   this.sound('letter');s.boost=s.q+1;this.hush=4;this.invuln=4;this.mailTime=10
-  this.heal(Math.round(this.a.hp*(s.pet===3?.75:.50)))
+  this.heal(Math.round(this.a.hp*(s.pet===3?.75+.05*this.friendship:.50)))
   for(const m of this.monsters)if(alive(m)){m.wind=0;m.wait=1}
   this.effect('ring',s.x,s.y-10,'#fff593','',180,1.15)
   this.effect('burst',s.x,s.y-14,'#91fdff','',98,1.2)
@@ -758,7 +786,13 @@ export class Expedition {
   if(t.kind==='friend'){
    if(this.petJoy>0||s.pet<0)return
    this.cancel();this.petJoy=1.1;this.sound('friend')
-   this.float(this.partner,'좋아해!','#ffdfed')
+   const gained=befriend(s,'stroke')
+   this.float(this.partner,gained?'마음 +1':'좋아해!','#ffdfed')
+   if(gained){
+    const h=hearts(s)
+    this.msg(pets[s.pet].name+' · 마음 '+h+'/5'+(h===5?' · 둘도 없는 벗!':h===2?' · 단짝이 됐어요!':''))
+    this.mark()
+   }
    return
   }
   if(t.kind==='bell'&&dist(s,t)<(t.n===1?118:44)){this.cancel();this.useBell();return}
@@ -935,7 +969,8 @@ export class Expedition {
   }
   this.attackAt=this.clock;this.attackAngle=theta;s.attackCount++
   if(target){this.lastTarget=target;this.direction=Math.cos(theta)<0?1:3}
-  this.cd[index]=index===0?j.cool*(s.pet===1?.84:1):[0,4,3.5,9][index]
+  this.cd[index]=index===0?j.cool*(s.pet===1?.84-this.friendship*.04:1):[0,4,pattern(s).full===2?2.5:3.5,9][index]
+  if(target&&(!aim||this.held)&&index!==2)this.useTie(0,'힘껏 공격하기')
   this.sound(index===0?(lift>=10?'high':['swing','bolt','ray'][s.job]):
     index===1?['spin','meteor','sun'][s.job]:index===2?'roll':'ring')
   if(index===0){
@@ -979,6 +1014,14 @@ export class Expedition {
    this.gardenLight={x:s.x,y:s.y,until:this.clock+5.05,next:this.clock+1}
    this.heal(Math.round(a.hp*.35))
    if(s.pet>=0&&target)this.apply(454,'햇살 뜰')
+  }
+  if(index===1&&s.pet>=0&&this.friendship===2){
+   this.giftTime=1.2;this.sound('friend')
+   this.effect('ring',this.partner.x,this.partner.y,'#fff5ae','',58,.53)
+   if(target){
+    this.balls.push({...this.partner,enemy:target,damage:Math.ceil(a.atk*.85),col:'#ffd879',ttl:1.6,skill:true})
+    if(s.job!==2)this.apply(454,'친구와 별빛 쏘기')
+   }
   }
   if(index===3){this.invuln=1.4;this.heal(Math.round(a.hp*.16))}
   const color=index===3?'#ffe170':j.hex
@@ -1105,6 +1148,7 @@ export class Expedition {
   if(this.invuln>0||this.shield>0||this.s.phase!=='field')return
   const s=this.s
   const v=Math.max(1,Math.round(n*(s.easy?.44:1)*(s.loss>=2?.6:1))-this.a.def)
+  this.useTie(1,'공격 견디기')
   s.hp=Math.max(0,s.hp-v);this.invuln=.64;this.shine=.25
   this.float(s,'−'+v,'#ff987e');this.notify('hurt')
   if(!s.hp){
@@ -1186,18 +1230,23 @@ export class Expedition {
   for(let i=0;i<5;i++)this.cd[i]=Math.max(0,this.cd[i]-dt)
   this.effects=this.effects.filter(e=>(e.t-=dt)>0)
   this.fieldStep(dt)
+  const oldX=s.x,oldY=s.y
   this.navigate(dt,vx,vy)
+  if(s.ties&&(vx||vy)&&this.moving&&!this.roll&&!this.leap.up){
+   this.walked+=Math.min(10,Math.hypot(s.x-oldX,s.y-oldY))
+   if(this.walked>68){this.useTie(2,'긴 걸음으로 달리기');this.walked=0}
+  }
   if(this.stopped||s.phase!=='field')return
   if(this.inSea&&!this.duel&&s.q!==32&&(s.assist||this.moving&&!this.following&&(vx||vy))){
    const t=this.goal()
    if(t?.kind==='dive'&&dist(t,s)<27)this.diveStep(t)
    if(this.stopped||s.phase!=='field')return
   }
-  if(s.pet===5&&this.petTimer<=0){this.bounce=1.8;this.heal(Math.ceil(this.a.hp*.05));this.petTimer=6}
+  if(s.pet===5&&this.petTimer<=0){this.bounce=1.8;this.heal(Math.ceil(this.a.hp*.05));this.petTimer=6-this.friendship}
   this.bubbles(dt)
   if(this.stopped||s.phase!=='field')return
-  if(s.pet===4&&this.petTimer<=0){this.shield=Math.max(this.shield,1.7);this.petTimer=7}
-  if(s.pet===2&&this.petTimer<=0){this.heal(Math.ceil(this.a.hp*.05));this.petTimer=5}
+  if(s.pet===4&&this.petTimer<=0){this.shield=Math.max(this.shield,1.7);this.petTimer=7-this.friendship}
+  if(s.pet===2&&this.petTimer<=0){this.heal(Math.ceil(this.a.hp*.05));this.petTimer=5-this.friendship}
   const follow=this.trail[6]??{x:s.x-21,y:s.y+7}
   this.partner.x+=(follow.x-this.partner.x)*dt*5;this.partner.y+=(follow.y-this.partner.y)*dt*5
   this.special(dt)
@@ -1224,7 +1273,7 @@ export class Expedition {
   }
   this.drops=this.drops.filter(d=>{
    d.ttl-=dt
-   if(dist(s,d)<(s.pet===0?89:48)||d.ttl<0){
+   if(dist(s,d)<(s.pet===0?89+28*this.friendship:48)||d.ttl<0){
     s.gold+=d.amount;if(d.item>=0)acquire(s,d.item)
     this.sound('coin');this.float(d,'금화 +'+d.amount,'#ffe15e');return false
    }return true

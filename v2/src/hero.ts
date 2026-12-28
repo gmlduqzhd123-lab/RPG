@@ -10,6 +10,8 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
  const dy=roll?4:f===12?3:f===5||f===6?2:f===11?1:f===2?.48:step||high||joy?-1:0
  const jewel=(slot:number,def:string)=>!local&&gear[slot]>=0?gems[gear[slot]%7]:def
  const coat=local?['#6e93ba','#2da387','#e68944','#cc5366','#7666af','#9db743','#e48198','#4984b8'][npc%8]:['#3872aa','#8051ad','#70b98b'][j]
+ const sign=local?0:gear[7]||0
+ const braid=['','#ff8150','#87dc7e','#76dafa'][sign]
  const cape=['','#81deb0','#ed71a7','#faac36'][gear[5]]||coat
  const hair=local?['#492838','#924e35','#554252','#b9b6cc','#3b3140'][npc%5]:['#753819','#633487','#265975'][j]
  const shade=local?'#342438':['#3d1e1f','#402050','#173044'][j]
@@ -30,10 +32,22 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
  c.translate(24,32+dy)
  c.rotate((side?step*.085:step*.043)+(f===5?-.19:f===7?.21:f===8?.11:roll?.32:f===6?-.12:0))
  c.translate(-24,-32)
+ if(braid){
+  // Each group of three knots gives the cloak a different silhouette.
+  const offset=side?-3:0
+  c.save();c.translate(offset,0)
+  if(sign===1)path('M14 30 Q5 38 9 45 L16 41 L24 46 L31 41 L39 45 Q40 38 33 30Z','#e95b3e',outline,.86)
+  if(sign===2)for(const d of [-1,1])oval(24+d*13,37,4.7,8.7,'#65ad6b',shade,.92,-d*.64)
+  if(sign===3)for(const d of [-1,1]){
+   c.save();c.translate(24,32);c.scale(d,1)
+   path('M9 3 Q13 0 21 -6 Q21 -1 17 2 L20 1 Q18 6 11 9Z','#bcefff',outline,.75);c.restore()
+  }
+  c.restore()
+ }
  const mantle=()=>{
   c.save();c.translate(side?-3:0,-1)
   path('M17 30 Q14 36 9 41 Q21 46 35 41 L31 29Z',wash(30,44,shade,cape),outline,.85)
-  path('M11 40 Q20 44 34 40','',gold,.72);c.restore()
+  path('M11 40 Q20 44 34 40','',braid||gold,braid?1.7:.72);c.restore()
  }
  if(!back)mantle()
  path('M17 30 Q24 27 31 30 L33 40 Q24 44 15 40Z',wash(28,42,'#fffdf2',coat,coat),outline,.95)
@@ -51,7 +65,7 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
   if(armed){
    c.save();c.translate(x,y);c.rotate(f===6?-.38:f===7?1.12:f===8?1.98:joy?.52:step*.08+.28)
    line(0,4,0,-14,outline,2.9);line(0,4,0,-14,'#c57e42',1.55)
-   const gem=jewel(0,'#bcfaff')
+   const gem=braid||jewel(0,'#bcfaff')
    if(j===0){
     path('M-1.8 -4 L-2 -16 L0 -21 L2 -16 L1.8 -4Z',wash(-19,-4,'#fff',gem,'#82a3c9'),outline,.85)
     line(0,-19,0,-5,'white',.8);path('M-4 -6 Q0 -4 4 -6 L3 -3 L-3 -3Z',gold,rim,.8)
@@ -129,6 +143,7 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
  }else path('M11 14 Q24 6 37 14 L37 17 Q24 10 11 17Z',coat,shade,.8)
  if(!local&&(j===0||gear[1]>=0||gear[6]))star(side?29:24,11,3.42,jewel(1,gold),rim,4)
  c.restore();hand(1)
+ if(braid){oval(10,12,3,3,braid,rim,.7);star(10,12,2,light,'',4)}
  if(!local&&(joy||gear[5]||gear[6]>2))star(6,14+step,3.2,light,'#e29e36',4)
  c.restore()
 }

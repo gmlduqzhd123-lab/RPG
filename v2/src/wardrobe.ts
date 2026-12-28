@@ -5,6 +5,7 @@ import {tools,loop} from './landscape'
 import {character,picture} from './actors'
 import {Adventure,attributes,level,wear} from './game'
 import {jobs,items,kinds,tierColors,tiers,words,pets} from './data'
+import {pattern} from './companions'
 import {tokens} from './folk'
 import {garden,count,honours} from './bloom'
 const cache:string[]=[]
@@ -34,6 +35,7 @@ export function wardrobe(s:Adventure,tab:number,id:number,page:number,note:strin
  ${tab<5?'<small>'+(worn(it.id)?'빼면 ':'바꾸면 ')+ability[tab]+' '+now[tab]+' → <b class="'+(change<0?'red':'improve')+'">'+after[tab]+(tab===4?'%':'')+'</b>'+ (change===0?' · 같음':' <strong class="'+(change<0?'red':'improve')+'">'+(change>0?'+':'')+change+(tab===4?'%':'')+'</strong>')+'</small>':''}</div>
  <button class="gold" data-action="${tab===5?'eat':'wear'}:${it.id}">${tab===5?'먹기':worn(it.id)?'빼기':tab===6?'지니기':'착용'}</button></div>`:'<p class="emptyBag">아직 없어요. 모험을 떠나 물건을 찾아보세요!</p>'
  return `<div class="gearHero"><div class="compareLooks"><canvas id="wearPreview" width="120" height="74" aria-label="지금 입은 모습과 바꾼 모습"></canvas><span>지금</span><span>바꾸면</span></div><div><b>${jobs[s.job].name} ${level(s)}단계　${picture('coin')} ${s.gold}</b><small>공격 ${attr.atk} · 방어 ${attr.def} · 체력 ${attr.hp}</small><small>찾은 물건 ${s.found.length} / 120</small></div><button data-action="quick">자동 장착</button></div>
+ <div class="friendActions clothesTools"><button data-action="ties">${picture('spark')} 낱말 매듭</button><button data-action="wardrobe">${picture('hat')} 기억한 차림</button></div>
  <div class="gearBar"><b>${[...kinds,'꾸미기'][tab]}${tab===7?'':' · '+box.length+'종'}</b>
  ${fresh.length?'<button type="button" data-action="unseen">'+picture('spark')+' 새 물건 '+fresh.length+'개 보기</button>':'<span>가지고 있는 물건</span>'}</div>
  <div class="categories">${[...kinds,'꾸미기'].map((v,i)=>'<button aria-pressed="'+(tab===i)+'" data-action="cat:'+i+'" class="'+(tab===i?'chosen':'')+'">'+v+(fresh.some(id=>items[id].slot===i)?'<i aria-label="새 물건">•</i>':'')+'</button>').join('')}</div>
@@ -55,7 +57,7 @@ export function dress(s:Adventure){
   for(let i=0;i<2;i++){
    const x=29+i*61
    d(x,64,24,5,i?'#6776aa':'#495579')
-   c.drawImage(character('hero',s.job,t%4.3>4.1?4:t%2>1?11:0,0,[...i?tryOn:s.gear,a.outfit,Math.floor(level(s)/10)]),x-31,3,62,62)
+   c.drawImage(character('hero',s.job,t%4.3>4.1?4:t%2>1?11:0,0,[...i?tryOn:s.gear,a.outfit,Math.floor(level(s)/10),pattern({...s,gear:i?tryOn:s.gear}).full+1]),x-31,3,62,62)
   }
   ink(c).path('M57 34 L62 38 L57 42','','#ffce61',2)
   star(106,15+Math.sin(t*4)*2)
@@ -74,7 +76,7 @@ export function victory(s:Adventure){
   for(const [x,k] of [[37,0],[154,1]]){
    d(x,53,18,4,'#08152e99')
    const friend=pets[s.pet]?.key||'cat'
-   c.drawImage(character(k?friend:'hero',k?0:s.job,k?Math.floor(t*5)%4:10,k,[...s.gear,garden(s).outfit,Math.floor(level(s)/10)]),x-25,5-Math.floor(Math.abs(Math.sin(t*5+k)) *6),50,50)
+   c.drawImage(character(k?friend:'hero',k?0:s.job,k?Math.floor(t*5)%4:10,k,[...s.gear,garden(s).outfit,Math.floor(level(s)/10),pattern(s).full+1]),x-25,5-Math.floor(Math.abs(Math.sin(t*5+k)) *6),50,50)
   }
   const pic=art('props')
   if(pic)c.drawImage(pic,1088,726,358,358,71,9,50,48)

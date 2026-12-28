@@ -1,3 +1,5 @@
+import {pattern,signs} from './companions'
+import {partnerBadge} from './companyView'
 import {Weather} from './seasons'
 import {calm} from './landscape'
 import {opponent} from './winter'
@@ -655,13 +657,29 @@ export class Painter{
      box(c,x,y,3,2,'#ff78a2');box(c,x+4,y,3,2,'#ff78a2')
      box(c,x,y+2,7,2,'#ff4273');box(c,x+1,y+4,5,1,'#e82b68');box(c,x+2,y+5,3,1,'#ce2453')
     }
-    if(s.q-pets[s.pet].need>=5)spark(c,p.x-10,py-22+Math.sin(t*3)*2,'#fff79b',2)
-    actor(c,pets[s.pet].key,0,p.x,py-(s.pet===2||s.pet===4?9:1)-Math.abs(Math.sin(t*4))*2,1.32,quiet?0:Math.floor(t*(g.moving?8:4))%4,p.x>s.x?1:0)
+    const r=g.friendship
+    const fy=py-(s.pet===2||s.pet===4?9:1)-(quiet?0:Math.abs(Math.sin(t*4))*2)
+    if(r||s.q-pets[s.pet].need>=5)spark(c,p.x-10,fy-22+(quiet?0:Math.sin(t*3)*2),'#fff79b',2)
+    actor(c,pets[s.pet].key,0,p.x,fy,1.32+.08*r,quiet?0:Math.floor(t*(g.moving?8:4))%4,p.x>s.x?1:0)
+    partnerBadge(c,p.x+6,fy-22-r,r,.94)
+    if(g.giftTime>0)for(let i=0;i<5;i++){
+     const u=i*tau/5+(quiet?0:t*4)
+     spark(c,p.x+Math.cos(u)*18,fy-15+Math.sin(u)*15,'#fff39c',3)
+    }
    })
   }
   for(let p of g.drops){
    c.drawImage(artIcon('coin'),p.x-6,p.y-12+Math.sin(t*6)*3,12,12)
    spark(c,p.x-7,p.y-15,cream)
+  }
+  const knot=pattern(s).full
+  if(knot>=0){
+   const tint=signs[knot].ink
+   oval(c,s.x,s.y,18,6,tint,true,1.1)
+   if(!quiet&&g.moving)for(const i of [2,5,8]){
+    const p=g.trail[i]
+    if(p)spark(c,p.x,p.y-2,tint,2.8-i*.23)
+   }
   }
   const lift=g.leap.high
   add(s.y,()=>shadow(c,s.x,s.y,17-lift*.21))
@@ -696,7 +714,7 @@ export class Painter{
     c.rotate((Math.cos(g.rollAngle)<0?-1:1)*tau*(1-g.roll/.26))
     c.translate(-xx,17-yy)
    }
-   actor(c,'hero',s.job,xx,yy-(g.racing?11:0),1,pose,g.direction,[...s.gear,s.garden?.outfit||0,Math.floor(level(s)/10)])
+   actor(c,'hero',s.job,xx,yy-(g.racing?11:0),1,pose,g.direction,[...s.gear,s.garden?.outfit||0,Math.floor(level(s)/10),knot+1])
    c.restore()
    if(z>=20&&z<25&&badge(s.charm)>=0){
     const theme=markColors[badge(s.charm)]

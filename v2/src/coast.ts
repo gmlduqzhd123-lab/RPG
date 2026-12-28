@@ -31,6 +31,7 @@ export class Coast{
  waiting=true
  shots:Shot[]=[]
  target?:Snow
+ bond=0
  constructor(public d:Track,public job:number,public easy:boolean,public bird:boolean,private say:Notice=()=>{}){
   this.count=Math.max(0,d.won-1)
   if(this.fight&&this.guard)this.respawn=.8
@@ -49,7 +50,7 @@ export class Coast{
  get enemyX(){return (this.foe===0&&this.guard?345:391)+Math.cos(this.t*2)*10}
  get speed(){return (this.helped?.8:1)*(this.warm?.88:1)}
  whiffs=0
- get radius(){return 27+(this.bird?6:0)+(this.helped?13:0)}
+ get radius(){return 27+(this.bird?6+4*this.bond:0)+(this.helped?13:0)}
  get danger(){return this.target?.kind==='gust'||this.target?.kind==='feather'||this.target?.kind==='spike'||this.target?.kind==='branch'}
  // The trail gives an explicit cue, never an answer selection.
  get cue(){

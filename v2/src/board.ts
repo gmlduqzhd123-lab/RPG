@@ -70,6 +70,7 @@ export class Board{
    }
    if(!this.replay&&kind!=='settled')g.mark()
   })
+  this.m.bond=g.friendship
   this.backdrop=background(d.stage)
  }
  html(){
