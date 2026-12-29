@@ -1,3 +1,4 @@
+import {activity} from './pose'
 import {ink,tau,vistaDraw,type Brush} from './ink'
 import {sprite,object,lantern,dew} from './townArt'
 import {drawHero} from './voiceArt'
@@ -69,7 +70,7 @@ function room(c:Brush,s:Adventure,t:number,id:number,editing:boolean,asleep:bool
    rect(x-86,y-127,172,53,21,'#fffcef','#d5995b',3)
    if(asleep){
     c.save();c.beginPath();c.rect(x-100,y-172,200,120);c.clip()
-    drawHero(c,s,x,y-15,147,t,4,0);c.restore()
+    drawHero(c,s,x,y-15,147,t,activity.sleep,0);c.restore()
    }
    rect(x-112,y-73,224,71,17,color,wood,3)
    rect(x-113,y-77,226,22,9,cream,wood,3)
@@ -92,7 +93,7 @@ function room(c:Brush,s:Adventure,t:number,id:number,editing:boolean,asleep:bool
    }
   }
  }
- if(!asleep)drawHero(c,s,bed===4?530:442,538,154,t,Math.floor(t*2)%2)
+ if(!asleep)drawHero(c,s,bed===4?530:442,538,154,t,t%4.9<.15?4:0)
  actor(c,friend(s),0,327,568,106,Math.floor(t*4)%4)
  if(asleep)caption(c,150+bed%3*289,265+Math.floor(bed/3)*151,'새근새근 …',cream,22)
  if(v.clock===3)rect(0,0,880,650,0,'#27214b23')
@@ -125,12 +126,14 @@ export function indoor(c:Brush,s:Adventure,id:number,t:number,p:number,editing:b
   object(c,townOf(s).plots[id],n===15?t*(p>0?4:1):t,v.clock===3);c.restore()
   if(n===12||n===13){
    const swing=Math.sin(a*2.4)*36,angle=.24*Math.sin(t*2.3+.4)
-   const x=n===12?489+swing:489+139*Math.cos(angle),y=n===12?425:398+139*Math.sin(angle)
-   drawHero(c,s,x,y-(p>0?Math.sin(p*Math.PI)*95:0),143,t,p>0?14:0,0)
+   // The hands meet the two ropes at their height, above the moving seat.
+   const x=n===12?489+swing*.76:489+139*Math.cos(angle),y=n===12?431:408+139*Math.sin(angle)
+   const jump=p>0?Math.sin(p*Math.PI)*95:0
+   drawHero(c,s,x,y-jump,n===12?192:143,t,jump>6?activity.jump:n===12?activity.swing:activity.seat,n===12?0:1)
    actor(c,friend(s),0,n===13?489-139*Math.cos(angle):325,n===13?398-139*Math.sin(angle)-(p>0?Math.sin(2*Math.PI*p)**2*56:0):511,131,Math.floor(t*3)%4)
   }else if(n===14){
    const h=slide?0:p>0?1-p:1
-   drawHero(c,s,432+h*228,289+173*(.5-.5*Math.cos(Math.PI*h)),144,t,h===0?10:14,3)
+   drawHero(c,s,432+h*228,289+173*(.5-.5*Math.cos(Math.PI*h)),144,t,activity.seat,3)
   }
   if(n===7&&v.garden>0)for(let j=0;j<5;j++){
    const x=334+j*73,h=[0,7,44,122][v.garden]+j%2*19

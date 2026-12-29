@@ -84,7 +84,7 @@ export function voicePath(c:Brush,g:Expedition,t:number){
 }
 export function drawHero(c:Brush,s:Adventure,x:number,y:number,w:number,t:number,frame=0,dir=3){
  ink(c).oval(x,y,w*.31,w*.072,'#20293959')
- wings(c,x,y,s,t,w/48)
+ if(frame<48)wings(c,x,y,s,t,w/48)
  c.drawImage(character('hero',s.job,frame,dir,[...s.gear,s.garden?.outfit||0,laurel(level(s))]),x-w/2,y-w*.98,w,w)
 }
 export function orchard(el:HTMLCanvasElement,s:Adventure){

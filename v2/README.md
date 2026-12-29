@@ -1,8 +1,15 @@
-# 우리말 원정대 4.1.1 · 살아 움직이는 나의 마을
+# 우리말 원정대 4.1.2 · 살아 움직이는 나의 마을
 
 [우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [4.0판 열기](https://urimal-expedition.vercel.app/v40/) · [3.9판 열기](https://urimal-expedition.vercel.app/v39/) · [3.8판 열기](https://urimal-expedition.vercel.app/v38/) · [3.7판 열기](https://urimal-expedition.vercel.app/v37/) · [3.6판 열기](https://urimal-expedition.vercel.app/v36/) · [3.5판 열기](https://urimal-expedition.vercel.app/v35/) · [3.4판 열기](https://urimal-expedition.vercel.app/v34/) · [3.3판 열기](https://urimal-expedition.vercel.app/v33/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
 
 여섯 마당에서 모두 30곳을 탐험합니다. 임무 60개와 물건 120종, 동물 친구 여덟 마리가 있습니다.
+
+## 4.1.2에서 달라진 몸짓
+
+- 세 직업과 마을 이웃 모두 어깨에서 팔꿈치를 거쳐 손목까지 자연스럽게 이어집니다. 손을 들거나 돌아설 때에도 얼굴과 손이 구분됩니다.
+- 손에 맞춰 칼과 지팡이가 움직이고, 방패를 몸 앞으로 당겨 막습니다. 걸을 때 발이 옷자락 아래에서 번갈아 보입니다.
+- 그네에서는 양손으로 줄을 잡고, 눈썰매에서는 나뭇가지 아래로 몸을 눕힙니다. 놀이와 잠자리에서는 잠시 장비를 내려놓습니다.
+- 4.1.1판의 이동 속도와 전투 시간, 모험 기록을 그대로 이어 씁니다.
 
 ## 4.1.1에서 달라진 걸음걸이
 

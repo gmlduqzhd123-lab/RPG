@@ -667,7 +667,9 @@ export class Painter{
   }
   if(s.pet>=0){
    const p=g.partner
-   add(p.y,()=>{
+   // Keep the companion just behind the hands while crossing paths.
+   const close=Math.abs(p.x-s.x)<30&&p.y-s.y<20
+   add(close?Math.min(p.y,s.y-.1):p.y,()=>{
     const py=p.y-(quiet?0:g.leap.friend+Math.abs(Math.sin(g.petJoy*8))*6)
     shadow(c,p.x,p.y,9-g.leap.friend*.13)
     if(g.petJoy>0){

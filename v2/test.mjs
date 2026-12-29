@@ -1,8 +1,8 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * as Movement from './src/motion';export * as Life from './src/life';export * from './src/voice';export * from './src/town';export * from './src/hollow';export * from './src/companions';export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {Movement,Life,sap,favor,shortcuts,voices,spells,treeLevel,fruit,finishBeat,localWord,beacon,unlocked,challenge,townOf,supplies,plans,improve,buildAt,removeAt,relocate,gather,refill,guests,celebrate,hoop,finds,toss,trailStep,nextTrail,freshCamp,checkHunt,enterDen,walkDen,availableDen,hasPrize,pinPrize,dens,befriend,accompany,hearts,rank,played,Picnic,pattern,rememberOutfit,recall,setTie,acquire,hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export {figurePose,activity} from './src/pose';export * as Movement from './src/motion';export * as Life from './src/life';export * from './src/voice';export * from './src/town';export * from './src/hollow';export * from './src/companions';export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {figurePose,activity,Movement,Life,sap,favor,shortcuts,voices,spells,treeLevel,fruit,finishBeat,localWord,beacon,unlocked,challenge,townOf,supplies,plans,improve,buildAt,removeAt,relocate,gather,refill,guests,celebrate,hoop,finds,toss,trailStep,nextTrail,freshCamp,checkHunt,enterDen,walkDen,availableDen,hasPrize,pinPrize,dens,befriend,accompany,hearts,rank,played,Picnic,pattern,rememberOutfit,recall,setTie,acquire,hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // The original source of each archived release stays independent of the new art.
 for(const name of ['cover','heroes','props','views','pets','foes','soils']){
@@ -947,6 +947,25 @@ console.log('All eight companions, play rules, outfits, knots, damaged records a
  assert.deepEqual(fixed.town.collected,[1,0,3]);assert.deepEqual(fixed.inventory,a.inventory)
  console.log('Village materials, 16 structures, upgrades, swap, gathering, play, celebration, saves and corruption checked')
 }
+// Exercise the joints used by the live renderer, including the wrap between steps.
+for(let d=0;d<4;d++){
+ for(let f=0;f<=activity.sleep;f++){
+  const pose=figurePose(f,d)
+  for(const [i,armed] of [[-1,false],[1,false],[1,true]]){
+   const {sx,sy,ex,ey,x,y}=pose.arm(i,armed&&!pose.atPlay)
+   const boot=pose.foot(i)
+   assert(boot.y<=47&&boot.x>4&&boot.x<44)
+   assert(Math.hypot(x-pose.headX,y-pose.headY-4)>12,'hand on face')
+   for(const length of [Math.hypot(sx-ex,sy-ey),Math.hypot(x-ex,y-ey)])
+    assert(length>=3&&length<5.2,'arm joint out of reach')
+   if(!pose.walk)continue
+   const next=figurePose(Movement.walkFrame((f%16+1)/16,pose.low),d).arm(i,armed)
+   assert(Math.hypot(next.x-x,next.y-y)<1.5&&Math.hypot(next.ex-ex,next.ey-ey)<1.5,'arm jumps between steps')
+  }
+ }
+}
+assert(figurePose(13,0).arm(-1,false).x>figurePose(0,0).arm(-1,false).x)
+assert(figurePose(activity.duck,3).headY>figurePose(activity.sled,3).headY)
 // Pace is a physical speed multiplier, never a change to combat clocks or save data.
 {
  const before=createSave(0)

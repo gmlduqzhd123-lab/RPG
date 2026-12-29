@@ -58,7 +58,7 @@ function special(c:Brush,type:string){
 const cache=new Map<string,HTMLCanvasElement>()
 export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
  const player=key==='hero',villager=key==='npc'&&n!==0
- if(!player&&frame>=16)frame&=~1
+ if(!player&&frame>=16&&frame<48)frame&=~1
  const hash=[key,n,frame,dir,player?equip.join():''].join('.')
  const old=cache.get(hash)
  if(old){cache.delete(hash);cache.set(hash,old);return old}

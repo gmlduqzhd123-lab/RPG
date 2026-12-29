@@ -1,3 +1,4 @@
+import {activity} from './pose'
 import {hq,vistaDraw,art} from './ink'
 import {screenButton} from './display'
 import {brush} from './pixels.js'
@@ -105,8 +106,16 @@ export class Ride{
  draw(b:Pen){
   const {c,rect:r,disk:d,plus:p}=b,m=this.m,t=m.t,dist=m.path,s=this.g.s
   const a=m.target,ctx=m.d
-  const sprite=(key:string,x:number,y:number,size:number,id=0,scale=1)=>{
-   c.drawImage(character(key,id,Math.floor(t*5)%2,0,s.gear),Math.round(x-size*24),Math.round(y-size*47*scale),48*size,48*size*scale)
+  const sprite=(key:string,x:number,y:number,size:number,id=0)=>{
+   const seated=key==='hero'||key==='npc'
+   const pose=seated?(m.low?activity.duck:activity.sled):Math.floor(t*5)%2
+   c.save()
+   c.translate(x,y)
+   c.scale(size,size)
+   // Recline on the seat to clear the bough. Never squash the head or limbs.
+   if(seated&&m.low){c.translate(12,key==='npc'?-5:-2.25);c.rotate(-1.23)}
+   c.drawImage(character(key,id,pose,seated?3:0,s.gear),-24,-47,48,48)
+   c.restore()
   }
   c.drawImage(this.images[0],0,0,480,232)
   const offset=Math.floor(dist*.32)%480
@@ -195,6 +204,8 @@ export class Ride{
    }else if(a.kind==='branch'||a.kind==='wood'){
     d(x+28,ground-10,15,3,'#26437869')
     r(x+19,ground-111,19,103,ink);r(x+22,ground-111,13,102,'#83445b')
+    c.save()
+    if(a.kind==='branch')c.translate(0,-22)
     for(let j=0;j<33;j++){
      r(x-10+j,ground-37-j*.42,7,9,ink)
      r(x-10+j,ground-35-j*.42,7,4,'#ab635c')
@@ -206,6 +217,7 @@ export class Ride{
     }
     r(x-41,ground-43,57,12,ink);r(x-42,ground-46,58,7,white)
     for(let j=0;j<5;j++){r(x-39+j*10,ground-39,4,5,rose);r(x-40+j*10,ground-44,2,8,light)}
+    c.restore()
     if(a.kind==='wood')for(let j=0;j<3;j++){
      r(x-11,ground-15+j*5,19,5,ink);r(x-10,ground-14+j*5,16,3,'#d96527');d(x+7,ground-13+j*5,2,2,sun)
      p(x-14,ground-13-j,2,sun)
@@ -240,7 +252,7 @@ export class Ride{
   const x=rider,y=ground-m.h,skin=sledPaint[s.paint??0]||sledPaint[0]
   if(m.i===6)for(let i=0;i<2;i++){
    const u=x-40-i*30,v=ground-m.h*(.75-.2*i)
-   sprite('npc',u,v-4,.87,34+i,m.low?.55:1);r(u-12,v-5,24,5,ink);r(u-10,v-4,20,2,rose)
+   sprite('npc',u,v-4,.87,34+i);r(u-12,v-5,24,5,ink);r(u-10,v-4,20,2,rose)
   }
   d(x,ground+1,Math.round(30-m.h*.09),3,'#1751986e')
   if(m.warm){
@@ -250,7 +262,7 @@ export class Ride{
   if(!m.h)for(let j=0;j<11;j++)d(x-25-(j*17+dist*.41)%39,ground-3-Math.sin(j*2+t*5)*5,1+j%3,1+j%2,white)
   if(m.bird)sprite('owlet',x-38,y-35+Math.sin(t*5)*4,1.28)
   c.save();c.translate(x,y);c.rotate(m.daze>0?.21:Math.max(-.17,Math.min(.18,-m.v*.00068)))
-  sprite('hero',0,-11,1.71,s.job,m.low?.37:1);sleigh(b,0,0,skin);c.restore()
+  sprite('hero',0,-11,1.4,s.job);sleigh(b,0,0,skin);c.restore()
   for(const shot of m.shots){
    d(shot.x,ground-shot.h,8,8,ink);d(shot.x,ground-shot.h,7,7,shot.homing?sun:iceColor(0))
    d(shot.x-2,ground-shot.h-2,4,4,white)
