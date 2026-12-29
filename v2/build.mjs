@@ -2,10 +2,10 @@ import {build} from 'esbuild'
 import {readdirSync,cpSync,readFileSync as read,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const license=read('node_modules/phaser/LICENSE.md','utf8')
-for (const path of ['previous/','v30/','v31/','v32/','v33/','v34/','v35/','v36/','']) {
+for (const path of ['previous/','v30/','v31/','v32/','v33/','v34/','v35/','v36/','v37/','']) {
  const bundle=await build({entryPoints:[path+'src/main.ts'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:true,write:false,legalComments:'inline',charset:'utf8'})
  const source=read(path+'screen.html','utf8')
- .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||!path?'\n'+read(path+'src/leap.css','utf8'):'')+(path==='v34/'||path==='v35/'||path==='v36/'||!path?'\n'+read(path+'src/sound.css','utf8'):'')+(path==='v35/'||path==='v36/'||!path?'\n'+read(path+'src/fable.css','utf8'):'')+(path==='v36/'||!path?'\n'+read(path+'src/intent.css','utf8'):'')+(path?'':'\n'+read('src/company.css','utf8'))+'</style>')
+ .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||!path?'\n'+read(path+'src/leap.css','utf8'):'')+(path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||!path?'\n'+read(path+'src/sound.css','utf8'):'')+(path==='v35/'||path==='v36/'||path==='v37/'||!path?'\n'+read(path+'src/fable.css','utf8'):'')+(path==='v36/'||path==='v37/'||!path?'\n'+read(path+'src/intent.css','utf8'):'')+(path==='v37/'||!path?'\n'+read(path+'src/company.css','utf8'):'')+(path?'':'\n'+read('src/hollow.css','utf8'))+'</style>')
  .replace('<!--PROGRAM-->',()=>'<script>/*\n'+license+'\n*/\n'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
  const dir='dist/'+path
  mkdirSync(dir,{recursive:true})
@@ -40,3 +40,7 @@ cpSync('v36/public','dist/v36',{recursive:true})
 mkdirSync('dist/v36/v35',{recursive:true})
 writeFileSync('dist/v36/v35/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 3.5</title><script>location.replace("../../v35/")</script><a href="../../v35/">3.5판 열기</a></html>')
 cpSync('dist/sounds','dist/v36/sounds',{recursive:true})
+cpSync('v37/public','dist/v37',{recursive:true})
+mkdirSync('dist/v37/v36',{recursive:true})
+writeFileSync('dist/v37/v36/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 3.6</title><script>location.replace("../../v36/")</script><a href="../../v36/">3.6판 열기</a></html>')
+cpSync('dist/sounds','dist/v37/sounds',{recursive:true})

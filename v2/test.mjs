@@ -1,8 +1,8 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * from './src/companions';export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {befriend,accompany,hearts,rank,played,Picnic,pattern,rememberOutfit,recall,setTie,acquire,hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export * from './src/hollow';export * from './src/companions';export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {trailStep,nextTrail,freshCamp,checkHunt,enterDen,walkDen,availableDen,hasPrize,pinPrize,dens,befriend,accompany,hearts,rank,played,Picnic,pattern,rememberOutfit,recall,setTie,acquire,hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // The original source of each archived release stays independent of the new art.
 for(const name of ['cover','heroes','props','views','pets','foes','soils']){
@@ -13,7 +13,8 @@ for(const name of ['cover','heroes','props','views','pets','foes','soils']){
 assert(readFileSync('v34/screen.html','utf8').includes('우리말 원정대 3.4'))
 assert(readFileSync('v35/screen.html','utf8').includes('우리말 원정대 3.5'))
 assert(readFileSync('v36/screen.html','utf8').includes('우리말 원정대 3.6'))
-assert(readFileSync('screen.html','utf8').includes('우리말 원정대 3.7'))
+assert(readFileSync('v37/screen.html','utf8').includes('우리말 원정대 3.7'))
+assert(readFileSync('screen.html','utf8').includes('우리말 원정대 3.8'))
 assert.equal(Object.keys(tracks).length,11)
 for(const key of [...Object.keys(tracks),'leaf','brook','gust','tide','square','crystal','foley','rewards']){
  const buf=readFileSync('audio/'+key+'.mp3')
@@ -261,7 +262,8 @@ for(let job=0;job<3;job++)for(const easy of [false,true]){
    if(!g.following&&!g.walk.length&&ticks%9===0)g.guide()
    if(g.boss&&g.duel){
     if(job===0)g.held=true
-    if(job===1&&g.surgeWait<=0)g.surge()
+    // Choose a wave distinct from the fifth heart and companion skill tested separately.
+    if(job===1&&g.surgeWait<=0){s.mail=515;g.surge()}
     if(g.nearest(117)&&ticks%22===0)g.attack(1)
     if(s.hp<g.a.hp*.47&&ticks%25===0)g.eat()
    }
@@ -279,6 +281,13 @@ for(let job=0;job<3;job++)for(const easy of [false,true]){
  assert(seaWords.every(id=>s.met.includes(id)))
  assert.equal(s.mastered.length,0);assert.equal(s.rewarded.length,0)
  console.log('Sea',job,'easy',easy,'reflections',s.returns,'revivals',falls)
+}
+for(const id of [541,454]){
+ const s=newDive(1),g=new Expedition(s,()=>{})
+ useWord(s,id,id===541?'친구 키우기':'친구와 별빛 쏘기')
+ s.mail=id-1;g.surge()
+ assert.deepEqual(s.mastered,[String(id)])
+ assert.equal(useWord(s,id,'낱말 파도'),0)
 }
 const surgeSave=newDive(1),useWave=new Expedition(surgeSave,()=>{})
 learn(surgeSave,889,false)
@@ -727,8 +736,71 @@ for(let id=0;id<8;id++){
  assert(g.balls.some(b=>b.enemy===e));assert(g.giftTime>0)
 }
 console.log('All eight companions, play rules, outfits, knots, damaged records and skill verified')
+// Exhaust reachable states including returns, missing stars and unlit bridges.
+{
+ let total=0
+ assert.equal(new Set(dens.flatMap(d=>d.ids)).size,21)
+ assert(!enterDen(createSave(0),1));assert(!enterDen(newWinter(1),6))
+ const s=newWinter(2),before=structuredClone(s),gold=s.gold
+ for(const [i,den] of dens.entries()){
+  assert.equal(den.floor.length,35)
+  den.ids.forEach((no,k)=>assert(den.lines[k].includes(words[no-1].word),den.name+' '+no))
+  for(const v of 'S123C')assert.equal([...den.floor].filter(t=>t===v).length,1)
+  assert(availableDen(s,i));assert(!pinPrize(s,i))
+  if(i<6){
+   const other=newWinter(1),notices=[]
+   other.zone=i*5
+   const game=new Expedition(other,(e,m,n)=>notices.push([e,n]))
+   const chest=game.interactables().find(p=>p.kind==='chest')
+   assert(chest);other.x=chest.x;other.y=chest.y
+   game.interact(chest);const reward=other.gold
+   assert(other.opened.includes(chest.n))
+   game.interact(game.interactables().find(p=>p.kind==='chest'&&p.n===chest.n))
+   assert.equal(other.gold,reward);assert(notices.some(([e,n])=>e==='hollow'&&n===i))
+  }
+  const queue=[freshCamp(i)],seen=new Set(),tiles=new Set()
+  for(const c of queue){
+   const key=JSON.stringify(c)
+   if(seen.has(key))continue
+   seen.add(key);total++
+   assert(nextTrail(i,c)>=0,den.name+key)
+   for(let d=0;d<4;d++){
+    const a=trailStep(i,c,d)
+    if(!a)continue
+    for(const n of a.path){assert(den.floor[n]&&den.floor[n]!=='#');tiles.add(n)}
+    if(!a.win)queue.push(a.camp)
+    else assert.equal(a.camp.stars,7)
+   }
+  }
+  for(let n=0;n<35;n++)if(den.floor[n]!=='#')assert(tiles.has(n),den.name+n)
+  for(let replay=0;replay<2;replay++){
+   let c=enterDen(s,i)
+   assert(c);assert(!walkDen(s,i,-1))
+   for(let n=0;n<60;n++){
+    const a=walkDen(s,i,nextTrail(i,c))
+    assert(a)
+    if(a.win){
+     assert.equal(a.gold,replay?0:i===6?100:30);assert.equal(a.camp.steps,n+1)
+     assert.equal(s.hunt.best[i],n+1);break
+    }
+    c=a.camp
+    const resumed=upgrade(structuredClone(s),2)
+    assert.deepEqual(resumed.hunt,s.hunt)
+   }
+   assert(!walkDen(s,i,0));assert(hasPrize(s,i));assert.equal(s.hunt.active,undefined)
+   assert(pinPrize(s,i));assert.equal(s.hunt.wear,replay?-1:i)
+  }
+  for(const no of den.ids){assert.equal(s.garden.uses[no],den.name);assert.deepEqual(s.garden.first[no],[den.land*5,-1,11+i])}
+ }
+ assert.equal(s.gold,gold+280);assert.equal(s.hunt.won,127)
+ for(const k of ['xp','q','job','hp','zone','inventory','gear','visited','opened','x','y','mastered'])assert.deepEqual(s[k],before[k])
+ const odd=upgrade({...before,hunt:{won:2,wear:4,camps:{0:{stars:8,at:900},1:{at:3,stars:0,lit:false}},active:0}},2)
+ assert.deepEqual(odd.hunt,{won:2,wear:-1,camps:{1:{at:3,stars:0,lit:false}}})
+ assert.equal(checkHunt({...s,hunt:{won:'bad'}}).hunt,undefined)
+ console.log('Hidden paths checked',total,'states; 21 stories, returns, awards, equipment, damaged saves')
+}
 const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version,v32='urimal.v32.'+catalog.version
-const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version,v35='urimal.v35.'+catalog.version,v36='urimal.v36.'+catalog.version,v37='urimal.v37.'+catalog.version
+const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version,v35='urimal.v35.'+catalog.version,v36='urimal.v36.'+catalog.version,v37='urimal.v37.'+catalog.version,v38='urimal.v38.'+catalog.version
 const latest=JSON.stringify({slots:[createSave(0),seed,...Array(16).fill(null),newWinter(2)],settings:{selected:2,open:true,calm:true}})
 fixture.set(v25,JSON.stringify({slots:[createSave(0),newVoyage(1)],settings:{selected:1,open:true}}))
 fixture.set(v30,latest)
@@ -742,7 +814,7 @@ Object.assign(saved32.settings,{arrows:true,roomy:true})
 fixture.set(v32,JSON.stringify(saved32))
 Object.defineProperty(globalThis,'localStorage',{value:{
  getItem:k=>fixture.get(k)??null,
- setItem(k,v){assert.equal(k,v37);fixture.set(k,v)}
+ setItem(k,v){assert.equal(k,v38);fixture.set(k,v)}
 },configurable:true})
 assert.equal(settings.audio,false)
 const saved33=structuredClone(saved32)
@@ -761,6 +833,18 @@ const saved36=structuredClone(saved35)
 saved36.slots[0].gold+=175
 saved36.slots[0].garden={first:{527:[0,0,9]},again:[],dye:0,treasures:[],outfit:0,seed:0,uses:{527:'모리에게 다가가기'}}
 fixture.set(v36,JSON.stringify(saved36))
+const saved37=structuredClone(saved36)
+const traveller=saved37.slots[0]
+traveller.pet=0;traveller.q=1;traveller.garden.treasures=[0]
+befriend(traveller,'stroke');setTie(traveller,0,1);rememberOutfit(traveller,0)
+fixture.set(v37,JSON.stringify(saved37))
+await restore();assert.deepEqual(slots,saved37.slots)
+assert(enterDen(slots[0],0));const firstStep=walkDen(slots[0],0,0)
+save();await restore();assert.deepEqual(slots[0].hunt.camps[0],firstStep.camp)
+assert.deepEqual(slots[0].outfits,traveller.outfits);assert.equal(hearts(slots[0]),1)
+assert.deepEqual(slots[0].garden.treasures,[0])
+assert.equal(fixture.get(v37),JSON.stringify(saved37))
+fixture.delete(v38);fixture.delete(v37)
 await restore()
 assert.deepEqual(slots,saved36.slots)
 slots[0].q=1;slots[0].pet=0;befriend(slots[0],'stroke')
@@ -768,13 +852,13 @@ setTie(slots[0],0,1);rememberOutfit(slots[0],0);save()
 await restore();assert.equal(hearts(slots[0]),1);assert.deepEqual(slots[0].ties,[1,-1,-1,-1,-1])
 assert.deepEqual(slots[0].outfits[0].gear,saved36.slots[0].gear)
 assert.equal(fixture.get(v36),JSON.stringify(saved36))
-fixture.delete(v37);fixture.delete(v36)
+fixture.delete(v38);fixture.delete(v36)
 await restore()
 assert.deepEqual(slots,saved35.slots)
 slots[0].auto=false;save();await restore()
 assert.equal(slots[0].auto,false)
 assert.equal(fixture.get(v35),JSON.stringify(saved35))
-fixture.delete(v37);fixture.delete(v35)
+fixture.delete(v38);fixture.delete(v35)
 await restore()
 assert.deepEqual(slots,saved34.slots)
 assert.deepEqual(settings.mix,saved34.settings.mix)
@@ -783,14 +867,14 @@ await restore()
 assert.equal(slots[0].gold,saved34.slots[0].gold+1)
 assert.equal(settings.mix.music,45)
 assert.equal(fixture.get(v34),JSON.stringify(saved34))
-fixture.delete(v37);fixture.delete(v34)
+fixture.delete(v38);fixture.delete(v34)
 await restore()
 assert.deepEqual(slots,saved33.slots)
 assert(settings.audio&&settings.classic&&settings.practised)
 settings.mix={master:75,music:20,fx:30,nature:10,word:80}
 save();delete settings.mix;await restore();assert.equal(settings.mix.music,20)
 assert.equal(fixture.get(v33),JSON.stringify(saved33))
-fixture.delete(v37);fixture.delete(v33)
+fixture.delete(v38);fixture.delete(v33)
 await restore()
 assert.deepEqual(slots,saved32.slots);assert(settings.arrows&&settings.roomy);assert(settings.side);assert.equal(settings.shortcut,4)
 assert.equal(count(slots[1]),1000);assert.equal(slots[18].q,50);assert.equal(settings.open,false);assert(settings.calm)
@@ -800,11 +884,11 @@ Object.assign(settings,{trim:true,roomy:true,arrows:true});save()
 Object.assign(settings,{trim:false,roomy:false,arrows:false});await restore()
 assert(settings.trim&&settings.roomy&&settings.arrows);assert.equal(slots[1],null)
 assert.equal(fixture.get(v32),JSON.stringify(saved32))
-fixture.delete(v37);fixture.delete(v32)
+fixture.delete(v38);fixture.delete(v32)
 await restore();assert.deepEqual(slots,saved31.slots)
-fixture.delete(v37);fixture.delete(v31)
+fixture.delete(v38);fixture.delete(v31)
 await restore();assert.deepEqual(slots,JSON.parse(latest).slots)
-fixture.delete(v37);fixture.delete(v30)
+fixture.delete(v38);fixture.delete(v30)
 await restore();assert.equal(slots[1].q,10)
 console.log('Previous editions preserved after migration and reload')
 console.log('All checks passed')

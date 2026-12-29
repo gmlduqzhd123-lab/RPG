@@ -106,6 +106,14 @@ async function launch(){
    }else if(k==='NumpadEnter'){e.preventDefault();if(!e.repeat)e.target.click()}
    return
   }
+  if(ui.view==='den'&&ui.walk){
+   const d=['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].indexOf(k)
+   if(d>=0){
+    e.preventDefault()
+    if(!e.repeat)ui.walk.step(d)
+    return
+   }
+  }
   if(ui.view==='sled'&&ui.ride){
    if(/^(ArrowUp|ArrowLeft|ArrowRight|ArrowDown|Enter|Space|NumpadEnter|Digit5|Escape)$/.test(k)){
     e.preventDefault()

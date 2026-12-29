@@ -1,3 +1,4 @@
+import {orbit} from './relics'
 import {pattern,signs} from './companions'
 import {partnerBadge} from './companyView'
 import {Weather} from './seasons'
@@ -514,13 +515,20 @@ export class Painter{
      }
      if(kind==='lamp')fire(c,x,y-34,'#ffcb50',20)
      if(kind==='chest'&&!active)spark(c,x-5,y-22,cream,Math.round(2+Math.sin(t*4)))
+     if(kind==='chest'&&active){
+      const h=y-20+(quiet?0:Math.sin(t*3)*2)
+      fire(c,x,h,'#7dfff0',20)
+      for(let j=0;j<3;j++)spark(c,x+(j-1)*8,h+(j===1?-5:1),j===1?cream:'#87fff6',j===1?4:2)
+      if(!prompt&&dist(s,p)<121)label(c,'숨은 길',x,y-40,'#a5ffec',10)
+      top=41
+     }
      if(kind==='east'||kind==='west'){
       label(c,(kind==='west'?'‹ ':'')+p.name+(kind==='east'?' ›':''),x,y-49,cream,10);top=68
      }
      c.restore()
     }
     if(prompt&&['bread','wood','chest','sheep'].includes(kind)){
-     const name=kind==='chest'?'열기':kind==='wood'?'줍기':kind==='bread'?'잡기':'부르기'
+     const name=kind==='chest'?(s.opened.includes(n)?'숨은 길':'열기'):kind==='wood'?'줍기':kind==='bread'?'잡기':'부르기'
      label(c,prompt.key+name,x,y-top,'#fff5a4',10)
     }else if(target)questMark(c,x,y-top,t)
    })
@@ -716,6 +724,7 @@ export class Painter{
    }
    actor(c,'hero',s.job,xx,yy-(g.racing?11:0),1,pose,g.direction,[...s.gear,s.garden?.outfit||0,Math.floor(level(s)/10),knot+1])
    c.restore()
+   if(s.hunt&&s.hunt.wear>=0)orbit(c,s.hunt.wear,xx,yy,t)
    if(z>=20&&z<25&&badge(s.charm)>=0){
     const theme=markColors[badge(s.charm)]
     const x=xx+Math.sin(t*2)*20,y=yy-30+Math.cos(t*2)*6

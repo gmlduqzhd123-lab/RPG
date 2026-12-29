@@ -49,12 +49,13 @@ export function garden(s:Adventure):Plot{
 }
 
 // 한 가지 행동을 여러 번 되풀이해도 다른 상황에서 써 보기 전에는 한 번으로 친다.
-export function useWord(s:Adventure,no:number,scene:string){
+export function useWord(s:Adventure,no:number,scene:string,den?:{i:number,land:number}){
  const w=words[no-1]
  if(!w||!scene)return 0
  const uses=garden(s).uses??={}
  if(uses[no]===scene)return 0
- meet(s,no,9)
+ if(den)meet(s,no,11+den.i,den.land*5,-1)
+ else meet(s,no,9)
  if(!uses[no]){uses[no]=scene;return 1}
  if(s.mastered.includes(w.id))return 0
  s.mastered.push(w.id)

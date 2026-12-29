@@ -1,3 +1,4 @@
+import {Hunt,checkHunt} from './hollow'
 import {Company,pattern,signs,befriend,rank,hearts,checkCompany,tie,putOn} from './companions'
 import {Plot,garden,meet,useWord} from './bloom'
 import {Track,newTrack,validTrack} from './coast'
@@ -12,6 +13,7 @@ import {Leap} from './leap'
 import {buds,walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure=Company&{
+ hunt?:Hunt,
  assist?:boolean,priorAuto?:boolean,bell?:number, garden?:Plot,unread?:number[],airSeeds?:number[]
  winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
@@ -72,7 +74,7 @@ export function upgrade(data:any,job:number):Adventure|null{
   data.track=d;data.phase='field'
  }
  if(!valid(data,job))return null
- return checkCompany(data)
+ return checkHunt(checkCompany(data))
 }
 export function valid(s:any,job:number):s is Adventure{
  return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
@@ -411,8 +413,7 @@ export class Expedition {
   (p.kind!=='dive'||p.n%10===s.done.length)&&
   (p.kind!=='bridge'||s.q===4)&&
   (p.kind!=='switch'||s.q===6)&&(p.kind!=='echo'||s.q===8)&&
-  (p.kind!=='point'||p.n%10>=s.done.length)&&
-  (p.kind!=='chest'||!s.opened.includes(p.n))).map(p=>this.pointOf(p))
+  (p.kind!=='point'||p.n%10>=s.done.length)).map(p=>this.pointOf(p))
  }
  goal():Target|undefined{
   const s=this.s,q=this.task
@@ -834,7 +835,10 @@ export class Expedition {
   }
   if(kind==='lesson'){this.notify('lesson',undefined,n);return}
   if(kind==='chest'){
-   if(s.opened.includes(n))return
+   if(s.opened.includes(n)){
+    if(s.phase==='field')this.notify('hollow',undefined,Math.floor(s.zone/5))
+    return
+   }
    s.opened.push(n);s.gold+=18
    const gift=[5,15,20,12,17,23,28,29,29,28,29,28,29,29,29,29,28,29,27,28,29,28,27,29,28,29,26,28,27,29,29][n];acquire(s,gift);this.notify('loot','금화 18개 · '+items[gift].name);this.mark();return
   }
