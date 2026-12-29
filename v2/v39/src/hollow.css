@@ -1,0 +1,127 @@
+/* The two maps share an entrance, while the collection keeps its own layout. */
+#sheet .restGrid button.huntLink,#sheet .mapHunt .huntLink{border-color:#f0bc67;background:linear-gradient(130deg,#715035,#4a324a);color:#ffe6a4}
+#sheet .restGrid:has(.huntLink) button[data-action=archive]{grid-column:1/-1;flex-direction:row;min-height:40px}
+.mapHunt,.huntFeet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mapHunt button:only-child{grid-column:span 2}
+#sheet:is([data-page=hunt],[data-page=relic]) .window{width:min(100%,714px)}
+#sheet:is([data-page=hunt],[data-page=relic]) .content{gap:13px;padding:16px 19px 19px}
+.huntIntro{display:flex;align-items:center;gap:14px;color:#ffefc4}
+.huntIntro strong{flex:none;color:#9affdf;font-size:18px}
+.secretList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#sheet .secretGate{display:flex;text-align:left;min-width:0;justify-content:space-between;position:relative;isolation:isolate;border-radius:16px;padding:11px 15px;overflow:hidden;background:#21304d;border-color:#7290b7;color:#fff8df}
+#sheet .secretGate canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#sheet .secretGate small,#sheet .foundBanner small{color:#cceaff;font-size:14px;margin:0}
+#sheet .secretGate strong{display:block;font-size:20px;margin:3px 0;letter-spacing:-.05em}
+#sheet .secretGate em{font-size:15px;font-style:normal;color:#ffdc80}
+#sheet .secretGate:disabled{opacity:.86;border-color:#405774;color:#dae6f0}
+#sheet .secretGate:disabled canvas{filter:grayscale(.9);opacity:.3}
+#sheet .secretGate:disabled em{color:#bfcedf}
+#sheet .secretGate.complete{border-color:#d0a064}
+#sheet .secretGate.pinned{border-color:#88ffce}
+#sheet .secretGate.dawn{grid-column:span 2;justify-content:center;gap:22px;text-align:center;background:linear-gradient(95deg,#181d3c,#392641,#191d3c)}
+#sheet .secretGate.dawn canvas{opacity:.35}
+#sheet .secretGate.dawn:disabled canvas{opacity:.14}
+#sheet .secretGate .gleam{width:68px;height:68px;flex:none;filter:drop-shadow(0 4px 5px #1e1324cc)}
+.foundBanner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:154px;border-radius:16px;overflow:hidden;border:1px solid #b7967a;padding:10px 10px 10px 45%}
+.foundBanner canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;object-position:20% 50%}
+#sheet .foundBanner small{color:#ffe496;font-size:17px;font-weight:800}
+.foundBanner strong{display:block;font-size:28px;margin:2px 0 5px}
+#sheet .wordTales{display:grid;gap:8px}
+#sheet .wordTales p{padding:10px 15px;border-radius:10px;border:1px solid #496788;background:#1c3657;margin:0;text-align:left;font-size:17px}
+#sheet .wordTales b{color:#ffda7b}
+#sheet .afterHunt{text-align:center;color:#aaf5da;font-size:15px}
+#sheet[data-page=den]{background:#061128ac}
+#sheet[data-page=den] .window{width:min(100%,980px);background:linear-gradient(125deg,#263f5d,#11223c)}
+#sheet[data-page=den] .content{padding:15px}
+.wildWalk{display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:17px;align-items:center}
+#wildFloor{width:100%;border-radius:17px;box-shadow:0 0 0 2px #829fba,0 4px 14px #091a2fb5;aspect-ratio:10/7;display:block;touch-action:none;cursor:pointer;justify-self:center;max-width:calc((100dvh - 132px) * 10/7)}
+.wildSide{display:flex;flex-direction:column;align-items:stretch;gap:13px}
+.wildCount{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #486786;padding:0 8px 7px}
+.wildCount strong{font-size:20px;color:#ffedab}
+#myStars{font-size:31px;line-height:1.15;display:flex;color:#a5bed9;gap:5px}
+#myStars .found{color:#ffdb5d;text-shadow:0 3px #a2452b}
+#wildNote{min-height:90px;display:block;padding:12px 13px;border:1px solid #425f82;background:#0c2039;border-radius:13px;line-height:1.44;text-align:left;font-size:17px;align-content:center}
+#wildNote b{color:#ffdf80}
+.wildPad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,54px);gap:8px;justify-content:center}
+#sheet .wildPad button{padding:0;font-size:28px;background:linear-gradient(#476795,#314b73);color:white;line-height:1;min-height:0;font-family:var(--body);border-radius:13px}
+#sheet .wildPad button.noWay{background:#19314b;border-color:#39516e;color:#94abc1}
+#sheet .wildPad button.litWay{background:#ffcf64;color:#5a320f;border-color:#fff3ab;box-shadow:0 3px #945330,0 0 15px #ffce6444}
+.wildPad>button:first-child{grid-column:2}
+.wildPad>button:nth-child(2){grid-column:1;grid-row:2}
+.wildPad>button:nth-child(3){grid-column:3;grid-row:2}
+.wildPad>button:last-child{grid-column:2;grid-row:2}
+.wildAction{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.wildKeys{text-align:center;font-size:14px;color:#bddaf4}
+#sheet .wildAction button{padding:6px 2px;font-size:16px}
+#sheet .wildAction button[aria-pressed=true]{background:#235950;color:#beffdc;border-color:#69c99c}
+#sheet[data-page=den] button.keyAim:not(:focus-visible){outline:none}
+body.large #sheet #wildNote,body.large #sheet .wordTales p{font-size:19px}
+
+@media(max-width:740px) and (min-height:536px),(max-width:479px){
+ #sheet[data-page=den] .window{max-width:550px}
+ #sheet[data-page=den] .content{padding:11px}
+ .wildWalk{grid-template-columns:100%;gap:10px}
+ #wildFloor{max-width:calc((100dvh - 352px) * 10/7);min-width:min(270px,100%)}
+ .wildSide{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .wildCount,.wildAction,.wildKeys{grid-column:span 2}
+ .wildCount{justify-content:center;gap:24px;padding:0;border:none}
+ .wildCount strong{font-size:18px}
+ #myStars{font-size:24px}
+ .wildKeys{font-size:13px}
+ .wildPad{grid-template-columns:repeat(3,minmax(37px,55px));grid-template-rows:repeat(2,50px);gap:5px;align-self:center}
+ #wildNote,body.large #sheet #wildNote{min-height:100px;font-size:15px;padding:8px 9px}
+}
+@media(max-width:550px){
+ #sheet:is([data-page=hunt],[data-page=relic]) .content{padding:11px;gap:10px}
+ .huntIntro{font-size:14px;gap:8px}.huntIntro strong{font-size:16px}
+ #sheet .secretGate{padding:8px;line-height:1.3;border-radius:12px;align-items:start}
+ .secretList{gap:8px}
+ #sheet .secretGate strong{font-size:16px}
+ #sheet .secretGate small,#sheet .secretGate em{font-size:13px}
+ #sheet .secretGate .gleam{position:absolute;right:4px;top:4px;width:31px;height:31px}
+ #sheet .secretGate.complete small{padding-right:26px}
+ .foundBanner{min-height:111px}
+ .foundBanner strong{font-size:20px}
+ #sheet .foundBanner small{font-size:14px}
+ .foundBanner span{font-size:14px}
+ #sheet .wordTales p{font-size:15px;padding:9px}
+ #sheet .huntFeet button,#sheet .mapHunt button{font-size:14px;padding:6px 3px}
+}
+@media(max-height:535px) and (min-width:480px){
+ #sheet[data-page=den]{padding:5px 9px}
+ #sheet[data-page=den] .window{max-width:840px}
+ #sheet[data-page=den] .top{min-height:40px;padding:2px 10px}
+ #sheet[data-page=den] .top h2{font-size:17px}
+ #sheet[data-page=den] .top button{height:34px;min-height:34px}
+ #sheet[data-page=den] .content{padding:7px 9px 10px}
+ .wildWalk{grid-template-columns:minmax(0,1fr) clamp(162px,31%,242px);gap:11px}
+ #wildFloor{max-width:calc((100dvh - 87px) * 10/7)}
+ .wildSide{gap:6px}
+ #wildNote,body.large #sheet #wildNote{font-size:14px;padding:5px 7px;line-height:1.35;min-height:62px}
+ .wildCount{border:0;padding:0 1px}
+ .wildCount strong{font-size:15px}#myStars{font-size:21px}
+ .wildPad{grid-template-columns:repeat(3,minmax(38px,50px));grid-template-rows:repeat(2,39px);gap:5px}
+ #sheet .wildPad button{font-size:21px}
+ .wildKeys{display:none}
+ #sheet .wildAction button{font-size:14px;min-height:36px;padding:4px 0}
+}
+@media(max-height:675px) and (max-width:479px){
+ #sheet[data-page=den]{padding:8px}
+ #sheet[data-page=den] .content{padding:8px 10px 11px}
+ #sheet[data-page=den] .top{min-height:44px;padding:4px 12px}
+ .wildKeys{display:none}
+ #wildFloor{max-width:calc((100dvh - 285px) * 10/7)}
+ .wildSide{gap:6px}
+ #wildNote,body.large #sheet #wildNote{font-size:14px;line-height:1.35}
+ .wildPad{grid-template-rows:repeat(2,44px)}
+}
+#sheet .atlas button:not(.secret){min-height:37px}
+#sheet .atlas button:not(.secret)::before{width:100%}
+#sheet .atlas button:not(.secret) small{left:50%;transform:translateX(-50%);bottom:calc(100% + 2px)}
+#sheet .mapHunt{margin-top:2px}
+#stepCount{color:#b8e1f4;font-size:14px;white-space:nowrap}
+@media(max-width:820px) and (min-width:480px) and (max-height:535px),(min-width:741px) and (max-width:875px){
+ #stepCount{display:none}
+}
+@media(max-width:370px){.wildCount{gap:10px}#myStars{font-size:21px}}
+#sheet .atlas{min-height:252px}

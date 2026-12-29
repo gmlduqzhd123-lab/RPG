@@ -1,7 +1,7 @@
 // Physical positions stay the same while the input language changes.
 const common:Record<string,string>={
  Enter:'act',NumpadEnter:'act',KeyQ:'attack:4',KeyB:'bag',KeyM:'map',KeyN:'book',
- Digit0:'guide',Digit1:'attack:1',Digit2:'attack:2',Digit3:'attack:3',Digit4:'attack:4',
+ KeyR:'speak',KeyT:'voices',Digit0:'guide',Digit1:'attack:1',Digit2:'attack:2',Digit3:'attack:3',Digit4:'attack:4',
  Digit5:'word',Digit6:'leftPick',Digit7:'rightPick',Digit8:'map',Digit9:'menu'
 }
 const play:Record<string,string>={KeyA:'attack:0',KeyS:'act',KeyD:'attack:2',KeyF:'attack:1',KeyE:'word',Space:'leap'}

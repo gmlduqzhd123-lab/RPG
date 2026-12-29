@@ -1,3 +1,4 @@
+import {stageGift,unlocked} from './voice'
 import type {Adventure} from './game'
 import {populate} from './arrows'
 import {picture} from './actors'
@@ -104,7 +105,7 @@ export class TownView{
    case 'names':return '앞말과 뒷말을 고르면 마을 이름이 바뀌어요.'
    case 'ball':return '꽃고리를 눌러 공을 던져요. 세 번 넣으면 재료를 얻어요!'
    case 'gather':return gathered(v)===6?'다 주웠어요! 한 번 더 주울 수 있어요.':'반짝이는 나무와 돌, 씨앗을 눌러 모아요.'
-   case 'view':return v.festival?'친구들과 우정을 나누는 잔칫날이에요.':'네 가지 소망을 이루면 등불 잔치가 열려요.'
+   case 'view':return stageGift.some((_,i)=>unlocked(this.s,i))?'모험으로 켠 등불 · '+stageGift.filter((_,i)=>unlocked(this.s,i)).map(x=>x.slice(0,-3)).join(' · '):v.festival?'친구들과 우정을 나누는 잔칫날이에요.':'네 가지 소망을 이루면 등불 잔치가 열려요.'
    case 'move':return '옮길 자리를 눌러요. 다른 것이 있으면 자리를 바꿔요.'
    case 'edit':return '자리를 바꾸거나 꽃과 등불로 더 꾸며 보세요.'
    case 'take':return '거두면 쓴 재료를 모두 돌려받아요.'

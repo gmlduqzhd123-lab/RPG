@@ -1,3 +1,4 @@
+import {type Voices,VoiceField,spells,wordResult,checkVoices,localWord,preferred,laurel,treeLevel,hint,beacon} from './voice'
 import {Town,checkTown} from './town'
 import {Hunt,checkHunt} from './hollow'
 import {Company,pattern,signs,befriend,rank,hearts,checkCompany,tie,putOn} from './companions'
@@ -14,7 +15,7 @@ import {Leap} from './leap'
 import {buds,walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure=Company&{
- town?:Town,hunt?:Hunt,
+ voices?:Voices,town?:Town,hunt?:Hunt,
  assist?:boolean,priorAuto?:boolean,bell?:number, garden?:Plot,unread?:number[],airSeeds?:number[]
  winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
@@ -75,7 +76,7 @@ export function upgrade(data:any,job:number):Adventure|null{
   data.track=d;data.phase='field'
  }
  if(!valid(data,job))return null
- return checkTown(checkHunt(checkCompany(data)))
+ return checkVoices(checkTown(checkHunt(checkCompany(data))))
 }
 export function valid(s:any,job:number):s is Adventure{
  return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
@@ -264,6 +265,80 @@ export class Expedition {
   this.hit(m,m.hp)
   this.ringing=false
  }
+ voice=new VoiceField()
+ get returning(){return this.voice.protected>0&&!!hint(this.s)&&this.zone===this.task?.zone}
+ get reading(){return this.voice.protected>0}
+ get suggested(){return preferred(this)}
+ get safeGround(){return this.voice.active(5)?this.voice.safe:this.leap.last}
+ private pulse(i:number,range:number,power:number){
+  const s=this.s,v=this.voice,color=spells[i].hue,a=this.a
+  const parry=s.job===0&&this.block>0&&i===3
+  this.effect('ring',s.x,s.y-3,color,'',range,.46)
+  this.effect('burst',s.x,s.y-5,color,'',range*.8,.51)
+  for(const m of this.monsters.slice()){
+   if(this.stopped||s.phase!=='field')break
+   if(!alive(m)||dist(s,m)>range)continue
+   const normal=m.n!==8&&!isKeeper(m.n)&&m.n<24
+   const storm=i===6&&s.job===1&&(m.ice??0)>0
+   if(i===3&&normal){m.wind=0;m.wait=.7;m.ice=1.6}
+   if(i===6){
+    const angle=Math.atan2(m.y-s.y,m.x-s.x)
+    this.effect('arc',s.x,s.y-14,color,'',dist(s,m),.43,angle)
+    if(normal)for(let r=0;r<16;r++)this.move(m,Math.cos(angle)*2.5,Math.sin(angle)*2.5)
+    if(storm){
+     this.effect('arc',m.x,m.y-102,'#ffe569','',95,.5,Math.PI/2)
+     this.float(m,'번개!','#fff69c');this.sound('meteor')
+    }
+   }
+   this.hit(m,Math.ceil(a.atk*(power+(storm?1.6:0)+(parry?1.2:0))*(1+laurel(level(s))*.06)))
+  }
+  if(parry)this.float(s,'방패 울림!',color)
+ }
+ perform(i=this.suggested){
+  const v=this.voice,s=this.s,p=spells[i]
+  if(!Number.isInteger(i)||!p||v.wait>0||this.stopped||s.phase!=='field'||this.roll>0)return false
+  if(v.active(5)&&!walkable(s.zone,s.x,s.y,s.q)){this.msg('울타리를 지나서 써요.');return false}
+  if(i===1&&(!this.leap.ready||!this.jump()))return false
+  if(i===5&&this.leap.up)return false
+  if(i===4&&!beacon(this)){this.msg('이곳의 보물을 다 찾았어요.');return false}
+  const n=wordResult(s,i,['기척 숨기기','두 번 뛰어 착지하기','바람길 달리기','땅 울리기','빛으로 찾기','몸 낮추기','물줄기 뿜기','온기로 감싸기','덩굴 키우기'][i])
+  const strong=s.mastered.includes(String(p.no))
+  v.index=i;v.since=0;v.remaining=p.time
+  v.origin={x:s.x,y:s.y};v.safe={...v.origin};v.rebounding=i===1
+  v.wait=Math.max(2.5,6-treeLevel(s)*.32-(strong?.8:0))
+  const extra=laurel(level(s))
+  this.sound(['soft','jump','wing','spin','coin','soft','splash','heal','plant'][i]);this.hear(p.no)
+  this.effect('burst',s.x,s.y-8,p.hue,'',38,.38)
+  this.float({x:s.x,y:s.y-25},p.name,p.hue)
+  if(n===2)this.msg('익힌 말 · '+p.name+'  다음부터 더 빨리 쓸 수 있어요!')
+  if(i===0){
+   for(const m of this.monsters)if(m.n!==8&&m.n<24&&!isKeeper(m.n))m.wind=0
+   if(s.q===0&&this.adjacent()?.kind==='npc'&&this.adjacent()?.n===0)this.interact()
+  }
+  if(i===1)this.invuln=Math.max(this.invuln,1.14)
+  if(i===2)this.invuln=Math.max(this.invuln,1.25)
+  if(i===3)this.pulse(i,108+extra*3,1.7)
+  if(i===4)this.sound('plant')
+  if(i===6){this.bounce=v.remaining;this.pulse(i,149+extra*4,1.38)}
+  if(i===7){
+   this.heal(Math.ceil(this.a.hp*(s.job===2?.48:.32)))
+   this.shield=Math.max(this.shield,v.remaining+extra*.15)
+   if(s.job===2&&s.pet>=0){
+    this.giftTime=1.45
+    for(const m of this.monsters.filter(e=>alive(e)&&dist(e,s)<190).slice(0,3))
+     this.balls.push({...this.partner,enemy:m,damage:Math.ceil(this.a.atk*1.65),col:'#ffc7ef',ttl:1.45,skill:true})
+   }
+  }
+  if(i===8)this.effect('ring',s.x,s.y,'#b3ff99','',108,.55)
+  this.mark();return true
+ }
+ private livingWords(dt:number){
+  const v=this.voice,s=this.s
+  const crawl=v.active(5)
+  if(crawl&&walkable(s.zone,s.x,s.y,s.q))v.safe={x:s.x,y:s.y}
+  v.tick(dt)
+  if(crawl&&!v.active(5)&&!walkable(s.zone,s.x,s.y,s.q))Object.assign(s,v.safe)
+ }
  leap=new Leap()
  roll=0
  rollAngle=0
@@ -286,10 +361,10 @@ export class Expedition {
  get seedHere(){return !this.s.airSeeds?.includes(this.zone)}
  get landing(){
   const s=this.s
-  return this.leap.up&&!walkable(s.zone,s.x,s.y,s.q)?{s,...this.leap.last}:undefined
+  return (this.leap.up||this.voice.active(5))&&!walkable(s.zone,s.x,s.y,s.q)?{s,...this.safeGround}:undefined
  }
  jump(){
-  if(this.stopped||this.s.phase!=='field'||this.roll>0||!this.leap.start(this.s))return false
+  if(this.stopped||this.s.phase!=='field'||this.roll>0||this.voice.active(5)||!this.leap.start(this.s))return false
   this.effect('dust',this.s.x,this.s.y,this.inSea?'#aeffff':'#ffe1a6','',13,.19)
   this.sound(this.inSea?'splash':'jump')
   return true
@@ -301,6 +376,12 @@ export class Expedition {
   if(this.leap.step(dt,s)){
    this.sound(this.inSea?'splash':this.zone>=25?'foot5':'land')
    this.footDistance=0
+   if(this.voice.rebounding){
+    this.voice.rebounding=false;this.leap.reset();this.jump()
+   }else if(this.voice.index===1&&this.voice.since<1.4){
+    this.sound('spin');this.pulse(1,112,2.3)
+    this.voice.remaining=0;this.voice.index=-1
+   }
    this.effect('dust',s.x,s.y,this.inSea?'#a2fcff':'#fff1c2','',22,.27)
   }
   if(this.leap.queued&&this.leap.ready)this.jump()
@@ -339,6 +420,8 @@ export class Expedition {
  cancel(){this.walk=[];this.tracking=undefined;this.following=false}
  initZone(){
   const s=this.s
+  this.voice=new VoiceField()
+  if(hint(s)&&this.zone===this.task?.zone)this.voice.protected=16
   this.charge=0;this.swings=0;this.block=0;this.gardenLight=undefined;this.approach=0;this.ringTime=0
   this.leap.reset();this.roll=0;this.petJoy=0;this.giftTime=0;this.walked=0
   // A save made in an older edition may be exactly on the new low stone.
@@ -481,7 +564,7 @@ export class Expedition {
   if(s.phase!=='prize')return
   if(s.q%10===0){s.phase='ending';this.travel(s.q/2-5,true);this.notify('ending')}
   else{
-   s.phase='field'
+   s.phase='field';this.voice.protected=4
    if(s.q===9&&this.zone===4&&!this.boss)this.spawn(8,711,329)
    if(this.duel&&!this.boss){
     const a=this.world.spawns.find(m=>m.n===keepers[s.q])!
@@ -562,7 +645,7 @@ export class Expedition {
   if(!a.includes(no))a.push(no)
  }
  spark(t?:Track){
-  const s=this.s,i=this.letter()
+  const s=this.s,i=localWord(s,2)
   s.lastMail=i;s.mail=undefined
   if(t)t.word=i+1
   useWord(s,i+1,'낱말 불씨');this.snowWord(i+1);this.sound('fire');this.hear(i+1);this.mark()
@@ -599,7 +682,7 @@ export class Expedition {
   if(!list.includes(n))list.push(n)
  }
  fan(round?:FairRecord){
-  const s=this.s,i=this.letter()
+  const s=this.s,i=localWord(s,1)
   s.lastMail=i;s.mail=undefined
   if(round)round.cheer=i
   useWord(s,i+1,'낱말 부채');this.remember(i+1);this.sound('fan');this.hear(i+1);this.mark()
@@ -684,7 +767,7 @@ export class Expedition {
  surge(){
   const s=this.s
   if(s.q<30||this.surgeWait>0||this.stopped||s.phase!=='field')return
-  const i=this.letter(),w=words[i]
+  const i=localWord(s,0),w=words[i]
   s.lastMail=i;s.mail=undefined
   useWord(s,w.no,'낱말 파도');this.record(w.no)
   this.surgeWait=11;this.surgeTime=6;this.shield=Math.max(this.shield,6)
@@ -860,6 +943,7 @@ export class Expedition {
    s.done.push(n)
    this.effect('burst',t.x,t.y-13,'#ffeb7d','',20);this.notify('ping')
    if(s.done.length>=q.count){
+    if(kind==='sheep'||kind==='wood')this.voice.protected=16
     if(kind==='sheep')this.msg('이제 양치기 솔아에게 데려가요!')
     else if(kind==='wood')this.msg('널빤지 세 개를 모았어요. 다리로 가요!')
     else this.complete()
@@ -868,7 +952,7 @@ export class Expedition {
   }
  }
  move(p:Point,dx:number,dy:number){
-  const air=p===this.s&&this.leap.high>4
+  const air=p===this.s&&(this.leap.high>4||this.voice.active(5))
   if(walkable(this.zone,p.x+dx,p.y,this.s.q,air))p.x+=dx
   if(walkable(this.zone,p.x,p.y+dy,this.s.q,air))p.y+=dy
  }
@@ -927,7 +1011,7 @@ export class Expedition {
   let len=Math.hypot(vx,vy)
   this.moving=len>.05
   if(!this.moving)return
-  const speed=Math.min(next?len:1e3,dt*this.a.speed*(this.leap.up?1.15:this.sneaking?.51:this.racing?1.26+.09*s.done.length:this.surgeTime>0?1.53:1))
+  const speed=Math.min(next?len:1e3,dt*this.a.speed*(this.voice.active(2)?1.65:this.voice.active(5)?.63:this.leap.up?1.15:this.sneaking?.51:this.racing?1.26+.09*s.done.length:this.surgeTime>0?1.53:1))
   const before={x:s.x,y:s.y}
   this.strideAngle=Math.atan2(vy,vx)
   this.direction=Math.abs(vx)>Math.abs(vy)?vx<0?1:3:vy<0?2:0
@@ -1150,7 +1234,7 @@ export class Expedition {
  }
  collectAll(){for(let i=0;i<this.drops.length;i++){const d=this.drops[i];this.s.gold+=d.amount;if(d.item>=0)acquire(this.s,d.item)}this.drops=[]}
  hurt(n:number){
-  if(this.invuln>0||this.shield>0||this.s.phase!=='field')return
+  if(this.invuln>0||this.shield>0||this.reading||this.voice.active(5)||this.s.phase!=='field')return
   const s=this.s
   const v=Math.max(1,Math.round(n*(s.easy?.44:1)*(s.loss>=2?.6:1))-this.a.def)
   this.useTie(1,'공격 견디기')
@@ -1170,6 +1254,10 @@ export class Expedition {
     m.hp=mobs[m.n].hp;m.x=m.origin.x;m.y=m.origin.y;m.wait=1
    }
    return
+  }
+  const v=this.voice
+  if(m.n!==8&&!isKeeper(m.n)&&m.n<24&&(v.active(0)||this.returning||v.active(8)&&dist(v.origin,m)<108)){
+   m.wind=0;m.flash=0;m.wait=Math.max(m.wait,.65);return
   }
   m.wait-=dt;m.flash-=dt
   if(m.ice&&m.ice>0){m.ice-=dt;return}
@@ -1234,7 +1322,9 @@ export class Expedition {
   this.hush=Math.max(0,this.hush-dt);this.mailTime=Math.max(0,this.mailTime-dt);this.clock+=dt;this.invuln-=dt;this.shine-=dt;this.petTimer-=dt
   for(let i=0;i<5;i++)this.cd[i]=Math.max(0,this.cd[i]-dt)
   this.effects=this.effects.filter(e=>(e.t-=dt)>0)
+  this.livingWords(dt)
   this.fieldStep(dt)
+  if(this.stopped||s.phase!=='field')return
   const oldX=s.x,oldY=s.y
   this.navigate(dt,vx,vy)
   if(s.ties&&(vx||vy)&&this.moving&&!this.roll&&!this.leap.up){

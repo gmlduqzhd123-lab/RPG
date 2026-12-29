@@ -1,3 +1,7 @@
+import {orchard,spellIcon} from './voiceArt'
+import {repertoire,treeBody} from './voiceView'
+import {GiantFight,giantBody} from './giant'
+import {spells,hint as returnHint,voices,fruit,titles,laurel,beacon,stageGift} from './voice'
 import {TownView} from './townView'
 import {siteName,townOf} from './town'
 import {availableDen,dens,enterDen,hasPrize,pinPrize,prizeCount} from './hollow'
@@ -99,18 +103,18 @@ function landing(){
  populate(sheet,`<canvas id="kingdom" aria-hidden="true"></canvas>
  <div class="mist"></div>
  ${header()}
- <div class="edition">${icon('star')} 우리말 원정대 3.9</div>
+ <div class="edition">${icon('star')} 우리말 원정대 4.0</div>
  <div class="front">
  <div class="royal"><h1 id="gametitle">우리말 <b>원정대</b></h1>
- <div class="legend"><i></i>${icon('spark')}말꽃이 피는 왕국${icon('spark')}<i></i></div></div>
+ <div class="legend"><i></i>${icon('spark')}말이 살아나는 왕국${icon('spark')}<i></i></div></div>
  <div class="door">
  ${s?btn('resumeSlot:'+id,`${art('hero',s.job)}<span>이어서 모험하기<small>${jobs[s.job].name} ${level(s)}단계 · ${areas[s.zone]}</small></span>${icon('arrow')}`,'gold primary'):btn('new',icon('sword')+'새로운 모험'+icon('arrow'),'gold primary')}
  <div class="twin">${s?btn('new',icon('sword')+'새로운 모험'):''}${btn('pickLand',icon('map')+'마당 고르기')}${s?'':btn('records',icon('book')+'모험 기록')}</div>
  ${s?btn('records',icon('book')+'나의 모험 기록 · '+ordered().length,'plain'):''}
- <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 옮겼어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'모험을 떠나 차림표에서 나만의 마을을 지어요.'}</p>
+ <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 옮겼어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'말재주로 길을 열고 말꽃나무를 키워요.'}</p>
  </div></div>
  <div class="placard">${icon('pin')}${chapters[area]}</div>
- ${btn('prior','3.8판 열기','prior')}
+ ${btn('prior','3.9판 열기','prior')}
  <p class="credit">© 2026 엽쌤 · 모든 권리 보유 · <a href="https://gmlduqzhd123-lab.github.io/YScode/">다른 작품 보기 →</a></p>`,'home')
 
 }
@@ -165,7 +169,10 @@ function controls(g:Expedition){
   <div class="fieldNav">${nav}</div>
   ${btn('map','<canvas width="150" height="100" id="map"></canvas>'+icon('map')+'<span id="place"></span>','chart enamel','aria-label="왕국 지도 열기"')}
  </div>
- <div class="fieldOptions"><div id="where"></div>${btn('trim','간단히','trimKey enamel','id="trim"')}${soundKey('enamel')}${screenButton('enamel')}</div>
+ <div class="fieldOptions"><div class="incant">
+  ${btn('speak','','castWord','id="callWord"') }
+  ${btn('voices','고르기<kbd>ㅅ</kbd>','pickWord','aria-label="말재주 고르기"')}
+ </div><div id="where"></div>${btn('trim','간단히','trimKey enamel','id="trim"')}${soundKey('enamel')}${screenButton('enamel')}</div>
  <div id="firstSteps" hidden></div>
  <div class="movePad" id="movePad">
   <div class="wheel" id="joy" aria-label="이동 손잡이"><div id="thumb"></div></div>
@@ -198,6 +205,7 @@ export class Client{
  rival=-1
  yard?:Yard
  town?:TownView
+ stone?:GiantFight
  walk?:TrailWalk
  private discovered=-1
  picnic?:Picnic
@@ -275,7 +283,7 @@ export class Client{
  }
  get s(){return this.g.s}
  home(){
-  if(this.started&&this.g.landing)Object.assign(this.s,this.g.leap.last)
+  if(this.started&&this.g.landing)Object.assign(this.s,this.g.safeGround)
   this.training=-1
   this.clearInput();this.started=false;this.view='home';hud.hidden=true
   if(this.g)this.g.stopped=true
@@ -314,6 +322,7 @@ export class Client{
   else if(s.phase==='ending')this.show('ending')
  }
  resume(){
+  this.stone=undefined
   if(!this.started){this.home();return}
   this.board?.stop();this.swims?.stop();this.ride?.stop()
   this.clearInput();sheet.hidden=true;sheet.dataset.page='';sheet.innerHTML='';hud.hidden=false;this.view='field'
@@ -397,6 +406,10 @@ export class Client{
   elem('vitals',`${stat(s.hp,a.hp,'health')}<b>${Math.ceil(s.hp)} / ${a.hp}</b>`)
   elem('xp',`${stat((lv===limit(s))?100:s.xp%100,100,'xp')}<small>${(lv===limit(s))?'최고':s.xp%100+'%'}</small>`)
   elem('place',areas[s.zone])
+  const pick=g.suggested,power=spells[pick],cd=Math.ceil(g.voice.wait)
+  $('callWord').setAttribute('aria-disabled',String(cd>0))
+  elem('callWord',spellIcon(pick)+'<span><b>'+power.name+(cd?'<i>'+cd+'초</i>':'')+'</b><small>'+(cd?'다시 쓰기 '+cd+'초':power.line)+'</small></span><kbd>ㄱ</kbd>')
+  $('callWord').title=power.say
   elem('where',s.q>=50?btn('breeze',icon('spark')+(g.surgeWait>0?'낱말 불씨 · '+Math.ceil(g.surgeWait)+'초':'낱말 불씨'),'power frame winterStart',g.surgeWait>0?'disabled':''):s.q>=40?btn('breeze',icon('spark')+(g.surgeTime>0?'바람을 타요 · '+Math.ceil(g.surgeTime)+'초':g.surgeWait>0?'낱말 부채 · '+Math.ceil(g.surgeWait)+'초':'낱말 부채'),'power frame feastStart',g.surgeWait>0?'disabled':''):s.q>=30?btn('surge',icon('spark')+(g.surgeTime>0?'파도 되치기 · '+Math.ceil(g.surgeTime)+'초':g.surgeWait>0?'낱말 파도 · '+Math.ceil(g.surgeWait)+'초':'낱말 파도'),'power frame seaStart',g.surgeWait>0?'disabled':''):s.q>=20?btn('kite',icon('star')+(g.kiteTime>0?'낱말 연 · '+Math.ceil(g.kiteTime)+'초':'낱말 연 날리기'),'power frame kitePower',g.kiteTime>0?'disabled':''):s.q>=10?btn('letter',icon('spark')+(g.hush>1?'달빛이 지켜 줘요':g.mailTime>0?'달빛 편지 · '+Math.ceil(g.mailTime)+'초':'달빛 편지'),'power frame moonPower',g.mailTime>0?'disabled':''):q?btn('power',icon(s.boost===s.q+1?'check':'spark')+(s.boost===s.q+1?'낱말의 힘 발동!':'낱말의 힘 얻기'),'power frame',s.boost===s.q+1?'disabled':''):'')
   const map=$('map') as HTMLCanvasElement,mc=hq(map,150,100,2)
   mc.drawImage(this.painter.map,0,0,150,100)
@@ -407,11 +420,14 @@ export class Client{
   for(let e of g.monsters)if(e.hp>0)dot(e,'#e64654',2)
   const aim=g.goal()
   if(aim)dot(aim,'#ffe330',4.5)
+  const find=g.voice.active(4)&&beacon(g)
+  if(find)dot(find,'#fff5a0',6)
   dot(s,'#ffffff',3.7)
-  const progress=q&&q.count>1?s.done.length+'/'+q.count:''
-  const action=g.bellHint||q&&(s.q===0&&aim&&dist(aim,s)<40?'금빛 단추로 사뿐사뿐 다가가요':g.fight&&aim&&dist(s,aim)<g.job.reach?['공격을 이어 세 번 베어요','공격을 꾹 눌러 얼려요','햇살 뜰에서 함께 싸워요'][s.job]:q.zone!==s.zone?areas[q.zone]+'에 가기':s.q>=30&&g.beat?(g.duel?'금빛 방울이 오면 공격을 꾹!':s.q===32?'그물 곁에서 공격해요':g.racing?(s.rush==null?'금화 도전 '+raceTime(s.q)+'초':s.rush<=raceTime(s.q)?'금화 도전 '+Math.ceil(raceTime(s.q)-s.rush)+'초':'끝까지 헤엄쳐요'):g.beat.label+' 쪽으로 가요'):s.q>=10&&g.step&&!g.duel?g.step.name+' 살피기':s.q===2&&s.done.length===3?'양치기 솔아에게 가기':s.q===4&&s.done.length===3?'다리 고치기':s.q===8?'해 → 달 → 별 순서로 울리기':q.goal)
+  const back=returnHint(s)
+  const progress=back?'✓':q&&q.count>1?s.done.length+'/'+q.count:''
+  const action=back?(s.q===2?'솔아에게 돌아가요':'다리를 고쳐요')+(g.returning?' · 보호 '+Math.ceil(g.voice.protected)+'초':''):g.bellHint||q&&(s.q===0&&aim&&dist(aim,s)<40?'사뿐사뿐 고양이에게 다가가요':g.fight&&aim&&dist(s,aim)<g.job.reach?['공격을 이어 세 번 베어요','공격을 꾹 눌러 얼려요','햇살 뜰에서 함께 싸워요'][s.job]:q.zone!==s.zone?areas[q.zone]+'에 가기':s.q>=30&&g.beat?(g.duel?'금빛 방울이 오면 공격을 꾹!':s.q===32?'그물 곁에서 공격해요':g.racing?(s.rush==null?'금화 도전 '+raceTime(s.q)+'초':s.rush<=raceTime(s.q)?'금화 도전 '+Math.ceil(raceTime(s.q)-s.rush)+'초':'끝까지 헤엄쳐요'):g.beat.label+' 쪽으로 가요'):s.q>=10&&g.step&&!g.duel?g.step.name+' 살피기':s.q===2&&s.done.length===3?'양치기 솔아에게 가기':s.q===4&&s.done.length===3?'다리 고치기':s.q===8?'해 → 달 → 별 순서로 울리기':q.goal)
   elem('objective',btn(q?'quest':'book',q?`<b>${icon('book')} <i>${pad(s.q+1)}.</i> <strong>${q.title}</strong> <em>${progress}</em></b><span>${action}</span>`:`<b>${icon('bell')} 여섯 마당 모험 완료</b><span>낱말 도감 열기</span>`,'task'))
-  elem('guide',icon(g.following?'close':'pin')+'<span>'+(g.following?'멈추기':!q?'마을로':s.assist?'돕기':'길찾기')+'</span>')
+  elem('guide',icon(g.following?'close':'pin')+'<span>'+(g.following?'멈추기':!q?'마을로':back?'돌아가기':s.assist?'돕기':'길찾기')+'</span>')
   $('auto').setAttribute('aria-label','자동 공격 '+(s.auto?'켜짐':'꺼짐'))
   elem('auto','자동 <span>공격 </span>'+(s.auto?'켜짐':'꺼짐'));$('auto').classList.toggle('on',s.auto)
   const t=g.adjacent()
@@ -611,7 +627,7 @@ export class Client{
    playFX(tone[k]||'tap')
   }
   if(k==='pick'){settings.selected=i;this.drawWindow();return}
-  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v38/index.html':'urimal38.html'):'./v38/';return}
+  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v39/index.html':'urimal39.html'):'./v39/';return}
   if(k==='new'){this.show('choose',0);return}
   if(k==='visit'){this.show('choose',i);return}
   if(k==='records'||k==='pickLand'){this.show(k);return}
@@ -631,6 +647,25 @@ export class Client{
   if(!this.started)return
   const s=this.s,g=this.g
   if(k==='home'){this.home();save();return}
+  if(k==='shelf'&&this.view==='menu'){this.tab=i;this.drawWindow();return}
+  if(k==='speak'&&this.view==='field'){
+   if(g.voice.wait>0){this.toast(Math.ceil(g.voice.wait)+'초 뒤에 다시 쓸 수 있어요.');return}
+   g.perform();if(this.view==='field')this.drawHUD();return
+  }
+  if((k==='tree'||k==='giant'||k==='voices')&&s.phase==='field'){
+   this.stone=undefined;this.show(k);return
+  }
+  if(k==='beat'&&this.view==='giant'){this.stone?.beat();return}
+  if(k==='fruit'&&this.view==='tree'){
+   const n=fruit(s)
+   if(n){playFX('plant');this.save();this.drawWindow();sheet.querySelector('.treeFruit')?.scrollIntoView({block:'nearest'});if(hasSound(n))listenWord(n)}
+   else this.toast('우리말 천 낱말을 모두 만났어요!')
+   return
+  }
+  if((k==='verbal'||k==='chooseAuto')&&this.view==='voices'){
+   voices(s).choice=k==='chooseAuto'?-1:i
+   this.save();this.resume();this.toast((k==='chooseAuto'?'알맞은 말 · ':'')+spells[g.suggested].say);return
+  }
   if(k==='town'&&s.phase==='field'){
    townOf(s).here=true;this.save();this.show('town');return
   }
@@ -1056,7 +1091,7 @@ export class Client{
    <p><b>5　바람꽃 하늘섬</b> 말조각을 잇고, 글자 사이를 눌러 띄어 써요. 징검돌이 빛난 차례는 ‘다시 보기’로 볼 수 있어요. 반대말로 되쏘거나 짝을 지어 줄 수 있어요.</p>
    <p><b>6　낱말 연</b> 흩어진 말을 완성해요. 바람 방패로 몸을 지키거나 벼락으로 적을 멈춰요.</p>
    <p><b>7　고래별 바다</b> 말방울과 고리는 몸으로 지나가요. 그물 곁에서 공격을 누르면 밧줄이 끊어져요. 물방울이 금빛이 될 때 공격을 꾹 눌러 되쳐요. 낱말 파도를 부르면 6초 동안 힘이 나고 방울이 저절로 되돌아가요.</p>
-   <p><b>8　대화</b> 방향 글쇠로 노란 테두리를 옮긴 뒤 ${settings.classic?'줄 바꿈이나 띄어쓰기':'ㄴ, 줄 바꿈, 띄어쓰기'} 글쇠로 골라요. 차림표에서 ‘말놀이 줄이기’를 켜면 앞선 세 마당에서 말을 덜 물어봐요. 도감에서 언제든 연습할 수 있어요.</p>
+   <p><b>8　대화</b> 방향 글쇠로 노란 테두리를 옮긴 뒤 ${settings.classic?'줄 바꿈이나 띄어쓰기':'ㄴ, 줄 바꿈, 띄어쓰기'} 글쇠로 골라요. 차림표의 ‘도움과 설정’에서 ‘말놀이 줄이기’를 켜면 앞선 세 마당에서 말을 덜 물어봐요. 도감에서 언제든 연습할 수 있어요.</p>
    <p><b>9　도깨비 장터</b> 제기를 차고 투호를 던지고 떡을 쌓아요. 힘겨루기에서는 상대를 눌러 겨누고 ‘밀기’로 울타리 밖으로 밀어내요. 왼쪽과 오른쪽 방향 글쇠로도 겨눌 수 있어요.</p>
    <p><b>10　낱말 부채와 딱지</b> 5를 누르거나 부채를 펴면 새 말을 읽으며 천천히 움직이거나 더 세게 밀 수 있어요. 봇짐에서 딱지 하나를 골라 지녀요. 차림표의 ‘장터 다시 놀기’에서 기록에 도전해요.</p>
    <p><b>11　눈꽃 산맥</b> 썰매는 저절로 달려요. ${settings.classic?'위쪽 글쇠로 두 번까지 뛰고 아래쪽으로 숙여요. 줄 바꿈이나 띄어쓰기로 눈덩이를 던져요.':'띄어쓰기로 두 번까지 뛰고 ㄴ으로 숙여요. ㅁ이나 줄 바꿈으로 눈덩이를 던져요.'} 왼쪽 글쇠로 쉬는 동안 만난 말을 다시 읽어요.</p>
@@ -1065,11 +1100,13 @@ export class Client{
    <p><b>14　왕국 지도</b> 마당마다 숨어 있는 반짝임을 찾아보세요. 보물 여섯 개를 모으면 봇짐에서 새 옷을 입을 수 있어요.</p>
    <p><b>15　뛰어오르기</b> 낮은 돌과 울타리를 넘고 공중에서 말씨앗을 잡아 봐요. 높이 뛰면 땅울림을 피할 수 있어요. 공중 공격은 힘이 25% 늘어요. 구르기는 5단계부터 더 멀리 나아가요.</p>
    <p><b>16　글쇠</b> ${guideText()}</p>
-   <p><b>17　소리</b> 소리 그림을 누르면 모든 소리를 한 번에 켜고 꺼요. 차림표의 ‘소리 설정’에서 수업용과 모험용을 골라요. 우리말 도감의 ‘소리와 모양’에서 쉰 가지 낱말에 어울리는 소리를 들어 보세요.</p>
+   <p><b>17　소리</b> 소리 그림을 누르면 모든 소리를 한 번에 켜고 꺼요. ‘차림표 → 도움과 설정 → 소리 설정’에서 수업용과 모험용을 골라요. 우리말 도감의 ‘소리와 모양’에서 쉰 가지 낱말에 어울리는 소리를 들어 보세요.</p>
     <p><b>18　동물 친구</b> 쓰다듬고 함께 놀거나 임무를 마치면 마음이 자라요. 마음이 두 칸이면 단짝이 돼요. 다섯 칸이면 직업 재주를 쓸 때 함께 별빛을 쏴요.</p>
    <p><b>19　낱말 매듭</b> 봇짐에서 장비를 고르고 낱말을 묶어요. 같은 말을 세 곳에 묶으면 특별한 힘이 생겨요. 마음에 든 차림은 두 벌까지 기억할 수 있어요.</p>
-   <p><b>20　보물 찾기</b> 차림표나 왕국 지도에서 숨은 길을 열어요. 이미 연 상자를 다시 눌러도 돼요. 바닥을 누르거나 방향 글쇠로 별 셋을 모아 보물함에 가요. 길을 잃으면 ‘길 비추기’를 눌러요. 여섯 보물을 찾으면 새벽별 섬이 열려요.</p>
+   <p><b>20　보물 찾기</b> 차림표의 ‘기록과 놀이’나 왕국 지도에서 숨은 길을 열어요. 이미 연 상자를 다시 눌러도 돼요. 바닥을 누르거나 방향 글쇠로 별 셋을 모아 보물함에 가요. 길을 잃으면 ‘길 비추기’를 눌러요. 여섯 보물을 찾으면 새벽별 섬이 열려요.</p>
    <p><b>21　나의 마을</b> 차림표나 왕국 지도에서 마을을 열어요. 지을 것을 고른 뒤 빈터를 누르세요. 방향 글쇠로 자리를 옮기고 넣기나 띄어쓰기 글쇠로 골라도 돼요. 지은 것을 거두면 재료를 모두 돌려받아요. ‘마을 잔치’에서 네 가지 소망을 살펴봐요.</p>
+   <p><b>22　말재주</b> ㄱ으로 지금 보이는 말을 쓰고 ㅅ으로 다른 말을 골라요. ‘알맞은 말’은 위험할 땐 상처를 돌보고 멀리 갈 땐 바람을 불러요.</p>
+   <p><b>23　말꽃나무</b> 처음 만난 낱말 열 개가 모이면 싹이 터요. 차림표에서 열매를 따고 천둥을 삼킨 돌거인도 깨워 보세요. 마당마다 임무를 다 마치면 나의 마을에 등불이 켜져요.</p>
    ${badge(settings.classic?'ㅈ ㅁ ㄴ ㅇ 이동 · 1~3 재주 · 4 간식 · 5 낱말의 힘':'ㅇ 구르기 · ㄹ 직업 재주 · ㅂ 간식 · ㄷ 낱말의 힘')}
    ${badge('0 길찾기 · 1 직업 재주 · 2 구르기 · 3 소리 종 · 4 간식 · 5 낱말의 힘')}
    ${badge('6과 7은 바로 열기 · 8은 지도 · 9는 차림표')}
@@ -1080,6 +1117,18 @@ export class Client{
   const msg=this.note?`<div class="note" role="status">${escape(this.note)}</div>`:''
   const chips=(ids:string[])=>`<div class="tabs">${ids.map((a,i)=>btn('cat:'+i,a,this.tab===i?'chosen':'')).join('')}</div>`
   const difficulty=btn('easy','쉬운 전투 '+(s.easy?'켜짐':'꺼짐'),s.easy?'green':'')
+  if(view==='giant'){
+   populate(sheet,card('star','천둥을 삼킨 돌거인',giantBody(s),'close',true),view)
+   this.stone=new GiantFight(sheet,s,()=>this.save(),()=>this.handle('tree'));return
+  }
+  if(view==='voices'){
+   const old=s.q<10&&q&&s.boost!==s.q+1?btn('power','낱말의 힘 얻기','earlyPower'):''
+   populate(sheet,card('spark','말재주 고르기',repertoire(g)+old,'close',true),view);return
+  }
+  if(view==='tree'){
+   populate(sheet,card('flower','말꽃나무',treeBody(s),'close',true),view)
+   orchard($('orchard') as HTMLCanvasElement,s);return
+  }
   if(view==='town'){this.town=new TownView(sheet,s,()=>this.save());return}
   if(view==='den'){
    populate(sheet,card('map',dens[n].name,insideDen(n),'hunt',true),view)
@@ -1168,27 +1217,33 @@ export class Client{
    const n=region(s),done=s.q-n*10
    const toggle=(k:string,label:string,on:boolean)=>btn(k,label+' '+(on?'켜짐':'꺼짐'),on?'green':'','aria-pressed="'+on+'"')
    const resume=btn('close',icon('arrow')+' 계속하기','gold primary')
-   const status='<div class="travelStamp">'+art('hero',s.job)+'<div><strong>'+areas[s.zone]+' · '+g.job.name+' '+level(s)+'단계</strong><small>'+routeNames[n]+' 마당 출발　·　마친 임무 '+done+'개</small></div>'+resume+'</div>'
+   const status='<div class="travelStamp">'+art('hero',s.job)+'<div><strong>'+areas[s.zone]+' · '+titles[s.job][laurel(level(s))]+' '+level(s)+'단계</strong><small>'+routeNames[n]+' 마당 출발　·　마친 임무 '+done+'개</small></div>'+resume+'</div>'
    const journal=btn('quest',icon('bell')+(s.q>=50?' 봄꽃 수첩':' 임무 일지'))
    const collect=btn('met',icon('star')+(s.q>=50?' 눈길 낱말':s.q>=40?' 장터 낱말':s.q>=30?' 바다 낱말':' 만난 말'))
-   html=card('menu','잠시 쉬기',`${status}
-    <div class="restShelf">
-     <h3>모험</h3><div class="restGrid">
-      ${btn('map',icon('map')+' 왕국 지도')}${btn('hunt',icon('spark')+' 보물 찾기 '+prizeCount(s)+'/7','huntLink')}
-      ${btn('town','나의 마을','townLink')}${journal}
+   const shelves=['모험','기록과 놀이','도움과 설정']
+   const group=shelves.map((v,i)=>btn('shelf:'+i,v,this.tab===i?'chosen':'','aria-pressed="'+(this.tab===i)+'"')).join('')
+   html=card('menu','차림표',`${status}
+    <div class="shelfChoice">${group}</div>
+    ${this.tab===0?`<div class="restShelf"><div class="restGrid royalPaths">
+      ${btn('voices',spellIcon(g.suggested)+' 말재주','brightPath')}
+      ${btn('tree',icon('flower')+' 말꽃나무','grovePath')}
+      ${btn('giant',icon('star')+(s.voices?.giant?' 돌거인 잇기':' 돌거인 깨우기'),'rockLink')}
+      ${btn('town','나의 마을','townLink')}
+      ${btn('map',icon('map')+' 왕국 지도')}${journal}
       ${btn('bag',icon('bag')+' 봇짐'+(s.unread?.some(id=>s.inventory[id])?' <i>새</i>':''))}
       ${btn('pets',icon('paw')+' 동물 친구')}
+    </div></div>`:this.tab===1?`<div class="restShelf"><div class="restGrid">
       ${btn('garden',icon('flower')+' 말꽃 정원') }${btn('book',icon('book')+' 우리말 도감')}
       ${collect}${btn('archive',icon('pin')+' 모험 발자취')}
-     </div>
-    </div>
+      ${btn('hunt',icon('spark')+' 보물 찾기 '+prizeCount(s)+'/7','huntLink')}
+    </div></div>
     ${s.q<30?'':`<div class="restShelf"><h3>다시 놀기</h3><div class="restGrid">
      ${btn('pool',icon('star')+' 별 줍기','seaStart')}
      ${s.q>=40?btn('stages',icon('spark')+' 장터 놀이','feastStart')+btn('stickers','내 딱지 '+s.inventory.slice(70).filter(Boolean).length+'/50'):''}
      ${s.q>=50?btn('trails',icon('star')+' 눈썰매','winterStart'):''}
     </div></div>`}
-    <div class="restShelf">
-     <h3>도움과 설정</h3><div class="restSettings">
+    `:`<div class="restShelf">
+     <div class="restSettings">
       ${btn('config',icon('auto')+' 화면과 조작','configLink') }${btn('help',icon('help')+' 놀이 방법')}
       ${btn('audio',icon(audible()?'on':'off')+' 소리 설정')}${screenButton()}
       ${toggle('assist','도움받아 모험하기',!!s.assist)}${toggle('autoSetting','자동 공격',s.auto)}
@@ -1196,7 +1251,7 @@ export class Client{
      </div>
      <p class="howGuide">${s.assist?'돕기를 누르면 길을 찾아가서 줍기와 말 걸기까지 해 줘요.':'길찾기는 목적지에서 멈춰요. 줍기와 말 걸기도 맡기려면 도움받아 모험하기를 켜요.'}</p>
     </div>
-    <div class="restEnd">
+    `}<div class="restEnd">
      <span class="${storing?'':'danger'}" role="status">${icon(storing?'check':'help')}${storing?' 이 기기에 자동 저장 중':' 저장할 수 없어요. 창을 닫지 마세요.'}</span>
      ${btn('home',icon('home')+' 처음 화면')}
     </div>`,'close',true)
@@ -1294,13 +1349,13 @@ export class Client{
   }else if(view==='detail'){
    const a=garden(s).first[n+1],z=a?.[0],at=a?.[1],sourceName=a?.[2]
    const place=sourceName-11,den=dens[place]
-   const name=sourceName===18?siteName(townOf(s)):den?.name??(sourceName===6?chapters[Math.floor(z/5)]:z===-2?'말꽃 정원':areas[z]||'우리말 도감')
+   const name=sourceName===19?'말꽃나무':sourceName===18?siteName(townOf(s)):den?.name??(sourceName===6?chapters[Math.floor(z/5)]:z===-2?'말꽃 정원':areas[z]||'우리말 도감')
    const memory=a&&sourceName!==7?'<canvas id="memory" width="300" height="78" aria-label="'+name+'의 풍경"></canvas><p class="caption">'+(sourceName===6?'예전에 만난 곳 · ':'처음 만난 곳 · ')+name+(sourceName===8?' · 하늘 말씨앗':'')+(tasks[at]&&sourceName===0?' · '+tasks[at].title:'')+'</p>':''
    const extra=at>=50&&sourceName===0?tales[at-50]?.[winterWords[at-50].indexOf(n+1)]:story[at]?.includes(n)&&sourceName===0?tasks[at].outro:''
    const back=this.fromYard?'garden':'book'
    const how=garden(s).uses?.[n+1]
    const use=how?'<p class="fieldMemory"><strong>'+(s.mastered.includes(String(n+1))?'익힌 말':'써 본 말')+'</strong> · '+escape(how)+'</p>':''
-   html=card('book',sourceName===5?'나의 말씨앗':'낱말 살펴보기',`${memory}${term(n)}${use}${hasSound(n+1)?btn('listen:'+(n+1),icon('on')+(audible()&&volumes().word?' 어울리는 소리 듣기':' 소리 켜고 듣기')+'<span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>','hearWord'):''}${extra?'<p>'+escape(extra)+'</p>':''}${source(n)}
+   html=card('book',sourceName===19?'나의 말열매':sourceName===5?'나의 말씨앗':'낱말 살펴보기',`${memory}${term(n)}${use}${hasSound(n+1)?btn('listen:'+(n+1),icon('on')+(audible()&&volumes().word?' 어울리는 소리 듣기':' 소리 켜고 듣기')+'<span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>','hearWord'):''}${extra?'<p>'+escape(extra)+'</p>':''}${source(n)}
     <div class="landings">${sourceName===18?btn('town','마을로 가기','green'):den&&availableDen(s,place)?btn('den:'+place,name+' 다시 걷기','green'):s.visited.includes(z)&&sourceName!==6?btn('revisit:'+n,name+' 다시 가기','green'):''}${btn('plant:'+(n+1),garden(s).front?.[0]===n+1?'첫 꽃밭에서 보기':'첫 꽃밭에 심기','green')}</div>
     ${pair(back,this.fromYard?'정원으로':'도감으로','showword:'+n,'한 문제 풀기')}`,back)
   }else if(view==='sets'){
@@ -1341,7 +1396,7 @@ export class Client{
    <div class="trail">${winterWords[i].map(no=>'<span class="done">'+escape(words[no-1].word)+'</span>').join('')}</div>
    ${s.lastHeat?term(s.lastHeat-1):''}
    ${s.q===52?badge('아기 부엉이 소복이가 함께 달려요!'):''}
-   ${s.q%2===0?badge('새 썰매 빛깔을 얻었어요! 차림표에서 썰매 다시 타기를 눌러요.'):''}
+   ${s.q%2===0?badge('새 썰매 빛깔을 얻었어요! 차림표의 ‘기록과 놀이’에서 눈썰매를 눌러요.'):''}
    <div class="loot">${icon('pot')} ${items[t.reward].name}　${icon('coin')} +${24+2*(s.q-1)+(s.runGold||0)}　${level(s)}단계</div>
    ${badge('이번 눈길 '+s.runPoints+'점'+(q?' · 다음 임무 '+q.title:''))}
    ${action('next',q?'다음 임무로 '+icon('arrow'):'봄맞이하러 가기')}`,'')
@@ -1401,7 +1456,8 @@ export class Client{
   }
   if(view==='prize'){
    const completed=tasks[s.q-1]
-   const loot='<div class="treasure"><canvas id="chest" width="192" height="58" aria-hidden="true"></canvas>'+itemArt(completed.reward)+`</div><div class="townPrize">마을 재료　나무 2 · 돌 1 · 씨앗 1</div>`+'<div class="rise" aria-label="성장 '+level(s)+'단계"><i></i></div>'
+   const light=s.q>0&&s.q%10===0?'<div class="townPrize">나의 마을에 '+stageGift[s.q/10-1]+'을 켰어요!</div>':''
+   const loot=light+'<div class="treasure"><canvas id="chest" width="192" height="58" aria-hidden="true"></canvas>'+itemArt(completed.reward)+`</div><div class="townPrize">마을 재료　나무 2 · 돌 1 · 씨앗 1</div>`+'<div class="rise" aria-label="성장 '+level(s)+'단계"><i></i></div>'
    const friend=pets.find(p=>p.need===s.q),earned=s.thanks?.at===s.q?s.thanks:undefined
    const event=friend?friend.name+'도 동물 친구가 됐어요! 차림표에서 함께 놀아요.':
     earned?pets[earned.pet].name+' · 마음 '+earned.hearts+'/5'+(earned.hearts===2?' · 단짝이 됐어요!':earned.hearts===5?' · 무럭무럭 자라 둘도 없는 벗!':''):''

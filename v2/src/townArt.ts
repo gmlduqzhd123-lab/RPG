@@ -1,3 +1,4 @@
+import {unlocked,victory} from './voice'
 import {Brush,ink,art,hq,sheet,vistaDraw,swatch,tau} from './ink'
 import {character} from './actors'
 import {pets} from './data'
@@ -12,7 +13,7 @@ export const plotAt=(x:number,y:number)=>x<35||x>=685||y<75||y>=432?-1:Math.floo
 const edge='#593734',gold='#ffce53',peach='#fff1b3',ruby='#f66c53',water='#52cef8'
 const colors=['#ff94ac',gold,'#fffaed','#ffd592','#ff796f','#bfb4ff']
 const cards=[4,5,8,7,0,1,3,-1,6,-1,-1,9]
-function sprite(c:Brush,n:number,x:number,y:number,w:number,h=w){
+export function sprite(c:Brush,n:number,x:number,y:number,w:number,h=w){
  const src=art('props')
  if(!src)return
  const size=src.naturalWidth/4
@@ -271,6 +272,14 @@ export class TownScene{
   const stamp=[night,fest,!!art('props'),!!art('views'),!!art('soils')].join()
   if(!this.base||stamp!==this.stamp){this.stamp=stamp;this.base=landscape(night,fest)}
   c.drawImage(this.base,0,0,width,height)
+  for(let i=0;i<6;i++)if(unlocked(s,i)){
+   const x=[56,139,219,505,588,671][i],y=27+Math.cos(t*2+i)*2
+   const hue=['#b4ff8b','#6baaff','#9efaf9','#ff9c83','#ffadb1','#edeaff'][i]
+   line(x,0,x,y,edge,2);dew(c,x,y,29,hue)
+   oval(x,y,13,15,hue,edge,2);rect(x-6,y-17,12,5,1,gold,edge,2)
+   line(x,y+14,x,y+24,gold,4);star(x,y,9,peach,edge,4)
+  }
+  if(victory(s)){dew(c,360,30,35,gold);star(360,30,21,gold,edge);star(360,29,13,peach)}
   const {at,time,ball}=this.effect,age=t-time,throwing=!calm()&&ball&&age>=0&&age<.78&&mode==='ball'
   const pick=this.cursor>=0?this.cursor:this.hover
   const active=mode==='build'||mode==='move'

@@ -1,3 +1,4 @@
+import {voiceGlow,voicePath} from './voiceArt'
 import {orbit} from './relics'
 import {pattern,signs} from './companions'
 import {partnerBadge} from './companyView'
@@ -694,6 +695,7 @@ export class Painter{
   add(s.y+(lift>2?22:0),()=>{
    c.save()
    c.translate(0,-Math.round(quiet?lift*.48:lift))
+   voiceGlow(c,g,quiet?0:t)
    if(lift>9&&!quiet){
     for(let i=-1;i<=1;i+=2)box(c,s.x+13*i,s.y+1,1,Math.min(11,lift*.32),'#ffffcbbf')
    }
@@ -792,8 +794,9 @@ export class Painter{
     if(Math.sin(t*2+i)>0){if(z>=5)fire(c,x,y,'#9affe9',5);spark(c,x,y,z===4?'#b2aeff':'#fff0b6',1)}
    }else box(c,x,y,2,1,i%3?'#fff4b698':'#ffb587dc')
   }
+  const target=voicePath(c,g,quiet?0:t)||goal
   c.restore()
-  if(goal&&!g.stopped)this.pointer(c,goal)
+  if(target&&!g.stopped)this.pointer(c,target)
  }
  pointer(c:C,p:Point){
   const dx=p.x-this.g.s.x,dy=p.y-this.g.s.y,l=Math.hypot(dx,dy)
