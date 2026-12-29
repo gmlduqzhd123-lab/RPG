@@ -106,7 +106,7 @@ function landing(){
  populate(sheet,`<canvas id="kingdom" aria-hidden="true"></canvas>
  <div class="mist"></div>
  ${header()}
- <div class="edition">${icon('star')} 우리말 원정대 4.1</div>
+ <div class="edition">${icon('star')} 우리말 원정대 4.1.1</div>
  <div class="front">
  <div class="royal"><h1 id="gametitle">우리말 <b>원정대</b></h1>
  <div class="legend"><i></i>${icon('spark')}살아 움직이는 나의 마을${icon('spark')}<i></i></div></div>

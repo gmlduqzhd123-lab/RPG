@@ -1,3 +1,4 @@
+import {follow,walkFrame} from './motion'
 import {voiceGlow,voicePath} from './voiceArt'
 import {orbit} from './relics'
 import {pattern,signs} from './companions'
@@ -80,6 +81,9 @@ export class Painter{
  prompt?:{t:Target,key:string}
  lastZone=-1;flourish=false;ground:Can|null=null
  private weather=new Weather()
+ private previousTime=-1
+ private previousScene=''
+
  map=newCanvas(300,200)
  painted=false
  constructor(public g:Expedition){}
@@ -105,9 +109,14 @@ export class Painter{
   if(document.body.classList.contains('panorama'))this.zoom*=.88
   const w=this.w=width/this.zoom,h=this.h=height/this.zoom
   const off=s.phase==='scene'?(height>width?.406:.368):height>width?0.52:0.544
-  this.x=Math.round(clamp(s.x-w*.49,-25,Math.max(-25,W+25-w)))
-  this.y=Math.round(clamp(s.y-h*off,-h*.13,Math.max(-h*.13,H+Math.max(32,h*.21)-h)))
-  if(g.zone>=10){this.x=clamp(this.x,0,Math.max(W-w,0));this.y=clamp(this.y,0,Math.max(H-h,0))}
+  const tx=g.zone>=10?clamp(s.x-w*.49,0,Math.max(W-w,0)):clamp(s.x-w*.49,-25,Math.max(-25,W+25-w))
+  const ty=g.zone>=10?clamp(s.y-h*off,0,Math.max(H-h,0)):clamp(s.y-h*off,-h*.13,Math.max(-h*.13,H+Math.max(32,h*.21)-h))
+  // Follow fractional coordinates so camera rounding cannot shake a stationary on-screen hero.
+  const scene=[g.zone,w,h,off].join(),dt=g.clock-this.previousTime
+  const snap=this.previousScene!==scene||dt<0||dt>.16||Math.hypot(tx-this.x,ty-this.y)>68||calm()
+  const blend=snap?1:follow(18,dt)
+  this.x+=(tx-this.x)*blend;this.y+=(ty-this.y)*blend
+  this.previousScene=scene;this.previousTime=g.clock
   this.cx=s.x-this.x;this.cy=s.y-this.y
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';c.lineJoin=c.lineCap='round'
   c.save();c.scale(this.zoom,this.zoom);c.translate(-this.x,-this.y)
@@ -537,8 +546,8 @@ export class Painter{
   if(z===2&&s.q===4&&s.done.length===3)questMark(c,394,290,t)
   if(s.q===2&&z===1){
    s.done.forEach((k,i)=>{
-    const pos=g.trail[6+i*7]??{x:s.x-(i+1)*19,y:s.y+10}
-    add(pos.y,()=>{shadow(c,pos.x,pos.y,9);actor(c,'sheep',0,pos.x,pos.y,1,g.moving?Math.floor(t*8)%4:0)})
+    const pos=g.behind(28+i*28)
+    add(pos.y,()=>{shadow(c,pos.x,pos.y,9);actor(c,'sheep',0,pos.x,pos.y,1,g.moving&&!quiet?walkFrame(g.stride.phase+i*.27):0)})
    })
   }
   for(const e of g.monsters.filter(alive)){
@@ -669,7 +678,7 @@ export class Painter{
     const r=g.friendship
     const fy=py-(s.pet===2||s.pet===4?9:1)-(quiet?0:Math.abs(Math.sin(t*4))*2)
     if(r||s.q-pets[s.pet].need>=5)spark(c,p.x-10,fy-22+(quiet?0:Math.sin(t*3)*2),'#fff79b',2)
-    actor(c,pets[s.pet].key,0,p.x,fy,1.32+.08*r,quiet?0:Math.floor(t*(g.moving?8:4))%4,p.x>s.x?1:0)
+    actor(c,pets[s.pet].key,0,p.x,fy,1.32+.08*r,quiet?0:g.buddy.moving?g.buddy.frame():s.pet===2?Math.floor(t*4)%4:0,g.buddyLeft?1:0)
     partnerBadge(c,p.x+6,fy-22-r,r,.94)
     if(g.giftTime>0)for(let i=0;i<5;i++){
      const u=i*tau/5+(quiet?0:t*4)
@@ -694,7 +703,7 @@ export class Painter{
   add(s.y,()=>shadow(c,s.x,s.y,17-lift*.21))
   add(s.y+(lift>2?22:0),()=>{
    c.save()
-   c.translate(0,-Math.round(quiet?lift*.48:lift))
+   c.translate(0,quiet?-lift*.48:-lift)
    voiceGlow(c,g,quiet?0:t)
    if(lift>9&&!quiet){
     for(let i=-1;i<=1;i+=2)box(c,s.x+13*i,s.y+1,1,Math.min(11,lift*.32),'#ffffcbbf')
@@ -702,7 +711,7 @@ export class Painter{
    if(s.boost===s.q+1)for(let j=0;j<3;j++)spark(c,s.x+Math.cos(t*2+j*2.09)*20,s.y-5+Math.sin(t*2+j*2.09)*6,cream,1)
    if(g.shield>0){oval(c,s.x,s.y-14,24,26,'#54efd644');oval(c,s.x,s.y-14,24,26,'#a1fff9',true,1.6);spark(c,s.x-18,s.y-30,'#fffbcc',3)}
    if(g.invuln>.7)oval(c,s.x,s.y-11,20,21,'#fff3aa9f',true)
-   const f=g.moving?Math.floor(t*(g.sneaking?6:10))%4:0
+   const f=g.stride.frame(g.sneaking||g.voice.active(5))
    const l=s.phase==='field'&&t-g.attackAt<.18&&s.attackCount?Math.sin((t-g.attackAt)*17)*4:0
    const xx=s.x+Math.cos(g.attackAngle)*l,yy=s.y+Math.sin(g.attackAngle)*l
    if(g.racing){
@@ -717,8 +726,11 @@ export class Painter{
    if(!g.moving&&s.pet>=0&&t%15>13&&g.monsters.length===0)label(c,'함께 가자!',xx,yy-49,cream,9)
    const elapsed=s.attackCount&&g.attackAt>0&&s.phase==='field'?t-g.attackAt:10
    const pose=g.shine>.08?5:g.roll>0?9:elapsed<.07?6:elapsed<.17?7:elapsed<.28?8:g.leap.up?g.leap.age<.28?14:15:g.block>0?13:
-    g.sneaking&&f%2===0?12:g.moving?f:quiet?0:t%4.9<.15?4:t%1.8<.9?11:0
+    g.moving||g.sneaking||g.voice.active(5)?f:quiet?0:t%4.9<.15?4:0
    c.save()
+   if(!quiet&&!g.moving&&!pose){
+    c.translate(xx,yy);c.scale(1,1+Math.sin(t*3.5)*.008);c.translate(-xx,-yy)
+   }
    if(g.roll>0&&!quiet){
     c.translate(xx,yy-17)
     c.rotate((Math.cos(g.rollAngle)<0?-1:1)*tau*(1-g.roll/.26))

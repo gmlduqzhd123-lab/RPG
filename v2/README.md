@@ -1,8 +1,14 @@
-# 우리말 원정대 4.1 · 살아 움직이는 나의 마을
+# 우리말 원정대 4.1.1 · 살아 움직이는 나의 마을
 
 [우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [4.0판 열기](https://urimal-expedition.vercel.app/v40/) · [3.9판 열기](https://urimal-expedition.vercel.app/v39/) · [3.8판 열기](https://urimal-expedition.vercel.app/v38/) · [3.7판 열기](https://urimal-expedition.vercel.app/v37/) · [3.6판 열기](https://urimal-expedition.vercel.app/v36/) · [3.5판 열기](https://urimal-expedition.vercel.app/v35/) · [3.4판 열기](https://urimal-expedition.vercel.app/v34/) · [3.3판 열기](https://urimal-expedition.vercel.app/v33/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
 
 여섯 마당에서 모두 30곳을 탐험합니다. 임무 60개와 물건 120종, 동물 친구 여덟 마리가 있습니다.
+
+## 4.1.1에서 달라진 걸음걸이
+
+- 세 직업 모두 모험과 마을, 정원, 숨은 길에서 걷는 속도를 1.5배로 높였습니다. 적의 공격과 임무 제한 시간, 뛰어오르는 높이와 시간은 그대로입니다.
+- 실제 이동 거리에 맞춰 발을 딛습니다. 벽 앞에서는 걸음을 멈추고, 마을에서도 두 방향 글쇠를 함께 눌러 비스듬히 걸을 수 있습니다. 손잡이를 조금만 밀면 천천히 걷습니다.
+- 4.1판의 모험과 마을 기록을 그대로 이어 씁니다. 4.0판과 그보다 이전 판의 원본 기록은 그대로 남습니다.
 
 ## 4.1에서 살아 움직이는 나의 마을
 

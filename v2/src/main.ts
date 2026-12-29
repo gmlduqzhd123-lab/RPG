@@ -37,8 +37,9 @@ async function launch(){
   const r=$('joy').getBoundingClientRect()
   const dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2
   const d=Math.hypot(dx,dy),stretch=Math.max(1,d/(r.width*.32))
-  x=d>6?dx/stretch:0;y=d>6?dy/stretch:0
-  $('thumb').style.transform='translate('+x+'px,'+y+'px)'
+  const amount=d<=6?0:Math.min(1,.25+.75*(d-6)/Math.max(1,r.width*.30-6))
+  x=amount*dx/Math.max(1,d);y=amount*dy/Math.max(1,d)
+  $('thumb').style.transform='translate('+dx/stretch+'px,'+dy/stretch+'px)'
  }
  document.addEventListener('pointerdown',e=>{
   tabbed=false
@@ -214,7 +215,8 @@ async function launch(){
    const dx=x||(settings.classic?down('KeyD')-down('KeyA'):0)+down('ArrowRight')-down('ArrowLeft')
    const dy=y||(settings.classic?down('KeyS')-down('KeyW'):0)+down('ArrowDown')-down('ArrowUp')
    ui.g.held=attacking!==-1||keys.has(settings.classic?'Space':'KeyA')
-   ui.g.tick(clamp(delta/1000,0,.045),dx,dy)
+   const seconds=clamp(delta/1000,0,.1),steps=Math.max(1,Math.ceil(seconds*30))
+   for(let n=0;n<steps&&ui.view==='field';n++)ui.g.tick(seconds/steps,dx,dy)
    if(!ui.g.stopped&&time>=ui.refreshAt){
     ui.drawHUD()
     ui.refreshAt=time+90

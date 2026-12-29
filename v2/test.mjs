@@ -1,8 +1,8 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
-const js=(await build({stdin:{contents:"export * as Life from './src/life';export * from './src/voice';export * from './src/town';export * from './src/hollow';export * from './src/companions';export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
-const {Life,sap,favor,shortcuts,voices,spells,treeLevel,fruit,finishBeat,localWord,beacon,unlocked,challenge,townOf,supplies,plans,improve,buildAt,removeAt,relocate,gather,refill,guests,celebrate,hoop,finds,toss,trailStep,nextTrail,freshCamp,checkHunt,enterDen,walkDen,availableDen,hasPrize,pinPrize,dens,befriend,accompany,hearts,rank,played,Picnic,pattern,rememberOutfit,recall,setTie,acquire,hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const js=(await build({stdin:{contents:"export * as Movement from './src/motion';export * as Life from './src/life';export * from './src/voice';export * from './src/town';export * from './src/hollow';export * from './src/companions';export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
+const {Movement,Life,sap,favor,shortcuts,voices,spells,treeLevel,fruit,finishBeat,localWord,beacon,unlocked,challenge,townOf,supplies,plans,improve,buildAt,removeAt,relocate,gather,refill,guests,celebrate,hoop,finds,toss,trailStep,nextTrail,freshCamp,checkHunt,enterDen,walkDen,availableDen,hasPrize,pinPrize,dens,befriend,accompany,hearts,rank,played,Picnic,pattern,rememberOutfit,recall,setTie,acquire,hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
 // The original source of each archived release stays independent of the new art.
 for(const name of ['cover','heroes','props','views','pets','foes','soils']){
@@ -947,6 +947,44 @@ console.log('All eight companions, play rules, outfits, knots, damaged records a
  assert.deepEqual(fixed.town.collected,[1,0,3]);assert.deepEqual(fixed.inventory,a.inventory)
  console.log('Village materials, 16 structures, upgrades, swap, gathering, play, celebration, saves and corruption checked')
 }
+// Pace is a physical speed multiplier, never a change to combat clocks or save data.
+{
+ const before=createSave(0)
+ assert.equal(Movement.pace,1.5)
+ for(const hz of [20,24,30,60,90,120,144])for(const job of [0,1,2]){
+  const s=createSave(job),g=new Expedition(s,()=>{}),dt=1/hz
+  const start=s.x
+  for(let i=0;i<hz/2;i++)g.tick(dt,1,0)
+  const a=s.x
+  for(let i=0;i<hz/2;i++)g.tick(dt,1,0)
+  assert(Math.abs((s.x-a)*2-148.5)<.001)
+  assert(Math.abs(s.x-start-146.54)<.01)
+  const end=s.x;g.tick(dt);assert.equal(s.x,end);assert(!g.moving);assert.equal(g.stride.frame(),0)
+  assert.equal(g.a.speed,99)
+  Object.assign(s,{x:38,y:320});g.initZone()
+  for(let i=0;i<hz;i++)g.tick(dt,-1,0)
+  assert.equal(s.x,38);assert(!g.moving);assert.equal(g.stride.frame(),0)
+  Object.assign(s,{x:450,y:356});g.initZone()
+  const left=s.x,top=s.y
+  for(let i=0;i<hz/2;i++)g.tick(dt,1,-1)
+  assert(Math.abs(s.x-left-(top-s.y))<.01)
+  assert(Math.abs(Math.hypot(s.x-left,s.y-top)-72.29)<.05)
+  g.stopped=true;const saved=structuredClone(s);g.tick(.1,1,0);assert.deepEqual(s,saved)
+  g.stopped=false;g.tick(dt);assert(!g.moving)
+  Object.assign(s,{x:450,y:356});g.initZone()
+  g.guide();for(let i=0;i<hz&&g.following;i++)g.tick(dt)
+  assert(!g.following);assert.equal(g.adjacent()?.n,0)
+  for(let i=0;i<hz;i++)g.tick(dt)
+  assert(dist(s,g.partner)<26)
+ }
+ assert.deepEqual(before,createSave(0))
+ const seq=Array.from({length:16},(_,i)=>Movement.walkFrame(i/16))
+ assert.equal(new Set(seq).size,16)
+ assert.equal(Movement.facing(1,.99,3),3)
+ assert.equal(Movement.facing(1,1.01,3),3)
+ assert.equal(Movement.facing(1,-4,3),2)
+ console.log('Pace, diagonal movement, blocked feet, stopping, pause, guidance and companion checked at seven refresh rates')
+}
 // A visit is isolated per adventurer. All entrances stay reachable on a fully built board.
 {
  const s=createSave(0),v=Life.life(s)
@@ -992,6 +1030,15 @@ console.log('All eight companions, play rules, outfits, knots, damaged records a
   for(let i=0;i<15;i++){const p=Life.spot(i);assert(!Life.open(walls,p.x,p.y))}
   for(let i=0;i<19;i++){
    const a=Life.door(i),route=Life.pathTo(walls,Life.spawn,a)
+   const clear=(x,y)=>Life.open(walls,x,y)
+   for(const start of [Life.spawn,Life.door((i+10)%19)]){
+    const p={...start},way=Movement.straighten(start,Life.pathTo(walls,start,a),clear)
+    for(let j=0;j<160&&way.length;j++){
+     assert(Movement.advance(p,way,365*Movement.pace/(j%2?30:60),clear))
+     assert(clear(p.x,p.y))
+    }
+    assert(dist(p,a)<.01)
+   }
    assert.deepEqual(route.at(-1),a);assert(route.every(k=>Life.open(walls,k.x,k.y)))
    assert.deepEqual(Life.pathTo(walls,a,Life.door((i+1)%19)).at(-1),Life.door((i+1)%19))
   }

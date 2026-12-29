@@ -1,3 +1,4 @@
+import {follow,pace,Stride,walkFrame} from './motion'
 import {ink,art,swatch,sheet,hq,tau,vistaDraw,type Brush} from './ink'
 import {character} from './actors'
 import {sprite,object,lantern,pinwheel,dew} from './townArt'
@@ -129,15 +130,20 @@ export function pen(c:Brush,x:number,y:number,t:number,moved:boolean){
 }
 export function neighbor(i:number,t:number){
  const y=[312,425,536,189,312,425,536,189][i]
- const a=t*.43+i*3.4
- return {x:440+(i<4?-1:1)*(180+121*Math.cos(a)),y:y+4*Math.sin(a*2),dir:(i<4?-1:1)*Math.sin(a)<0?1:3}
+ const a=t*.43*pace+i*3.4,sign=i<4?-1:1
+ const offset=sign*121*Math.cos(a),speed=-sign*Math.sin(a)
+ const phase=speed>0?offset/64:(242-offset)/64
+ return {x:440+sign*180+offset,y:y+4*Math.sin(a*2),dir:speed<0?1:3,frame:Math.abs(speed)<.12?0:walkFrame(phase)}
 }
-export type WalkState={focus:number,goal:number,moving:boolean,time:number,zoom:boolean,dx:number,dy:number,fx:number}
+export type WalkState={stride:Stride,focus:number,goal:number,moving:boolean,time:number,zoom:boolean,dx:number,dy:number,fx:number}
 export class VillageArt{
  base?:HTMLCanvasElement
  tag=''
  constructor(private c:Brush,private s:Adventure){}
- draw(w:WalkState){
+ private pet?:Point
+ private following=new Stride()
+ private left=false
+ draw(w:WalkState,dt:number){
   const {s,c}=this,v=life(s),t=w.time,n=grade(s),night=v.clock===3,b=townOf(s)
   const tag=[n,v.clock,!!art('views'),!!art('props'),!!art('soils'),...b.plots].join()
   if(this.tag!==tag){this.base=scenery(s);this.tag=tag}
@@ -225,12 +231,18 @@ export class VillageArt{
   }
   for(const i of settled(s)){
    const p=neighbor(i,t)
-   actor(c,'npc',people[i].id,p.x,p.y,75,Math.floor(t*4)%4,p.dir)
+   actor(c,'npc',people[i].id,p.x,p.y,75,t?p.frame:0,p.dir)
    if(Math.hypot(p.x-v.x,p.y-v.y)>70)caption(c,p.x,p.y-65,people[i].name,'#d8fff0',15)
   }
-  const d=v.dir===1?39:-39,x=Math.max(49,v.x+d),y=v.y-5+Math.sin(t*5)*3
-  actor(c,friend(s),0,x,y,69,Math.floor(t*5)%4,d>0?1:0)
-  drawHero(c,s,v.x,v.y,89,t,w.moving?Math.floor(t*9)%4:0,v.dir)
+  const x=Math.min(836,Math.max(49,v.x+(v.dir===1?38:-38))),y=v.y-5
+  const pet=this.pet??={x,y}
+  const lerp=follow(11,dt),dx=(x-pet.x)*lerp,dy=(y-pet.y)*lerp
+  pet.x+=dx;pet.y+=dy
+  if(Math.abs(dx)>dt*9)this.left=dx<0
+  const d=Math.hypot(dx,dy)
+  this.following.record(d>dt*6?d:0,dt,54)
+  actor(c,friend(s),0,pet.x,pet.y+Math.sin(t*5)*1.4,69,t?this.following.frame():0,this.left?1:0)
+  drawHero(c,s,v.x,v.y,89,t,w.stride.frame(),v.dir)
   if(w.focus>=0&&w.focus<15){
    const p=spot(w.focus),id=atPlot(s,w.focus)
    if(id>=0)caption(c,p.x,p.y-95,plans[id].name,cream,18)

@@ -1,3 +1,4 @@
+import {facing,follow,pace,Stride} from './motion'
 import {ink,hq,vistaDraw,swatch} from './ink'
 import {prop} from './village'
 import {Adventure} from './game'
@@ -24,6 +25,9 @@ export function gardenView(s:Adventure,page:number){
 }
 export class Yard{
  private travelling=false
+ private stride=new Stride()
+ private friend={x:142,y:128}
+ private hop=0
  x=160;y=129;tx=160;ty=129;id=0;walk=false;time=0;side=0;last=0;target=-1
  field:HTMLCanvasElement
  constructor(public s:Adventure,public page:number,public found:(no:number)=>void,public inspect:(no:number)=>void){
@@ -115,10 +119,12 @@ export class Yard{
    if(!calm())this.time+=dt
    const f=this.time
    if(this.walk){
-    const dx=this.tx-this.x,dy=this.ty-this.y,dist=Math.hypot(dx,dy),move=dt*[137,75,103,48][a.seed]
-    this.side=dx<0?1:0
+    const dx=this.tx-this.x,dy=this.ty-this.y,dist=Math.hypot(dx,dy),move=this.stride.budget(dt,pace*[137,75,103,48][a.seed])
+    this.side=facing(dx,dy,this.side)
+    this.stride.record(Math.min(move,dist),dt,40)
+    if(a.seed===2)this.hop+=Math.min(dist,move)/53
     if(dist<=move||calm()){
-     this.x=this.tx;this.y=this.ty;this.walk=false
+     this.x=this.tx;this.y=this.ty;this.walk=false;this.stride.stop();this.hop=0
      if(this.travelling)this.found(stroll[a.seed][0])
      if(this.target>=0){this.id=flowers[this.target];this.caption(this.id)}
     }else{this.x+=dx*move/dist;this.y+=dy*move/dist}
@@ -131,10 +137,14 @@ export class Yard{
     d(x-2,y,j,3,petals[i]);d(x+2,y,j,3,petals[i]);r(x,y-2,1,6,'#534166')
    }
    for(let i=0;i<16;i++)star((23*i+f*3)%320,65+Math.sin(f*1.65+i)*9,.5,'#fff08e')
-   const x=Math.round(this.x),y=Math.round(this.y),lift=this.walk&&a.seed===2?Math.floor(11*Math.abs(Math.sin(f*9))):0
+   const x=this.x,y=this.y,lift=this.walk&&a.seed===2?11*Math.abs(Math.sin(this.hop*Math.PI))*Math.min(1,Math.hypot(this.tx-x,this.ty-y)/15):0
    d(x,y,11,3,'#213c4566')
-   if(s.pet>=0)c.drawImage(character(pets[s.pet].key,0,Math.floor(f*3)%4),x+(this.side?6:-31),y-23,24,24)
-   c.drawImage(character('hero',s.job,this.walk?Math.floor(f*10)%4:0,this.side,[...s.gear,a.outfit]),x-20,y-40-lift,40,40)
+   if(s.pet>=0){
+    const pet=this.friend,k=calm()?1:follow(13,dt)
+    pet.x+=(x+(this.side===1?18:-18)-pet.x)*k;pet.y+=(y-pet.y)*k
+    c.drawImage(character(pets[s.pet].key,0,this.walk?this.stride.frame():0,this.side===1?1:0),pet.x-12,pet.y-23,24,24)
+   }
+   c.drawImage(character('hero',s.job,lift>4?this.hop%1<.5?14:15:this.stride.frame(this.walk&&a.seed===3),this.side,[...s.gear,a.outfit]),x-20,y-40-lift,40,40)
    if(this.id)star(places[this.target][0],places[this.target][1]-29+Math.floor(Math.sin(f*3)),2)
    requestAnimationFrame(draw)
   }

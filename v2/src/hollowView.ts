@@ -1,3 +1,4 @@
+import {pace} from './motion'
 import type {Adventure} from './game'
 import {Camp,dens,hasPrize,availableDen,starCount,prizeCount,walkDen,trailStep,nextTrail} from './hollow'
 import {chapters} from './bloom'
@@ -111,7 +112,7 @@ export class TrailWalk{
    if(dens[i].floor[n]==='C'&&this.c.stars!==7){this.status('반짝이는 별 셋을 먼저 찾아요.');return}
    this.approach(n)
   }
-  loop(this.el,t=>this.paint(this.c,t,this.aid,this.motion),32)
+  loop(this.el,t=>this.paint(this.c,t,this.aid,this.motion),14)
  }
  private status(text:string,k=-1){
   const c=this.c,den=dens[this.i],no=starCount(c.stars)
@@ -160,7 +161,7 @@ export class TrailWalk{
    this.finish(a.gold)
    return
   }
-  const span=this.quiet?0:Math.min(415,100+a.path.length*68)
+  const span=this.quiet?0:Math.min(415,100+a.path.length*68)/pace
   this.motion={from,path:a.path,kind:a.kind,d,take:a.take,began:performance.now(),span:span||1}
   const msg=a.take>=0?r.lines[a.take]:a.light?'등불이 켜져 다리가 이어졌어요!':
    this.c.stars===7?'별 셋을 모았어요. 보물함까지 가요!':
@@ -172,7 +173,7 @@ export class TrailWalk{
   else playFX(a.kind==='pool'?'splash':a.kind==='hop'?'jump':'soft')
   this.status(msg,a.take)
   if(this.target>=0&&!a.path.includes(this.target)&&a.take<0&&!a.light){
-   this.wait=window.setTimeout(()=>this.approach(this.target),span+70)
+   this.wait=window.setTimeout(()=>this.approach(this.target),span+70/pace)
   }
  }
 }

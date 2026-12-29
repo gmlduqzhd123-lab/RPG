@@ -1,3 +1,4 @@
+import {advance,facing,pace,slide,straighten,Stride} from './motion'
 import {populate} from './arrows'
 import {type Adventure,acquire,attributes,buy} from './game'
 import {playFX} from './storage'
@@ -11,7 +12,6 @@ import {place,open,blocks,pathTo,people,landW,landH,spot,door,seasons,grade,vill
 import {VillageArt,neighbor} from './villageArt'
 import {indoor} from './inside'
 const codes=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight']
-const dx=[0,-1,0,1],dy=[-1,0,1,0]
 const markup=`<section role="dialog" aria-label="나의 마을" class="window hamlet">
  <div class="hamTop"></div><div class="content hamContent">
   <div class="hamWorld"><div class="hamMap">
@@ -31,13 +31,13 @@ export class Village{
  private placeId=-1
  private item=0
  private slide=false
- private step=-1
+ stride=new Stride()
+ private tap=-1
  private held=new Set<number>()
  private path:Point[]=[]
  private nextSave=0
  private noteTime=0
  private last=-1
- private delay=0
  private rank
  focus=-1
  goal=-1
@@ -66,7 +66,8 @@ export class Village{
    this.hold(Number(b.dataset.walk))
   }
   this.panel.onlostpointercapture=()=>{this.held.clear()}
-  this.panel.onpointerup=this.panel.onpointercancel=()=>{this.held.clear()}
+  this.panel.onpointerup=()=>{this.held.clear()}
+  this.panel.onpointercancel=()=>this.pause()
   this.panel.onclick=e=>{
    const b=(e.target as HTMLElement).closest<HTMLElement>('[data-walk]')
    if(b&&e.detail===0){this.hold(Number(b.dataset.walk));this.held.clear()}
@@ -75,7 +76,7 @@ export class Village{
   const draw=(ms:number)=>{
    if(!this.land.isConnected)return
    if(document.hidden){this.last=-1;this.pause()}
-   else if(this.last<0||ms-this.last>=(this.moving?15:32)){
+   else if(this.last<0||ms-this.last>=(this.moving||this.tap>=0||this.held.size||this.path.length?0:30)){
     const dt=this.last<0?0:Math.min(.08,(ms-this.last)/1000);this.last=ms
     this.update(dt)
    }
@@ -116,7 +117,7 @@ export class Village{
   this.noteTime=0
  }
  pause(){
-  this.held.clear();this.delay=0;this.path=[];this.goal=-1;this.moving=false
+  this.held.clear();this.tap=-1;this.stride.stop();this.path=[];this.goal=-1;this.moving=false
  }
  back(){
   if(this.page==='walk')return false
@@ -146,7 +147,7 @@ export class Village{
   if(this.page!=='walk')return
   this.focusMap();this.path=[];this.goal=-1
   this.held.add(d)
-  this.step=d;this.delay=.088
+  this.tap=d
   this.noteTime=0
  }
  private near(){
@@ -175,7 +176,7 @@ export class Village{
  }
  private start(n:number,p:Point){
   this.open('walk')
-  this.goal=n;this.path=pathTo(this.fields,this.v,p)
+  this.goal=n;this.path=straighten(this.v,pathTo(this.fields,this.v,p),(x,y)=>open(this.fields,x,y))
   this.noteTime=0;this.near()
  }
  go(n:number){
@@ -210,7 +211,7 @@ export class Village{
   else this.open('home',n)
  }
  private open(page:Page,i=-1){
-  this.pause();this.delay=0;this.placeId=i;this.page=page;this.slide=false;this.fx=0
+  this.pause();this.placeId=i;this.page=page;this.slide=false;this.fx=0
   this.render()
   if(page!=='walk')this.flash(page==='home'?nameAt(this.s,i)+' · 무엇을 할까요?':page==='ask'?'우리 마을의 이웃':page==='mail'?'모험을 마치면 새 편지가 와요.':page==='furnish'?'가구를 고른 뒤 그림 속 자리를 눌러도 돼요.':'작은 발걸음이 모여 마을을 키워요.')
  }
@@ -219,30 +220,32 @@ export class Village{
   if(!quiet)this.time+=dt
   this.fx=Math.max(0,this.fx-dt/1.48);this.noteTime-=dt
   if(this.page==='walk'){
-   this.moving=false
-   if(this.held.size||this.delay>0){
-    const d=this.held.size?[...this.held].at(-1)!:this.step
-    v.dir=[2,1,0,3][d]
-    const x=Math.min(829,Math.max(51,v.x+dx[d]*dt*236)),y=Math.min(620,Math.max(176,v.y+dy[d]*dt*236))
-    if(open(this.fields,x,y)){v.x=x;v.y=y;this.moving=true}
-    this.delay-=dt
+   const x=v.x,y=v.y,free=(x:number,y:number)=>open(this.fields,x,y)
+   if(this.held.size||this.tap>=0){
+    // A press shorter than a refresh still gets a single small step.
+    const held=(d:number)=>Number(this.held.size?this.held.has(d):this.tap===d)
+    const dx=held(3)-held(1),dy=held(2)-held(0)
+    const span=this.held.size?dt:1/60
+    const amount=this.stride.budget(span,236*pace)/Math.max(1,Math.hypot(dx,dy))
+    slide(v,dx*amount,dy*amount,free)
+    v.dir=facing(dx,dy,v.dir)
+    this.tap=-1
    }else if(this.path.length){
-    let r=dt*365
-    while(r>0&&this.path.length){
-     const m=this.path[0],d=dist(m,v),h=m.x-v.x,k=m.y-v.y
-     v.dir=Math.abs(h)>Math.abs(k)?h<0?1:3:k>0?0:2
-     if(d<=r){v.x=m.x;v.y=m.y;r-=d;this.path.shift()}
-     else{v.x+=h*r/d;v.y+=k*r/d;r=0}
-     this.moving=true
+    const amount=this.stride.budget(dt,365*pace)
+    if(!advance(v,this.path,amount,free)){
+     this.pause();this.flash('다른 쪽에서 다가가 보세요.')
     }
    }
+   this.stride.record(Math.hypot(v.x-x,v.y-y),dt,89)
+   this.moving=this.stride.moving
+   if(this.moving)v.dir=facing(v.x-x,v.y-y,v.dir)
    if(this.moving)this.nextSave=.35
    if(!this.moving&&this.nextSave>0&&(this.nextSave-=dt)<=0)this.save()
    if(!this.moving&&this.goal>=0)this.enter(this.goal)
    else this.near()
   }
   if(this.page==='home'||this.page==='furnish')indoor(this.c,s,this.placeId,this.time,this.fx,this.page==='furnish',this.slide)
-  else this.art.draw(this)
+  else this.art.draw(this,dt)
  }
 
  private confirm(text:string,sound='plant',prefer=''){

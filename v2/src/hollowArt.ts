@@ -1,3 +1,4 @@
+import {walkFrame} from './motion'
 import {Brush,hq,ink,sheet,tau,vistaDraw} from './ink'
 import {character} from './actors'
 import {Camp,dens,winds,trailStep} from './hollow'
@@ -182,7 +183,7 @@ export function trailArt(el:HTMLCanvasElement,s:Adventure,i:number){
      x=px(b);y=py(b);scale=.1+.9*Math.abs(f*2-1)
     }else{
      x=px(start)*(1-f)+px(end)*f;y=py(start)*(1-f)+py(end)*f
-     jump=Math.sin(u*Math.PI)*(m.kind==='hop'?32:m.kind==='ice'?0:9)
+     jump=Math.sin(u*Math.PI)*(m.kind==='hop'?32:m.kind==='wind'?7:0)
     }
    }
    if(m.take>=0&&u>.47)for(let j=0;j<9;j++){
@@ -196,7 +197,7 @@ export function trailArt(el:HTMLCanvasElement,s:Adventure,i:number){
    const pet=character(pets[s.pet].key,0,Math.floor(t*4)%4,0)
    c.drawImage(pet,x-49,y-26+Math.sin(t*3)*2,47,47)
   }
-  const face=character('hero',s.job,jump>15?14:u<1?1+Math.floor(u*3):0,dir,[...s.gear,s.garden?.outfit||0])
+  const face=character('hero',s.job,jump>10?u<.5?14:15:m&&u<1&&m.kind!=='ice'?walkFrame(u*m.path.length*.8):0,dir,[...s.gear,s.garden?.outfit||0])
   const width=83*scale
   c.drawImage(face,x-width/2,y+13-width-jump,width,width)
   c.save();c.translate(x,y-58-jump+Math.sin(t*4)*1.4);path('M-8 -5 H8 L0 4Z','#fff59b','#633a24',1.6);c.restore()

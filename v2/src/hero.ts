@@ -5,9 +5,13 @@ const outline='#412843',gold='#ffcc53',rim='#975229',light='#fffad4'
 export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],npc=-1){
  const {path,oval,line,star,flower,wash}=ink(c)
  const local=npc>=0,back=dir===2,side=dir%2!==0
- const step=f===1?1:f===3?-1:0,high=f===14,fall=f===15,shield=f===13,joy=f===10,roll=f===9
+ // Poses 16–31 are a distance-sampled gait. The next cycle keeps the shoulders low.
+ const walking=f>=16&&f<48,low=walking&&f>=32
+ const theta=(f%16)*Math.PI/8,swing=walking?Math.cos(theta):0
+ const step=walking?Math.sin(theta):f===1?1:f===3?-1:0,high=f===14,fall=f===15,shield=f===13,joy=f===10,roll=f===9
  const attack=f>=6&&f<=8,lift=high||joy||f===6
- const dy=roll?4:f===12?3:f===5||f===6?2:f===11?1:f===2?.48:step||high||joy?-1:0
+ const bob=walking?(low?.42:.82)*Math.cos(theta*2):0
+ const dy=walking?bob+(low?2.1:-.16):roll?4:f===12?3:f===5||f===6?2:f===11?1:f===2?.48:step||high||joy?-1:0
  const jewel=(slot:number,def:string)=>!local&&gear[slot]>=0?gems[gear[slot]%7]:def
  const coat=local?['#6e93ba','#2da387','#e68944','#cc5366','#7666af','#9db743','#e48198','#4984b8'][npc%8]:['#3872aa','#8051ad','#70b98b'][j]
  const sign=local?0:gear[7]||0
@@ -23,14 +27,18 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
  if(local){c.translate(24,47);c.scale(.79,.79);c.translate(-24,-47)}
  // Feet and the trailing edge of the cloak have separate hinges.
  for(const i of [-1,1]){
-  const x=24+(side?1.6:4)*i+step*i*2.35+(high||fall?i*2:0)
-  const y=46-(roll?3:high&&i===-1||fall&&i===1?4:Math.max(0,step*i*2.6))
+  const forward=step*i
+  const x=24+(side?1.6:4)*i+(walking?side?forward*(low?3.8:5.8):step*.68:forward*2.35)+(high||fall?i*2:0)
+  const raised=Math.max(0,swing*i)
+  const y=walking?45.9-(low?1.8:3.05)*raised-(side?0:1.15*(1-forward*(back?-1:1))):
+   46-(roll?3:high&&i===-1||fall&&i===1?4:Math.max(0,forward*2.6))
   line(24+i*3,37+dy,x,y-2,outline,5)
   oval(x+(side?1:i*.5),y-1.4,3.25,1.95,'#854932',outline,.9)
   line(x-1.75,y-3.5,x+1.9,y-3.5,jewel(3,gold),1.3)
  }
  c.translate(24,32+dy)
- c.rotate((side?step*.085:step*.043)+(f===5?-.19:f===7?.21:f===8?.11:roll?.32:f===6?-.12:0))
+ const tilt=walking?side?(low?.083:.038)+step*.021:step*.035:step*(side?.085:.043)
+ c.rotate(tilt+(f===5?-.19:f===7?.21:f===8?.11:roll?.32:f===6?-.12:0))
  c.translate(-24,-32)
  if(braid){
   // Each group of three knots gives the cloak a different silhouette.
@@ -45,7 +53,7 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
   c.restore()
  }
  const mantle=()=>{
-  c.save();c.translate(side?-3:0,-1)
+  c.save();c.translate(side?-3:0,-1);if(walking){c.translate(24,30);c.rotate((side?.12:0)+swing*.048);c.translate(-24,-30)}
   path('M17 30 Q14 36 9 41 Q21 46 35 41 L31 29Z',wash(30,44,shade,cape),outline,.85)
   path('M11 40 Q20 44 34 40','',braid||gold,braid?1.7:.72);c.restore()
  }
@@ -59,8 +67,8 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
  if(back)mantle()
  function hand(s:number){
   const armed=s===1&&!local
-  const x=24+s*(f===7?13:lift||fall?12:9.5)+step*s*1.4
-  const y=joy?26:local?37+step*s:armed?f===6?28:f===7?32:f===8?39:lift?30:36:high?31:shield?33:37+step
+  const x=24+s*(f===7?13:lift||fall?12:9.5)+(walking?side?-step*s*2.5:swing*.7:step*s*1.4)
+  const y=walking?36.3+(side?-.95*step*s:1.9*step*s*(back?-1:1))-.45*Math.abs(step):joy?26:local?37+step*s:armed?f===6?28:f===7?32:f===8?39:lift?30:36:high?31:shield?33:37+step
   line(24+s*6,31,x,y,outline,5.9);line(24+s*6,31,x,y,coat,4.4)
   if(armed){
    c.save();c.translate(x,y);c.rotate(f===6?-.38:f===7?1.12:f===8?1.98:joy?.52:step*.08+.28)
@@ -91,6 +99,7 @@ export function drawPlayer(c:Brush,j:number,f:number,dir:number,gear:number[],np
  hand(-1)
  // Head turns independently of the shoulders.
  c.save();c.translate(side?1.25:0,0)
+ if(walking){c.translate(24,28-bob*.35);c.rotate(-tilt*.62);c.translate(-24,-28)}
  if(local&&npc%4===0)for(const s of [-1,1])oval(24+s*11.5,24,4.2,8,hair,outline,.7,-s*.22)
  if(local&&npc%3)oval(24,9,6.4,5.1,hair,outline,1)
  oval(24,19.4,13.6,12.7,wash(6,31,hair,shade),outline,1.1)

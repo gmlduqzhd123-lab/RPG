@@ -1,3 +1,4 @@
+import {straighten} from './motion'
 import {slopes} from './winter'
 import {stalls} from './folk'
 import {deep,deepSites} from './deep'
@@ -323,7 +324,7 @@ export function route(zone:number,from:Point,to:Point,q:number){
  const res:Point[]=[]
  for(let i=end;i!==start&&i>=0;i=came[i])res.push(point(i))
  if(best<12&&walkable(zone,to.x,to.y,q))res.unshift({x:to.x,y:to.y})
- return res.reverse()
+ return straighten(from,res.reverse(),(x,y)=>walkable(zone,x,y,q))
 }
 export const places=['마을 광장','들꽃 목장','나무다리','풍차 길','수정 제단']
 export const entry=(z:number,left=true)=>z===0&&left?{...home}:z===5&&left?{x:222,y:325}:z===25&&left?{x:204,y:324}:z===20&&left?{x:205,y:324}:z===15&&left?{x:213,y:339}:z===10&&left?{x:213,y:318}:{x:left?100:860,y:320}

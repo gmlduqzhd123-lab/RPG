@@ -1,3 +1,4 @@
+import {advance,facing,follow,pace,slide,Stride} from './motion'
 import {checkLife,type Life} from './life'
 import {type Voices,VoiceField,spells,wordResult,checkVoices,localWord,preferred,laurel,treeLevel,hint,beacon} from './voice'
 import {Town,checkTown} from './town'
@@ -212,6 +213,9 @@ export class Expedition {
  shine=0
  petTimer=0
  moving=false
+ stride=new Stride()
+ buddy=new Stride()
+ buddyLeft=false
  direction=0
  attackAt=0
  attackAngle=0
@@ -447,6 +451,7 @@ export class Expedition {
    }
   }
   this.partner={x:s.x-19,y:s.y+7};this.invuln=1.2;this.trail=[]
+  this.stride.stop();this.buddy.stop();this.moving=false;this.buddyLeft=false;this.footDistance=0
  }
  travel(z:number,fast=false){
   const s=this.s
@@ -960,6 +965,7 @@ export class Expedition {
  }
  navigate(dt:number,vx:number,vy:number){
   const s=this.s
+  this.moving=false
   if(this.roll>0){
    const time=Math.min(this.roll,dt)
    this.roll=Math.max(0,this.roll-dt)
@@ -974,8 +980,9 @@ export class Expedition {
    this.moving=!!t&&dist(s,t)>15
    if(t&&this.moving){
     const a=Math.atan2(t.y-s.y,t.x-s.x)
-    this.move(s,Math.cos(a)*36*dt,Math.sin(a)*36*dt)
-    this.direction=Math.cos(a)>0?3:1
+    const step=Math.min(dist(s,t)-15,36*pace*dt)
+    this.move(s,Math.cos(a)*step,Math.sin(a)*step)
+    this.direction=facing(Math.cos(a),Math.sin(a),this.direction)
    }
    if(!this.approach&&t){this.moving=false;this.interact(t)}
    return
@@ -1007,28 +1014,35 @@ export class Expedition {
     if(!this.walk.length){this.cancel();return}
    }
   }
-  while(this.walk.length&&dist(this.walk[0],s)<3)this.walk.shift()
   const next=this.walk[0]
-  if(next){vx=next.x-s.x;vy=next.y-s.y}
-  let len=Math.hypot(vx,vy)
-  this.moving=len>.05
-  if(!this.moving)return
-  const speed=Math.min(next?len:1e3,dt*this.a.speed*(this.voice.active(2)?1.65:this.voice.active(5)?.63:this.leap.up?1.15:this.sneaking?.51:this.racing?1.26+.09*s.done.length:this.surgeTime>0?1.53:1))
+  const len=Math.hypot(vx,vy)
+  if(!next&&len<.05)return
+  const factor=this.voice.active(2)?1.65:this.voice.active(5)?.63:this.leap.up?1.15:this.sneaking?.51:this.racing?1.26+.09*s.done.length:this.surgeTime>0?1.53:1
+  const speed=this.stride.budget(dt,this.a.speed*pace*factor)
   const before={x:s.x,y:s.y}
-  this.strideAngle=Math.atan2(vy,vx)
-  this.direction=Math.abs(vx)>Math.abs(vy)?vx<0?1:3:vy<0?2:0
-  this.move(s,vx/len*speed,vy/len*speed)
-  if(!this.leap.up){
+  const air=this.leap.high>4||this.voice.active(5)
+  const free=(x:number,y:number)=>walkable(this.zone,x,y,s.q,air)
+  if(next){
+   if(!advance(s,this.walk,speed,free)){
+    this.cancel();this.msg('조금 옆으로 움직인 뒤 다시 길을 찾아요.')
+   }
+  }else{
+   const magnitude=speed/Math.max(1,len)
+   slide(s,vx*magnitude,vy*magnitude,free)
+  }
+  const dx=s.x-before.x,dy=s.y-before.y
+  this.moving=Math.hypot(dx,dy)>.0001
+  if(this.moving){
+   this.strideAngle=Math.atan2(dy,dx)
+   this.direction=facing(dx,dy,this.direction)
+  }else if(!next)this.direction=facing(vx,vy,this.direction)
+  if(this.moving&&!this.leap.up){
    this.footDistance+=dist(s,before)
    if(this.footDistance>=26){
     this.footDistance%=26
     this.sound(this.sneaking?'soft':'foot'+Math.floor(this.zone/5))
    }
   }
-  if(next&&dist(s,before)<.01){
-   this.cancel();this.msg('조금 옆으로 움직인 뒤 다시 길을 찾아요.')
-  }
-  if(!this.trail.length||dist(this.trail[0],s)>4){this.trail.unshift(before);if(this.trail.length>42)this.trail.pop()}
   if(this.sneaking&&!this.tracking&&this.s.q!==0)this.sneaking=false
  }
  nearest(range:number){
@@ -1312,6 +1326,27 @@ export class Expedition {
   const speed=dt*(following?info.speed:10)
   if(delta>(following?info.reach*.56:2))this.move(m,(goal.x-m.x)/delta*speed,(goal.y-m.y)/delta*speed)
  }
+ // Keep a spatial trail, independent of refresh rate. Animals follow the bend instead of swapping sides.
+ private leaveTracks(x:number,y:number){
+  const {s,trail}=this
+  if(!trail.length||Math.hypot(x-trail[0].x,y-trail[0].y)>12){
+   trail.length=0;trail.push({x,y})
+  }
+  const p=trail[0],dx=s.x-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)
+  for(let u=4;u<=d;u+=4)trail.unshift({x:p.x+dx*u/d,y:p.y+dy*u/d})
+  if(trail.length>42)trail.length=42
+ }
+ behind(gap:number){
+  const {s,trail}=this
+  const d=trail.length?dist(s,trail[0]):0
+  const units=Math.max(0,(gap-d)/4),j=Math.floor(units)
+  if(j>=trail.length-1){
+   const a=trail.at(-1)??s,b=Math.max(0,gap-d-4*Math.max(0,trail.length-1))
+   return {x:a.x-b*.9,y:a.y+b*.31}
+  }
+  const a=trail[j],b=trail[j+1],t=units-j
+  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}
+ }
  tick(dt:number,vx=0,vy=0){
   if(this.stopped||this.s.phase!=='field')return
   const s=this.s
@@ -1327,8 +1362,14 @@ export class Expedition {
   this.livingWords(dt)
   this.fieldStep(dt)
   if(this.stopped||s.phase!=='field')return
-  const oldX=s.x,oldY=s.y
+  const oldX=s.x,oldY=s.y,zone=s.zone
   this.navigate(dt,vx,vy)
+  if(s.zone===zone){
+   const distance=Math.hypot(s.x-oldX,s.y-oldY)
+   this.moving=this.moving&&distance>.0001
+   this.stride.record(this.moving?distance:0,dt)
+   if(this.moving)this.leaveTracks(oldX,oldY)
+  }
   if(s.ties&&(vx||vy)&&this.moving&&!this.roll&&!this.leap.up){
    this.walked+=Math.min(10,Math.hypot(s.x-oldX,s.y-oldY))
    if(this.walked>68){this.useTie(2,'긴 걸음으로 달리기');this.walked=0}
@@ -1344,8 +1385,12 @@ export class Expedition {
   if(this.stopped||s.phase!=='field')return
   if(s.pet===4&&this.petTimer<=0){this.shield=Math.max(this.shield,1.7);this.petTimer=7-this.friendship}
   if(s.pet===2&&this.petTimer<=0){this.heal(Math.ceil(this.a.hp*.05));this.petTimer=5-this.friendship}
-  const follow=this.trail[6]??{x:s.x-21,y:s.y+7}
-  this.partner.x+=(follow.x-this.partner.x)*dt*5;this.partner.y+=(follow.y-this.partner.y)*dt*5
+  const target=this.behind(22),p=this.partner
+  const amount=follow(10,dt),dx=(target.x-p.x)*amount,dy=(target.y-p.y)*amount
+  p.x+=dx;p.y+=dy
+  if(Math.abs(dx)>dt*6)this.buddyLeft=dx<0
+  const travelled=Math.hypot(dx,dy)
+  this.buddy.record(travelled>dt*4?travelled:0,dt,38)
   this.special(dt)
   if(this.stopped||s.phase!=='field')return
   if(this.held)this.attack()

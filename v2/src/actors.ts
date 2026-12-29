@@ -58,9 +58,10 @@ function special(c:Brush,type:string){
 const cache=new Map<string,HTMLCanvasElement>()
 export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
  const player=key==='hero',villager=key==='npc'&&n!==0
+ if(!player&&frame>=16)frame&=~1
  const hash=[key,n,frame,dir,player?equip.join():''].join('.')
  const old=cache.get(hash)
- if(old)return old
+ if(old){cache.delete(hash);cache.set(hash,old);return old}
  const scale=player?6:villager?4:5
  const el=sheet(48*scale),c=hq(el,48,48,scale)
  if(player||villager)drawPlayer(c,player?n:0,frame,dir,player?equip:[],villager?n:-1)
@@ -68,7 +69,7 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
   const a=animal(key,n),pic=art(a.pic)
   const wing=['bird','owl','owlet','bat','heron','frost','ray'].includes(a.type)
   const size=key==='mob'?(n===27?37:29):/frost|winter|king|mask|boar|hare/.test(a.type)?33:25
-  const oscillate=[0,1,0,-1][frame]||0
+  const oscillate=frame>=16?Math.sin((frame%16)*Math.PI/8):[0,1,0,-1][frame]||0
   c.translate(24,47-(wing?2+oscillate*1.7:Math.abs(oscillate)*.8))
   c.rotate(oscillate*.058)
   c.scale((dir===1?-1:1)*(frame===5?.92:frame===6?1.12:1),frame===5?1.12:frame===6?.8:1)
@@ -82,7 +83,7 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
    if(key==='mob'&&n===8)ink(c).path('M15 11 L12 1 L21 6 L25 0 L29 6 L37 1 L34 11Z','#ffca39','#752920',1.15)
   }
  }
- if(cache.size>=112)cache.delete(cache.keys().next().value!)
+ if(cache.size>=176)cache.delete(cache.keys().next().value!)
  cache.set(hash,el);return el
 }
 const urls=new Map<string,string>()
