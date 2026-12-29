@@ -1,3 +1,4 @@
+import {formRevision} from './forms'
 import {BufferAttribute,BufferGeometry,Color,DirectionalLight,DoubleSide,Fog,Group,HemisphereLight,Mesh,MeshBasicMaterial,MeshLambertMaterial,OrthographicCamera,PlaneGeometry,Scene,SRGBColorSpace,TextureLoader,Vector3,WebGLRenderer} from 'three'
 import {Carver,freeMesh,group,paint,tau} from './carve'
 import {person,companion} from './cast42'
@@ -127,7 +128,18 @@ export class VillageDepth{
   shadow.position.set(x-3,.84,z+2);shadow.scale.set(w,d,1);shadow.visible=true
   this.picked++
  }
+ private fitted=-1
  private sync(initial=false){
+  if(this.fitted!==formRevision){
+   if(this.fitted>=0){
+    freeMesh(this.cat.root);this.cat=companion(this.main,this.stone,friend(this.s))
+    this.outfit=-1
+    this.residents.forEach(v=>freeMesh(v.body));this.residents.clear()
+    this.plots.forEach(v=>freeMesh(v.base));this.plots.clear();this.ponds.clear()
+    initial=true
+   }
+   this.fitted=formRevision
+  }
   const {s}=this
   const level=grade(s),sheep=resident(s,1),outfit=s.garden?.outfit||0
   if(level!==this.level){

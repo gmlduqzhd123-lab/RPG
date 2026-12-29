@@ -1,3 +1,5 @@
+import {formRevision} from './forms'
+import {edition,version,priorURL,releases} from './edition'
 import {Village} from './villageView'
 import {life,letters as mailPending,people as neighbors} from './life'
 import {favor,shortcuts as fastWords} from './voice'
@@ -106,18 +108,18 @@ function landing(){
  populate(sheet,`<canvas id="kingdom" aria-hidden="true"></canvas>
  <div class="mist"></div>
  ${header()}
- <div class="edition">${icon('star')} 우리말 원정대 4.2</div>
+ <div class="edition">${icon('star')} 우리말 원정대 ${version(edition)}</div>
  <div class="front">
  <div class="royal"><h1 id="gametitle">우리말 <b>원정대</b></h1>
- <div class="legend"><i></i>${icon('spark')}살아 숨 쉬는 입체 마을${icon('spark')}<i></i></div></div>
+ <div class="legend"><i></i>${icon('spark')}${releases[edition-43]}${icon('spark')}<i></i></div></div>
  <div class="door">
  ${s?btn('resumeSlot:'+id,`${art('hero',s.job)}<span>이어서 모험하기<small>${jobs[s.job].name} ${level(s)}단계 · ${areas[s.zone]}</small></span>${icon('arrow')}`,'gold primary'):btn('new',icon('sword')+'새로운 모험'+icon('arrow'),'gold primary')}
  <div class="twin">${s?btn('new',icon('sword')+'새로운 모험'):''}${btn('pickLand',icon('map')+'마당 고르기')}${s?'':btn('records',icon('book')+'모험 기록')}</div>
  ${s?btn('records',icon('book')+'나의 모험 기록 · '+ordered().length,'plain'):''}
- <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 옮겼어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'내 손으로 입체 마을을 짓고 이웃을 초대해요.'}</p>
+ <p class="welcome">${damaged?'일부 기록을 읽지 못했어요. 이전 판의 기록은 그대로예요.':copied?'이전 모험 '+copied+'개를 복사했어요. 이제 따로 저장해요.':s?'다시 반가워요, '+title(s)+'!':'모리와 함께 여섯 마당을 누비며 우리말을 만나요.'}</p>
  </div></div>
  <div class="placard">${icon('pin')}${chapters[area]}</div>
- ${btn('prior','4.1.2판 열기','prior')}
+ ${btn('prior',version(edition-1)+'판 열기','prior')}
  <p class="credit">© 2026 엽쌤 · 모든 권리 보유 · <a href="https://gmlduqzhd123-lab.github.io/YScode/">다른 작품 보기 →</a></p>`,'home')
 
 }
@@ -177,6 +179,7 @@ function controls(g:Expedition){
   ${btn('voices','고르기<kbd>ㅅ</kbd>','pickWord','aria-label="말재주 고르기"')}
  </div>${btn('town','<span>마을</span><i id="letterDot"></i>','villageGo enamel townLink','aria-label="마을 걷기"')}<div id="where"></div>${btn('trim','간단히','trimKey enamel','id="trim"')}${soundKey('enamel')}${screenButton('enamel')}</div>
  <div id="fastSpells"></div>
+ ${btn('turnHome','↺ 바로 보기','enamel','id="turnHome" hidden')}
  <div id="firstSteps" hidden></div>
  <div class="movePad" id="movePad">
   <div class="wheel" id="joy" aria-label="이동 손잡이"><div id="thumb"></div></div>
@@ -309,6 +312,7 @@ export class Client{
   const s=slots[id]!
   this.earned=0;this.volume=0;this.topic=-1;this.term="";this.bookPage=0
   this.g=new Expedition(s,this.event)
+  this.painter?.dispose()
   this.painter=new Painter(this.g)
   settings.open=true;this.started=true
   hud.innerHTML=controls(this.g)
@@ -387,14 +391,22 @@ export class Client{
   if(event==='lesson'){this.handle('lesson',n);return}
   this.show(event,n)
  }
+ private faceRevision=-1
  drawHUD(){
   if(!this.started)return
   const s=this.s,g=this.g,q=g.task
+  if(this.faceRevision!==formRevision){
+   this.faceRevision=formRevision
+   const avatar=hud.querySelector('.crest .face')
+   if(avatar)avatar.outerHTML=art('hero',s.job)
+  }
   const lv=level(s),a=g.a
   const danger=g.inSea||g.monsters.some(m=>m.hp>0&&dist(m,s)<218)||s.hp<a.hp&&s.zone%5!==0
   if(!danger)this.folded=false
   const combat=this.ready||danger&&!this.folded
   this.coach()
+  const space=this.painter.space
+  $('turnHome').hidden=!space.active||Math.abs(space.angle)<.013&&Math.abs(space.scale-1)<.013
   const compact=!!settings.trim||panorama()
   hud.classList.toggle('trim',compact)
   hud.classList.toggle('roomy',!!settings.roomy)
@@ -645,7 +657,7 @@ export class Client{
    playFX(tone[k]||'tap')
   }
   if(k==='pick'){settings.selected=i;this.drawWindow();return}
-  if(k==='prior'){location.href=location.protocol==='file:'?(location.pathname.endsWith('/index.html')?'v41/index.html':'urimal41.html'):'./v41/';return}
+  if(k==='prior'){location.href=priorURL();return}
   if(k==='new'){this.show('choose',0);return}
   if(k==='visit'){this.show('choose',i);return}
   if(k==='records'||k==='pickLand'){this.show(k);return}
@@ -719,7 +731,7 @@ export class Client{
   if(k==='endDrill'){this.training=-1;this.drawHUD();return}
   if(k==='practice'){this.training=0;settings.practised=true;this.resume();this.save();return}
   if(k==='classic'||k==='hideKeys'){
-   settings[k]=!settings[k];this.clearInput();preferences();this.save()
+   settings[k]=!settings[k];this.faceRevision=-1;this.clearInput();preferences();this.save()
    hud.innerHTML=controls(g);this.drawWindow();return
   }
   if(k==='act'){
@@ -747,8 +759,10 @@ export class Client{
    }
    settings.trim=!settings.trim;this.save();this.drawHUD();return
   }
-  if(k==='arrows'||k==='roomy'){
-   settings[k]=!settings[k];this.clearInput();this.save();this.drawWindow();return
+  if(k==='turnHome'){this.painter.space.reset();this.drawHUD();return}
+  if(k==='centerWorld'){this.painter.space.reset();this.resume();return}
+  if(k==='arrows'||k==='roomy'||k==='flatWorld'){
+   settings[k]=!settings[k];this.faceRevision=-1;this.clearInput();this.save();this.drawWindow();return
   }
   if(k==='fold'){this.ready=false;this.folded=true;this.resume();return}
   if(k==='calm'){settings.calm=!calm();preferences();this.save();this.drawWindow();return}
@@ -1313,8 +1327,10 @@ export class Client{
      </div>
     </div>
     <div class="prefGroup">
-     ${line('화면','모험 중 ㅎ을 누르거나 네 모서리 모양을 눌러 전체 화면으로 바꿔요.')}
+     ${line('화면','바닥을 끌어 돌리고 두 손가락을 벌리거나 바퀴를 굴려 크게 봐요. 바닥을 두 번 누르거나 처음 위치 글쇠를 누르면 처음 보던 쪽으로 돌아와요. 대괄호로 돌리고 더하기와 빼기로 크기를 바꿔요. ㅎ은 전체 화면이에요.')}
      <div class="preferences">
+      ${toggle('flatWorld','모험길 보기',!!settings.flatWorld,'평면','입체')}
+      ${btn('centerWorld','<span>바라보는 쪽과 크기</span><b>처음대로</b>','preference')}
       ${toggle('large','큰 글씨',!!settings.large)}
       ${toggle('calm','움직임 줄이기',calm())}
      </div>

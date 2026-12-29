@@ -3,11 +3,11 @@ import {readdirSync,cpSync,readFileSync as read,writeFileSync,mkdirSync} from 'n
 import {createHash} from 'node:crypto'
 const threeLicense=read('node_modules/three/LICENSE','utf8')
 const license=read('node_modules/phaser/LICENSE.md','utf8')
-for (const path of ['previous/','v30/','v31/','v32/','v33/','v34/','v35/','v36/','v37/','v38/','v39/','v40/','v41/','']) {
+for (const path of ['previous/','v30/','v31/','v32/','v33/','v34/','v35/','v36/','v37/','v38/','v39/','v40/','v41/','v42/','']) {
  const bundle=await build({entryPoints:[path+'src/main.ts'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:true,write:false,legalComments:'inline',charset:'utf8'})
  const source=read(path+'screen.html','utf8')
- .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/leap.css','utf8'):'')+(path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/sound.css','utf8'):'')+(path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/fable.css','utf8'):'')+(path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/intent.css','utf8'):'')+(path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/company.css','utf8'):'')+(path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/hollow.css','utf8'):'')+(path==='v39/'||path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/town.css','utf8'):'')+(path==='v40/'||path==='v41/'||!path?'\n'+read(path+'src/voice.css','utf8'):'')+(path&&path!=='v41/'?'':'\n'+read(path+'src/village.css','utf8'))+'</style>')
- .replace('<!--PROGRAM-->',()=>'<script>/*\n'+license+(path?'':'\n'+threeLicense)+'\n*/\n'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
+ .replace('<!--STYLE-->',()=>'<style>'+read(path+'src/ui.css','utf8')+(path==='previous/'?'':'\n'+read(path+'src/spring.css','utf8'))+(path==='v32/'||path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/trail.css','utf8'):'')+(path==='v33/'||path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/leap.css','utf8'):'')+(path==='v34/'||path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/sound.css','utf8'):'')+(path==='v35/'||path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/fable.css','utf8'):'')+(path==='v36/'||path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/intent.css','utf8'):'')+(path==='v37/'||path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/company.css','utf8'):'')+(path==='v38/'||path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/hollow.css','utf8'):'')+(path==='v39/'||path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/town.css','utf8'):'')+(path==='v40/'||path==='v41/'||path==='v42/'||!path?'\n'+read(path+'src/voice.css','utf8'):'')+(path&&path!=='v41/'&&path!=='v42/'?'':'\n'+read(path+'src/village.css','utf8'))+'</style>')
+ .replace('<!--PROGRAM-->',()=>'<script>/*\n'+license+(path&&path!=='v42/'?'':'\n'+threeLicense)+'\n*/\n'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
  const dir='dist/'+path
  mkdirSync(dir,{recursive:true})
  writeFileSync(dir+'index.html',source)
@@ -61,3 +61,16 @@ cpSync('v41/public','dist/v41',{recursive:true})
 mkdirSync('dist/v41/v40',{recursive:true})
 writeFileSync('dist/v41/v40/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 4.0</title><script>location.replace("../../v40/")</script><a href="../../v40/">4.0판 열기</a></html>')
 cpSync('dist/sounds','dist/v41/sounds',{recursive:true})
+cpSync('v42/public','dist/v42',{recursive:true})
+mkdirSync('dist/v42/v41',{recursive:true})
+writeFileSync('dist/v42/v41/index.html','<!doctype html><html lang="ko"><meta charset="utf-8"><title>우리말 원정대 4.1.2</title><script>location.replace("../../v41/")</script><a href="../../v41/">4.1.2판 열기</a></html>')
+cpSync('dist/sounds','dist/v42/sounds',{recursive:true})
+// Intermediate releases share artwork and sounds and unlock the next part of the world in sequence.
+const legends=JSON.parse('['+read('src/edition.ts','utf8').split('releases=[')[1].split(']')[0].replaceAll("'",'"')+']')
+const current=read('dist/index.html','utf8')
+for(let n=43;n<50;n++){
+ const path='dist/v'+n+'/'
+ mkdirSync(path,{recursive:true})
+ const page=current.replace('<html lang="ko"','<html data-edition="'+n+'" lang="ko"').replace('<head>','<head><base href="../">').replace('5.0 · 우리말이 살아나는 세계','4.'+(n%10)+' · '+legends[n-43])
+ writeFileSync(path+'index.html',page)
+}

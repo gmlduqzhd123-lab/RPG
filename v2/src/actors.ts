@@ -1,3 +1,4 @@
+import {portrait} from './portraits50'
 import {drawPlayer} from './hero'
 import {artIcon} from './icons'
 import {ink,art,hq,sheet,Brush} from './ink'
@@ -57,6 +58,8 @@ function special(c:Brush,type:string){
 }
 const cache=new Map<string,HTMLCanvasElement>()
 export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
+ const posed=portrait(key,n,frame,dir,equip)
+ if(posed)return posed
  const player=key==='hero',villager=key==='npc'&&n!==0
  if(!player&&frame>=16&&frame<48)frame&=~1
  const hash=[key,n,frame,dir,player?equip.join():''].join('.')
@@ -89,6 +92,12 @@ export function character(key:string,n=0,frame=0,dir=0,equip=[0,-1,10,-1,-1]){
 const urls=new Map<string,string>()
 export function picture(key:string,job=-1,cls=''){
  const id=key+'-'+job
+ const display=portrait(key,job)
+ if(display){
+  const imageKey='sculpt-'+id
+  if(!urls.has(imageKey))urls.set(imageKey,display.toDataURL())
+  return '<img class="sprite '+cls+'" src="'+urls.get(imageKey)+'" alt="" draggable="false">'
+ }
  let src=urls.get(id),style=''
  if(key==='hero'&&job>=0){
   src='./art/heroes.webp';style='object-fit:cover;object-position:'+job*50+'% center'

@@ -4,6 +4,28 @@ import assert from 'node:assert/strict'
 const js=(await build({stdin:{contents:"export {figurePose,activity} from './src/pose';export * as Movement from './src/motion';export * as Life from './src/life';export * from './src/voice';export * from './src/town';export * from './src/hollow';export * from './src/companions';export * from './src/sound';export * from './src/foley';export * from './src/bindings';export * from './v34/src/figures';export * from './src/storage';export * from './src/bloom';export * from './src/coast';export * from './src/winter';export * from './src/folk';export * from './src/match';export * from './src/deep';export * from './src/loom';export * from './src/wind';export * from './src/tide';export * from './src/game';export * from './src/world';export * from './src/data'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false,format:'esm'})).outputFiles[0].text
 const {figurePose,activity,Movement,Life,sap,favor,shortcuts,voices,spells,treeLevel,fruit,finishBeat,localWord,beacon,unlocked,challenge,townOf,supplies,plans,improve,buildAt,removeAt,relocate,gather,refill,guests,celebrate,hoop,finds,toss,trailStep,nextTrail,freshCamp,checkHunt,enterDen,walkDen,availableDen,hasPrize,pinPrize,dens,befriend,accompany,hearts,rank,played,Picnic,pattern,rememberOutfit,recall,setTie,acquire,hasSound,profiles,wordCue,cue,tracks,binding,moveDirection,buds,drawHero,restore,save,settings,slots,catalog,seed:discover,plant,list,garden,meet,useWord,cleared,count,honours,Coast,newTrack,slopes,winterWords,sceneIndex,tales,blossoms,newWinter,stalls,tokens,fairWords,newFestival,Match,fresh,deep,seaWords,newDive,seaBoss,worlds,home,dist,route,walkable,valid,Weaving,kite,threads,windWords,threatened,newFlight,newVoyage,upgrade,letters,keepers,sail,createSave,Expedition,earn,items,words,story,topics,tasks,pets,learn,mobs,buy,wear,attributes,npcNames,level}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 assert.equal(words.length,1000)
+{
+ const shapes=readdirSync('public/forms').sort()
+ const required=['knight','mage','healer','boy','girl','elder','mori','straw','moon','sky','sea','market','snow',
+  'gulp','heron','dragon','whale','king','winter','slime','shroom','crab','bat','rock','bud','drumlord','frost',
+  'puff','puffer','ray','octopus',...pets.filter(p=>p.key!=='cat').map(p=>p.key)]
+ assert.deepEqual(shapes,required.map(k=>k+'.js').sort())
+ let bytes=0
+ for(const path of shapes){
+  const encoded=readFileSync('public/forms/'+path,'utf8').trim()
+  bytes+=encoded.length
+  const prefix='globalThis.urimalForm('+JSON.stringify(path.slice(0,-3))+','
+  assert(encoded.startsWith(prefix)&&encoded.endsWith(')'),path)
+  const pack=JSON.parse(encoded.slice(prefix.length,-1))
+  const verts=Buffer.from(pack.xyzuv,'base64'),faces=Buffer.from(pack.index,'base64')
+  const image=Buffer.from(pack.albedo,'base64')
+  assert.equal(image.readUInt16BE(0),0xffd8,path);assert.equal(image.readUInt16BE(image.length-2),0xffd9,path)
+  assert(verts.length>1000&&verts.length%10===0&&faces.length>2000&&faces.length%6===0,path)
+  for(let i=0;i<faces.length;i+=2)assert(faces.readUInt16LE(i)<verts.length/10,path)
+ }
+ assert(bytes<10*1024*1024)
+ console.log(shapes.length,'field shapes, face indices and colors checked',bytes)
+}
 // The original source of each archived release stays independent of the new art.
 for(const name of ['cover','heroes','props','views','pets','foes','soils']){
  const buf=readFileSync('public/art/'+name+'.webp')
@@ -18,7 +40,8 @@ assert(readFileSync('v38/screen.html','utf8').includes('우리말 원정대 3.8'
 assert(readFileSync('v39/screen.html','utf8').includes('우리말 원정대 3.9'))
 assert(readFileSync('v40/screen.html','utf8').includes('우리말 원정대 4.0'))
 assert(readFileSync('v41/screen.html','utf8').includes('우리말 원정대 4.1.2'))
-assert(readFileSync('screen.html','utf8').includes('우리말 원정대 4.2'))
+assert(readFileSync('v42/screen.html','utf8').includes('우리말 원정대 4.2'))
+assert(readFileSync('screen.html','utf8').includes('우리말 원정대 5.0'))
 {
  const hall=JSON.parse(readFileSync('scene/hall.json','utf8'))
  assert.deepEqual(Object.keys(hall).sort(),['albedo','index','xyzuv'])
@@ -1076,7 +1099,7 @@ assert(figurePose(activity.duck,3).headY>figurePose(activity.sled,3).headY)
  console.log('Village checked · 8 residents, 8 grades, requests, water, snacks, decor, 19 entrances, old and damaged saves')
 }
 const fixture=new Map(),v25='urimal.v2.'+catalog.version,v30='urimal.v3.'+catalog.version,v31='urimal.v31.'+catalog.version,v32='urimal.v32.'+catalog.version
-const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version,v35='urimal.v35.'+catalog.version,v36='urimal.v36.'+catalog.version,v37='urimal.v37.'+catalog.version,v38='urimal.v38.'+catalog.version,v39='urimal.v39.'+catalog.version,v40='urimal.v40.'+catalog.version,v42='urimal.v42.'+catalog.version
+const v33='urimal.v33.'+catalog.version,v34='urimal.v34.'+catalog.version,v35='urimal.v35.'+catalog.version,v36='urimal.v36.'+catalog.version,v37='urimal.v37.'+catalog.version,v38='urimal.v38.'+catalog.version,v39='urimal.v39.'+catalog.version,v40='urimal.v40.'+catalog.version,v50='urimal.v50.'+catalog.version
 const latest=JSON.stringify({slots:[createSave(0),seed,...Array(16).fill(null),newWinter(2)],settings:{selected:2,open:true,calm:true}})
 fixture.set(v25,JSON.stringify({slots:[createSave(0),newVoyage(1)],settings:{selected:1,open:true}}))
 fixture.set(v30,latest)
@@ -1090,7 +1113,7 @@ Object.assign(saved32.settings,{arrows:true,roomy:true})
 fixture.set(v32,JSON.stringify(saved32))
 Object.defineProperty(globalThis,'localStorage',{value:{
  getItem:k=>fixture.get(k)??null,
- setItem(k,v){assert.equal(k,v42);fixture.set(k,v)}
+ setItem(k,v){assert.equal(k,v50);fixture.set(k,v)}
 },configurable:true})
 assert.equal(settings.audio,false)
 const saved33=structuredClone(saved32)
@@ -1125,35 +1148,44 @@ save();await restore();assert.equal(slots[0].town.plots[7],0)
 assert.deepEqual(slots[0].hunt,saved38.slots[0].hunt)
 assert.deepEqual(slots[0].outfits,traveller.outfits);assert.equal(hearts(slots[0]),1)
 assert.equal(fixture.get(v38),JSON.stringify(saved38))
-const saved39=JSON.parse(fixture.get(v42))
-fixture.delete(v42);fixture.set(v39,JSON.stringify(saved39))
+const saved39=JSON.parse(fixture.get(v50))
+fixture.delete(v50);fixture.set(v39,JSON.stringify(saved39))
 await restore();assert.deepEqual(slots,saved39.slots)
 voices(slots[0]).choice=3
 assert(finishBeat(slots[0],0,1));save();await restore()
 assert.equal(slots[0].voices.giant,1);assert.equal(slots[0].voices.choice,3)
 assert.deepEqual(slots[0].town,saved39.slots[0].town)
 assert.equal(fixture.get(v39),JSON.stringify(saved39))
-const saved40=JSON.parse(fixture.get(v42))
-fixture.delete(v42);fixture.set(v40,JSON.stringify(saved40))
+const saved40=JSON.parse(fixture.get(v50))
+fixture.delete(v50);fixture.set(v40,JSON.stringify(saved40))
 await restore();assert.deepEqual(slots,saved40.slots)
 assert(Life.welcome(slots[0],0));Life.arrange(slots[0],0,2);save();await restore()
 assert.equal(slots[0].life.residents,1);assert.equal(slots[0].life.furniture[0],2);assert.deepEqual(slots[0].town,saved40.slots[0].town)
 assert.equal(fixture.get(v40),JSON.stringify(saved40))
-const saved41=JSON.parse(fixture.get(v42)),v41='urimal.v41.'+catalog.version
-fixture.delete(v42);fixture.set(v41,JSON.stringify(saved41))
+const saved41=JSON.parse(fixture.get(v50)),v41='urimal.v41.'+catalog.version
+fixture.delete(v50);fixture.set(v41,JSON.stringify(saved41))
 await restore();assert.deepEqual(slots,saved41.slots)
 settings.flatVillage=true;slots[0].gold+=11;save();await restore()
 assert.equal(slots[0].gold,saved41.slots[0].gold+11)
 assert(settings.flatVillage);assert.equal(fixture.get(v41),JSON.stringify(saved41))
 fixture.delete(v41)
-fixture.delete(v42);fixture.delete(v40);fixture.delete(v39);fixture.delete(v38)
+const saved42=fixture.get(v50)
+for(let n=42;n<50;n++){
+ const key='urimal.v'+n+'.'+catalog.version
+ fixture.delete(v50);fixture.set(key,saved42)
+ await restore()
+ assert.deepEqual(slots,JSON.parse(saved42).slots)
+ assert(settings.flatVillage);assert.equal(fixture.get(key),saved42)
+ fixture.delete(key)
+}
+fixture.delete(v50);fixture.delete(v40);fixture.delete(v39);fixture.delete(v38)
 await restore();assert.deepEqual(slots,saved37.slots)
 assert(enterDen(slots[0],0));const firstStep=walkDen(slots[0],0,0)
 save();await restore();assert.deepEqual(slots[0].hunt.camps[0],firstStep.camp)
 assert.deepEqual(slots[0].outfits,traveller.outfits);assert.equal(hearts(slots[0]),1)
 assert.deepEqual(slots[0].garden.treasures,[0])
 assert.equal(fixture.get(v37),JSON.stringify(saved37))
-fixture.delete(v42);fixture.delete(v37)
+fixture.delete(v50);fixture.delete(v37)
 await restore()
 assert.deepEqual(slots,saved36.slots)
 slots[0].q=1;slots[0].pet=0;befriend(slots[0],'stroke')
@@ -1161,13 +1193,13 @@ setTie(slots[0],0,1);rememberOutfit(slots[0],0);save()
 await restore();assert.equal(hearts(slots[0]),1);assert.deepEqual(slots[0].ties,[1,-1,-1,-1,-1])
 assert.deepEqual(slots[0].outfits[0].gear,saved36.slots[0].gear)
 assert.equal(fixture.get(v36),JSON.stringify(saved36))
-fixture.delete(v42);fixture.delete(v36)
+fixture.delete(v50);fixture.delete(v36)
 await restore()
 assert.deepEqual(slots,saved35.slots)
 slots[0].auto=false;save();await restore()
 assert.equal(slots[0].auto,false)
 assert.equal(fixture.get(v35),JSON.stringify(saved35))
-fixture.delete(v42);fixture.delete(v35)
+fixture.delete(v50);fixture.delete(v35)
 await restore()
 assert.deepEqual(slots,saved34.slots)
 assert.deepEqual(settings.mix,saved34.settings.mix)
@@ -1176,14 +1208,14 @@ await restore()
 assert.equal(slots[0].gold,saved34.slots[0].gold+1)
 assert.equal(settings.mix.music,45)
 assert.equal(fixture.get(v34),JSON.stringify(saved34))
-fixture.delete(v42);fixture.delete(v34)
+fixture.delete(v50);fixture.delete(v34)
 await restore()
 assert.deepEqual(slots,saved33.slots)
 assert(settings.audio&&settings.classic&&settings.practised)
 settings.mix={master:75,music:20,fx:30,nature:10,word:80}
 save();delete settings.mix;await restore();assert.equal(settings.mix.music,20)
 assert.equal(fixture.get(v33),JSON.stringify(saved33))
-fixture.delete(v42);fixture.delete(v33)
+fixture.delete(v50);fixture.delete(v33)
 await restore()
 assert.deepEqual(slots,saved32.slots);assert(settings.arrows&&settings.roomy);assert(settings.side);assert.equal(settings.shortcut,4)
 assert.equal(count(slots[1]),1000);assert.equal(slots[18].q,50);assert.equal(settings.open,false);assert(settings.calm)
@@ -1193,11 +1225,11 @@ Object.assign(settings,{trim:true,roomy:true,arrows:true});save()
 Object.assign(settings,{trim:false,roomy:false,arrows:false});await restore()
 assert(settings.trim&&settings.roomy&&settings.arrows);assert.equal(slots[1],null)
 assert.equal(fixture.get(v32),JSON.stringify(saved32))
-fixture.delete(v42);fixture.delete(v32)
+fixture.delete(v50);fixture.delete(v32)
 await restore();assert.deepEqual(slots,saved31.slots)
-fixture.delete(v42);fixture.delete(v31)
+fixture.delete(v50);fixture.delete(v31)
 await restore();assert.deepEqual(slots,JSON.parse(latest).slots)
-fixture.delete(v42);fixture.delete(v30)
+fixture.delete(v50);fixture.delete(v30)
 await restore();assert.equal(slots[1].q,10)
 console.log('Previous editions preserved after migration and reload')
 console.log('All checks passed')

@@ -1,3 +1,5 @@
+import {fittedPerson,type Motion} from './rig50'
+import {beast} from './beast50'
 import {Group,MeshLambertMaterial} from 'three'
 import {Carver,group,tau} from './carve'
 
@@ -11,6 +13,8 @@ function flower(a:Carver,x:number,y:number,z:number,r:number){
 }
 // Socket pivots: hips above ankles, arms hinged at shoulders, grips parented to wrists.
 export function person(parent:Group,mat:MeshLambertMaterial,job:number,neighbor=-1,gear:number[]=[]){
+ const fitted=fittedPerson(parent,mat,job,neighbor,gear)
+ if(fitted)return fitted
  const body=group(parent),torso=group(body,0,17),head=group(torso,0,33,0),a=new Carver()
  const npc=neighbor>=0,knight=!npc&&!job,mage=!npc&&job===1
  const coat=npc?['#79a9de','#318f83','#f9a63e','#d64a60','#9471ce','#b4d942','#e46086','#68cee0'][neighbor%8]:['#3574bf','#8744ba','#32ac81'][job]
@@ -102,7 +106,7 @@ export function person(parent:Group,mat:MeshLambertMaterial,job:number,neighbor=
  const zoom=npc?.84:1.22
  body.scale.setScalar(zoom)
  let yaw=0,walk=0,first=true,lastX=0,lastZ=0
- return {body,update(x:number,z:number,dir:number,time:number,phase:number,active:boolean,dt:number,wave=false){
+ return {body,update(x:number,z:number,dir:number,time:number,phase:number,active:boolean,dt:number,wave=false,_motion?:Motion){
   if(npc&&Math.hypot(x-lastX,z-lastZ)>.025&&!first)dir=Math.atan2(x-lastX,z-lastZ)
   lastX=x;lastZ=z
   const turn=Math.atan2(Math.sin(dir-yaw),Math.cos(dir-yaw))
@@ -126,6 +130,11 @@ export function person(parent:Group,mat:MeshLambertMaterial,job:number,neighbor=
 }
 
 export function companion(parent:Group,mat:MeshLambertMaterial,kind:string){
+ const fresh=beast(parent,kind,kind==='cat'?40:36)
+ if(fresh){
+  const {root,tick}=fresh
+  return {root,move(x:number,z:number,angle:number,t:number,travel:number,dt:number){tick(x,z,angle,t,travel,dt)}}
+ }
  const root=group(parent),body=group(root,0,11),head=group(body,0,8,7),tail=group(body,0,1,-8)
  const hare=kind==='rabbit',owl=kind==='owlet',bird=kind==='bird'||owl,fox=kind==='cub',cat=kind==='cat',turtle=kind==='hatchling'
  const a=new Carver(),fur=({bird:'#ffc52c',owlet:'#b58867',cat:'#f59835',cub:'#ef732f',rabbit:'#fff4e5',squirrel:'#cd7636',otter:'#945736',hatchling:'#85c353'} as Record<string,string>)[kind]||'#eda446',white='#fff3cf',stripe='#b25118'

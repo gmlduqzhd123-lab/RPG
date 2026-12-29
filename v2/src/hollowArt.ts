@@ -1,3 +1,4 @@
+import {portrait} from './portraits50'
 import {walkFrame} from './motion'
 import {Brush,hq,ink,sheet,tau,vistaDraw} from './ink'
 import {character} from './actors'
@@ -114,6 +115,10 @@ export function trailArt(el:HTMLCanvasElement,s:Adventure,i:number){
   const u=m?Math.min(1,(performance.now()-m.began)/m.span):1
   if(!bg||p.lit!==previous){bg=backdrop(i,p.lit);previous=p.lit}
   c.drawImage(bg,0,0,bw,bh)
+  const marker=portrait('den',dens[i].land)
+  if(marker)for(let n=0;n<35;n++)if(floor[n]==='#'&&(n+i)%3===1){
+   c.drawImage(marker,px(n)-35,py(n)-49,70,70)
+  }
   for(let n=0;n<35;n++){
    const x=px(n),y=py(n),tile=floor[n],a='123'.indexOf(tile)
    if(tile==='C'&&p.stars!==7){

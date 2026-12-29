@@ -1,3 +1,4 @@
+import {cast,need} from './forms'
 import {prepareArt} from './ink'
 import {setupSounds,soundScene} from './sound'
 import {chooseKey,watchFocus} from './arrows'
@@ -13,6 +14,10 @@ async function launch(){
  setupSounds(settings)
  watchFocus($('sheet'))
  const ui=new Client()
+ if(!settings.flatWorld){
+  need(cast[settings.selected||0]);need('mori')
+  for(const name of [...cast,'straw','market','moon','boy','girl','elder'])need(name)
+ }
  const keys=new Set<string>()
  let stick=-1,pad=-1,tabbed=false,attacking=-1,x=0,y=0,saved=0
  const center=()=>{
@@ -21,7 +26,7 @@ async function launch(){
   if($('thumb'))$('thumb').style.transform=''
  }
  ui.clearInput=()=>{
-  keys.clear();center();attacking=-1;tabbed=false
+  keys.clear();center();attacking=-1;tabbed=false;ui.painter?.space.cancelTouch()
   if(ui.g)ui.g.held=false
  }
  const down=(k:string)=>Number(keys.has(k))
@@ -57,12 +62,19 @@ async function launch(){
   }else if(target.closest('#jumpKey')){
    e.preventDefault();ui.handle('leap')
   }else if(target.closest('#field')){
-   const p=ui.painter.hitPoint(e.clientX,e.clientY)
-   ui.g.tap(p)
+   if(ui.painter.space.press(e)){
+    e.preventDefault();$('field').setPointerCapture(e.pointerId)
+   }else ui.g.tap(ui.painter.hitPoint(e.clientX,e.clientY))
   }
  })
- document.addEventListener('pointermove',motion)
+ document.addEventListener('pointermove',e=>{motion(e);ui.painter?.space.drag(e)})
+ $('field').addEventListener('wheel',e=>{
+  if(ui.view!=='field'||!ui.painter.space.active)return
+  e.preventDefault();ui.painter.space.zoom(Math.exp(-clamp(e.deltaY,-160,160)*.00134))
+ },{passive:false})
+ $('field').addEventListener('dblclick',()=>{if(ui.view==='field'&&ui.painter.space.active){ui.g.cancel();ui.painter.space.reset()}})
  const release=(e:PointerEvent)=>{
+  if(ui.painter?.space.release(e)&&ui.view==='field')ui.g.tap(ui.painter.hitPoint(e.clientX,e.clientY))
   if(e.pointerId===stick||e.pointerId===pad)center()
   if(e.pointerId===attacking){attacking=-1;ui.g.held=false}
  }
@@ -98,6 +110,13 @@ async function launch(){
   }
   const k=!classic&&['sled','swim','contest'].includes(ui.view)?
    raw==='KeyE'?'Digit5':raw==='KeyA'?'Enter':raw==='KeyS'?(ui.view==='sled'?'ArrowDown':'Enter'):raw==='Space'&&ui.view==='sled'?'ArrowUp':raw:raw
+  if(ui.view==='field'&&ui.painter.space.active&&['BracketLeft','BracketRight','Minus','Equal','Home'].includes(k)){
+   const space=ui.painter.space
+   if(k==='Home')space.reset()
+   else if(k.startsWith('Bracket'))space.turn(k==='BracketLeft'?-.12:.12)
+   else space.zoom(k==='Minus'?.91:1.1)
+   e.preventDefault();return
+  }
   if(ui.view==='field'&&k==='Tab'){tabbed=true;return}
   if(ui.view==='field'&&tabbed&&['Space','Enter','NumpadEnter'].includes(k)&&e.target instanceof HTMLButtonElement){
    const step=e.target.dataset.dir
@@ -200,7 +219,7 @@ async function launch(){
   create(){
    const ctx=this.game.canvas.getContext('2d')!
    this.game.events.on(Phaser.Core.Events.POST_RENDER,()=>{
-    if(!ui.started)return
+    if(!ui.started||document.hidden)return
     const w=Math.max(innerWidth,1),h=Math.max(innerHeight,1)
     const ratio=Math.max(1,Math.min(devicePixelRatio||1,2.5,Math.sqrt(5500000/(w*h))))
     const pw=Math.round(w*ratio),ph=Math.round(h*ratio)
@@ -216,7 +235,8 @@ async function launch(){
    const dy=y||(settings.classic?down('KeyS')-down('KeyW'):0)+down('ArrowDown')-down('ArrowUp')
    ui.g.held=attacking!==-1||keys.has(settings.classic?'Space':'KeyA')
    const seconds=clamp(delta/1000,0,.1),steps=Math.max(1,Math.ceil(seconds*30))
-   for(let n=0;n<steps&&ui.view==='field';n++)ui.g.tick(seconds/steps,dx,dy)
+   const aim=ui.painter.space.axes(dx,dy)
+   for(let n=0;n<steps&&ui.view==='field';n++)ui.g.tick(seconds/steps,aim.x,aim.y)
    if(!ui.g.stopped&&time>=ui.refreshAt){
     ui.drawHUD()
     ui.refreshAt=time+90

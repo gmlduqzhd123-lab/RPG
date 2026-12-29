@@ -1,3 +1,4 @@
+import {model,need} from './forms'
 import {Group,MeshLambertMaterial} from 'three'
 import {Carver,group,tau} from './carve'
 
@@ -107,7 +108,19 @@ export function facility(parent:Group,mat:MeshLambertMaterial,id:number,up=false
    a.ball(i%2?stone:'#dae1cb',x+w*Math.cos(t),5,z+d*Math.sin(t),9,6+i%3,8)
   }
  }
- if(id<4)house(a,r,id)
+ if(id<4){
+  const name=['straw','moon','snow','market'][id]
+  need(name)
+  const built=model(base,name,id===1?91:103,up?'#fff3db':'#ffffff',true)
+  if(!built)house(a,r,id)
+  else{
+   for(const i of [-1,1]){
+    bush(a,i*43,31,10);blossom(a,i*42,10,36,id%2?sun:'#ff7089')
+    if(up){a.post(timber,i*49,0,12,i*49,43,12,1.8);a.ball(sun,i*49,39,12,5,8,5,1)}
+   }
+   a.box('#bb7943',0,2,43,34,4,10,true)
+  }
+ }
  else if(id<=6)tree(a,0,0,1,id-4)
  else if(id===7){
   a.box('#b37140',0,2,0,84,6,51,true)

@@ -1,4 +1,4 @@
-import {BoxGeometry,BufferAttribute,BufferGeometry,Color,CylinderGeometry,DoubleSide,Group,IcosahedronGeometry,Matrix4,Mesh,MeshLambertMaterial,Object3D,Quaternion,SphereGeometry,TorusGeometry,Vector3} from 'three'
+import {SkinnedMesh,BoxGeometry,BufferAttribute,BufferGeometry,Color,CylinderGeometry,DoubleSide,Group,IcosahedronGeometry,Matrix4,Mesh,MeshLambertMaterial,Object3D,Quaternion,SphereGeometry,TorusGeometry,Vector3} from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 // World units follow the existing village plan. X is east, Y is up, Z is south.
@@ -87,7 +87,7 @@ export class Carver{
  }
 }
 export function freeMesh(root:Object3D){
- root.traverse(o=>{if(o instanceof Mesh)o.geometry.dispose()})
+ root.traverse(o=>{if(o instanceof Mesh){if(o instanceof SkinnedMesh)o.skeleton.dispose();if(o.userData.sharedShape)o.material.dispose();else o.geometry.dispose()}})
  root.removeFromParent()
 }
 export const tau=Math.PI*2

@@ -205,3 +205,6 @@ body.large .hamPanel p{font-size:17px}
 @media(max-width:375px) and (min-width:315px) and (min-height:386px){
  #sheet .hamlet .spin42 [data-action=hamNorth]{display:inline-flex}
 }
+#turnHome{position:absolute;right:max(14px,env(safe-area-inset-right));top:clamp(157px,24vh,216px);border-radius:17px;pointer-events:auto;padding:7px 12px;font-size:14px;min-height:38px;color:#ffeba8}
+@media(max-width:650px){#turnHome{top:32%;font-size:12px;padding:5px 9px;min-height:34px}}
+@media(max-height:480px){#turnHome{right:12px;top:32%;min-height:30px;padding:4px 8px;font-size:12px}}

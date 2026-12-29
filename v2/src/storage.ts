@@ -1,10 +1,12 @@
+import {edition} from './edition'
 import type {Mix} from './sound'
 import {Adventure,upgrade} from './game'
 import {catalog} from './data'
-const key='urimal.v42.'+catalog.version, previous='urimal.v41.'+catalog.version, prior40='urimal.v40.'+catalog.version, prior39='urimal.v39.'+catalog.version, prior38='urimal.v38.'+catalog.version, prev38='urimal.v37.'+catalog.version, prev37='urimal.v36.'+catalog.version, prev36='urimal.v35.'+catalog.version, prev35='urimal.v34.'+catalog.version, recent='urimal.v33.'+catalog.version, lastEdition='urimal.v32.'+catalog.version, beforeLast='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
+const versionKey=(n:number)=>'urimal.v'+n+'.'+catalog.version
+const key=versionKey(edition), previous='urimal.v41.'+catalog.version, prior40='urimal.v40.'+catalog.version, prior39='urimal.v39.'+catalog.version, prior38='urimal.v38.'+catalog.version, prev38='urimal.v37.'+catalog.version, prev37='urimal.v36.'+catalog.version, prev36='urimal.v35.'+catalog.version, prev35='urimal.v34.'+catalog.version, recent='urimal.v33.'+catalog.version, lastEdition='urimal.v32.'+catalog.version, beforeLast='urimal.v31.'+catalog.version, prior='urimal.v3.'+catalog.version, older='urimal.v2.'+catalog.version
 export let copied=0
 export let damaged=false
-export type Settings={flatVillage?:boolean,mix?:Mix,classic?:boolean,hideKeys?:boolean,practised?:boolean,arrows?:boolean,roomy?:boolean,trim?:boolean,calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
+export type Settings={flatWorld?:boolean,flatVillage?:boolean,mix?:Mix,classic?:boolean,hideKeys?:boolean,practised?:boolean,arrows?:boolean,roomy?:boolean,trim?:boolean,calm?:boolean,large?:boolean,shortcut?:number,side?:boolean,audio:boolean,selected:number,last:number,open:boolean,shore:boolean,sky?:boolean,sea?:boolean,festival?:boolean,winter?:boolean}
 export const settings:Settings={audio:false,selected:0,last:0,open:false,shore:false}
 export const slots:(Adventure|null)[]=Array(18).fill(null)
 let db:IDBDatabase|undefined
@@ -38,7 +40,8 @@ export async function restore(){
  let records=await copies(key)
  const moving=!records.length
  if(moving){
-  records=await copies(previous)
+  for(let n=edition-1;n>=42&&!records.length;n--)records=await copies(versionKey(n))
+  if(!records.length)records=await copies(previous)
   if(!records.length)records=await copies(prior40)
   if(!records.length)records=await copies(prior39)
   if(!records.length)records=await copies(prior38)
