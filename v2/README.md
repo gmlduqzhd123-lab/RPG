@@ -1,8 +1,16 @@
-# 우리말 원정대 4.1.2 · 살아 움직이는 나의 마을
+# 우리말 원정대 4.2 · 살아 숨 쉬는 입체 마을
 
-[우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [4.0판 열기](https://urimal-expedition.vercel.app/v40/) · [3.9판 열기](https://urimal-expedition.vercel.app/v39/) · [3.8판 열기](https://urimal-expedition.vercel.app/v38/) · [3.7판 열기](https://urimal-expedition.vercel.app/v37/) · [3.6판 열기](https://urimal-expedition.vercel.app/v36/) · [3.5판 열기](https://urimal-expedition.vercel.app/v35/) · [3.4판 열기](https://urimal-expedition.vercel.app/v34/) · [3.3판 열기](https://urimal-expedition.vercel.app/v33/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
+[우리말 원정대 열기](https://gmlduqzhd123-lab.github.io/RPG/urimal/) · [기존 주소로 열기](https://urimal-expedition.vercel.app/) · [4.1.2판 열기](https://urimal-expedition.vercel.app/v41/) · [4.0판 열기](https://urimal-expedition.vercel.app/v40/) · [3.9판 열기](https://urimal-expedition.vercel.app/v39/) · [3.8판 열기](https://urimal-expedition.vercel.app/v38/) · [3.7판 열기](https://urimal-expedition.vercel.app/v37/) · [3.6판 열기](https://urimal-expedition.vercel.app/v36/) · [3.5판 열기](https://urimal-expedition.vercel.app/v35/) · [3.4판 열기](https://urimal-expedition.vercel.app/v34/) · [3.3판 열기](https://urimal-expedition.vercel.app/v33/) · [3.2판 열기](https://urimal-expedition.vercel.app/v32/) · [3.1판 열기](https://urimal-expedition.vercel.app/v31/) · [3.0판 열기](https://urimal-expedition.vercel.app/v30/) · [2.5판 열기](https://urimal-expedition.vercel.app/previous/) · [별빛 원정대 원작](https://starlight-quest-five.vercel.app/)
 
 여섯 마당에서 모두 30곳을 탐험합니다. 임무 60개와 물건 120종, 동물 친구 여덟 마리가 있습니다.
+
+## 4.2에서 살아 숨 쉬는 입체 마을
+
+- 모험 중 ‘마을’을 누르면 물길과 숲에 둘러싸인 마을로 들어갑니다. 마을을 옆으로 쓸거나 돌림 화살표를 누르세요. ‘바로 보기’로 처음 방향과 크기로 돌아옵니다.
+- ‘크게 보기’와 ‘전체 보기’로 거리를 바꿉니다. 두 손가락을 벌리거나 오므려도 됩니다. 방향 글쇠는 마을을 돌려도 화면에서 보는 방향으로 움직입니다. 걷는 곳을 누른 뒤 ㅂ, ㄷ으로 돌리고 ㄱ으로 바로 봅니다.
+- ‘꾸미기’에서 열다섯 곳 가운데 빈터를 고르고 놓을 것을 정하세요. 집과 놀이터 등을 옮기거나 가꾸고, 자리를 비우면 재료를 돌려받습니다. ‘도면에서 꾸미기와 재료 모으기’로 기존 놀이도 이어갑니다.
+- ‘평면 보기’를 고르면 예전 그림으로 바뀝니다. 입체 그림을 그릴 수 없는 기기에서는 평면으로 열립니다. 모험과 집 안, 편지와 대화는 전과 같은 그림으로 이어집니다.
+- 원래 쓰던 기기와 주소에서 처음 열 때 4.1판 계열의 기록을 복사합니다. 이후 두 판은 따로 저장합니다. 두 공개 주소의 기록은 서로 다릅니다.
 
 ## 4.1.2에서 달라진 몸짓
 
@@ -234,13 +242,17 @@ TypeScript 검사와 `test.mjs`를 거쳐 Phaser, 낱말 자료와 그림을 `di
 
 `main`에 `v2`의 변경을 올리면 `.github/workflows/urimal.yml`이 검사와 제작을 거쳐 저장소의 `urimal/`을 갱신하고 https://gmlduqzhd123-lab.github.io/RPG/urimal/ 에 게시합니다. `urimal/`은 직접 고치지 않습니다. 손으로 갱신할 때는 `npm run pages`를 실행합니다. 자동 갱신이 `main`에 커밋을 더할 수 있으므로 이어서 작업하기 전에 `git pull`을 먼저 합니다. 설치 안내, 접속 안내, 공유 그림과 아이콘은 `public/`에 있습니다. 모험 기록은 주소마다 따로 저장됩니다.
 
-## 4.1 제작과 이전 판 보존
+## 4.2 제작과 이전 판 보존
 
-- `src/life.ts`에서 이웃과 부탁, 입구까지 가는 길, 가구와 마을 성장을 다룹니다. `src/villageView.ts`, `src/villagePanel.ts`는 이동과 조작, `src/villageArt.ts`, `src/inside.ts`와 `src/village.css`는 마을 풍경과 집 안을 그립니다. 새 기록은 `urimal.v41.core1000`에만 저장합니다.
+- `src/depth42.ts`가 마을의 입체 그림, 시야와 자리 찾기를 맡습니다. `src/carve.ts`, `src/cast42.ts`, `src/lots42.ts`, `src/valley42.ts`에서 인물과 동물, 건물, 물길과 숲을 직접 그립니다. `src/build42.ts`와 기존 `src/town.ts`가 같은 터와 재료를 사용합니다.
+- 마을 회관은 제작자가 지정한 입체 제작 도구에서 이번 판을 위해 새로 만든 한옥입니다. 원본에서 겉면과 색을 추려 `scene/hall.json`에 넣습니다. 개인 작업 주소와 인증 정보는 포함하지 않습니다. 모험 중 외부 제작 도구에 접속하거나 이용량을 쓰지 않습니다.
+- 회관을 다시 가공할 때만 `v2`에서 `npm install --prefix tools --no-save meshoptimizer@1.3.0 sharp@0.35.6` 후 `node tools/hall.mjs source.glb scene/hall.json`을 실행합니다. 원본과 같은 구조의 단일 형상만 지원합니다.
+
+- `src/life.ts`에서 이웃과 부탁, 입구까지 가는 길, 가구와 마을 성장을 다룹니다. `src/villageView.ts`, `src/villagePanel.ts`는 이동과 조작, `src/villageArt.ts`, `src/inside.ts`와 `src/village.css`는 마을 풍경과 집 안을 그립니다. 새 기록은 `urimal.v42.core1000`에만 저장합니다.
 
 - `src/voice.ts`가 말재주와 말꽃나무, 돌거인의 진행 기록을 맡습니다. `src/voiceArt.ts`, `src/voiceView.ts`, `src/giant.ts`, `src/voice.css`가 그림, 조작과 겨루기를 맡습니다.
 
-- 4.0판의 화면과 원본을 `v40/`에, 3.9판을 `v39/`에, 3.8판을 `v38/`에, 3.7판을 `v37/`에, 3.6판을 `v36/`에, 3.5판을 `v35/`에, 3.4판을 `v34/`에, 3.3판을 `v33/`에, 3.2판을 `v32/`에, 3.1판을 `v31/`에, 3.0판을 `v30/`에, 2.5판을 `previous/`에 보존합니다. 제작할 때 `dist/index.html`, `dist/v40/index.html`, `dist/v39/index.html`, `dist/v38/index.html`, `dist/v37/index.html`, `dist/v36/index.html`, `dist/v35/index.html`, `dist/v34/index.html`, `dist/v33/index.html`, `dist/v32/index.html`, `dist/v31/index.html`, `dist/v30/index.html`, `dist/previous/index.html`을 함께 만듭니다. 4.0의 원본은 0a332bd5625ebd37cd2acd84854ce665e1f21e94, 3.9의 원본은 b5d81ded86274bd468caaed73be4ecd842d8e970, 3.8의 원본은 ac8002ef0a5922a9133862145c7fb3c898bbc28c, 3.7의 원본은 17e9bc4d2cfc10b0e9b5d02f4bdc0a8f363ee08c, 3.6의 원본은 ecc0f4246df0983c1dde7532de8e9307031e8c8a, 3.5의 원본은 19b1fa65b905cc7429ea01b97aaabd10dcf5ecf5, 3.4의 원본은 5fa98e2f9249d5ba12c8153e1b928dbc9446726c, 3.3의 원본은 068bbbf8e348d44f9cc7a7d6110d2fd944a6afea, 3.2의 원본은 7dcab7d5b460a8fa84fbfa2caf0ee3e5a06f90bd, 3.1의 원본은 1d6db3f365be5b336d7cf1ecb7ab6b18f587c17a, 3.0의 원본은 1d8d92fb6e427358c9ae7ff9f00dc61132aca9e1, 2.5의 원본은 bba29b412dc9f6595f9c878222c7e1749591cfee입니다.
+- 4.1.2판의 화면과 원본을 `v41/`에, 4.0판을 `v40/`에, 3.9판을 `v39/`에, 3.8판을 `v38/`에, 3.7판을 `v37/`에, 3.6판을 `v36/`에, 3.5판을 `v35/`에, 3.4판을 `v34/`에, 3.3판을 `v33/`에, 3.2판을 `v32/`에, 3.1판을 `v31/`에, 3.0판을 `v30/`에, 2.5판을 `previous/`에 보존합니다. 제작할 때 `dist/index.html`, `dist/v41/index.html`, `dist/v40/index.html`, `dist/v39/index.html`, `dist/v38/index.html`, `dist/v37/index.html`, `dist/v36/index.html`, `dist/v35/index.html`, `dist/v34/index.html`, `dist/v33/index.html`, `dist/v32/index.html`, `dist/v31/index.html`, `dist/v30/index.html`, `dist/previous/index.html`을 함께 만듭니다. 4.1.2의 원본은 2425f1cd828aa860cb54ed99e52a330845791d79, 4.0의 원본은 0a332bd5625ebd37cd2acd84854ce665e1f21e94, 3.9의 원본은 b5d81ded86274bd468caaed73be4ecd842d8e970, 3.8의 원본은 ac8002ef0a5922a9133862145c7fb3c898bbc28c, 3.7의 원본은 17e9bc4d2cfc10b0e9b5d02f4bdc0a8f363ee08c, 3.6의 원본은 ecc0f4246df0983c1dde7532de8e9307031e8c8a, 3.5의 원본은 19b1fa65b905cc7429ea01b97aaabd10dcf5ecf5, 3.4의 원본은 5fa98e2f9249d5ba12c8153e1b928dbc9446726c, 3.3의 원본은 068bbbf8e348d44f9cc7a7d6110d2fd944a6afea, 3.2의 원본은 7dcab7d5b460a8fa84fbfa2caf0ee3e5a06f90bd, 3.1의 원본은 1d6db3f365be5b336d7cf1ecb7ab6b18f587c17a, 3.0의 원본은 1d8d92fb6e427358c9ae7ff9f00dc61132aca9e1, 2.5의 원본은 bba29b412dc9f6595f9c878222c7e1749591cfee입니다.
 - `src/town.ts`는 마을의 재료, 배치와 놀이, `src/townArt.ts`는 마을 그림과 움직임, `src/townView.ts`와 `src/town.css`는 꾸미기와 조작을 맡습니다.
 - `src/hollow.ts`는 숨은 길 일곱 곳의 이동, 길 비추기와 보상, `src/hollowView.ts`와 `src/hollow.css`는 조작과 보물 지도를 맡습니다. `src/hollowArt.ts`와 `src/relics.ts`는 기존 풍경 위에 길과 보물을 직접 그립니다. 이전 판의 모험 기록에 새 자료를 덧쓰지 않습니다.
 - `src/companions.ts`는 동물 친구와 놀이, 낱말 매듭, 기억한 차림을 맡습니다. `src/companyView.ts`와 `src/company.css`에 친구와 옷차림의 그림 및 조작을 모았습니다.

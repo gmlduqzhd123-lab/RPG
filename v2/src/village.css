@@ -172,3 +172,36 @@
 body.hideKeys .fastList kbd{display:none}
 body.large .hamPanel p{font-size:17px}
 #sheet[data-page=prize] .content:has(.townPrize+.treasure){gap:8px}
+
+/* 입체 그림은 조작과 글자가 있는 면 바로 아래에 놓는다. */
+.hamMap .villageDepth{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto}
+#village.overVillage{position:relative;touch-action:none;background:transparent}
+.hamlet .hamSky{left:7px;pointer-events:none}
+.hamSky button,.hamSky .spin42{pointer-events:auto}
+#sheet .hamSky [hidden],.hamMap .villageDepth[hidden]{display:none}
+.hamSky .spin42,.lotChoice,.lotStock{display:flex;gap:4px;align-items:center;justify-content:space-between}
+.hamSky [data-action=hamClock]{margin-left:auto}
+#sheet .spin42 button{min-width:39px;font-size:21px;line-height:1;padding:4px 7px}
+#sheet .spin42 [data-action=hamNorth]{font-size:14px}
+#sheet .hamSky button{box-shadow:0 2px 5px #17343848;border-color:#fffcdd;color:#fffcee}
+.lotStock{font-size:15px;color:#ffe59a;border-radius:11px;padding:9px 12px;background:#102943}
+.lotKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#sheet .lotKeys button.used{background:#206e65}
+#sheet .lotKeys button.here{background:#ffda69;color:#532a1b;border-color:#fffac3}
+.lotChoice b{font-size:19px;color:#fff3bd}
+#sheet .lotChoice button{padding-inline:9px}
+@media(max-width:700px),(max-height:510px){
+ .hamlet .hamSky{left:4px;right:4px;gap:3px}
+ #sheet .hamlet .hamSky button{font-size:12px;min-width:0;min-height:33px;padding:4px 6px}
+ #sheet .spin42 button:not([data-action=hamNorth]){min-width:31px;font-size:18px}
+ .hamSky .spin42{gap:2px}
+ .lotKeys{gap:4px}
+ #sheet .lotKeys button{min-height:36px}
+}
+@media(max-width:375px),(max-height:385px){
+ #sheet .hamSky [data-action=hamNorth]{display:none}
+ #sheet .hamlet .hamSky button{font-size:11px;padding:2px 4px}
+}
+@media(max-width:375px) and (min-width:315px) and (min-height:386px){
+ #sheet .hamlet .spin42 [data-action=hamNorth]{display:inline-flex}
+}
