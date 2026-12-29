@@ -1,3 +1,4 @@
+import {Town,checkTown} from './town'
 import {Hunt,checkHunt} from './hollow'
 import {Company,pattern,signs,befriend,rank,hearts,checkCompany,tie,putOn} from './companions'
 import {Plot,garden,meet,useWord} from './bloom'
@@ -13,7 +14,7 @@ import {Leap} from './leap'
 import {buds,walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure=Company&{
- hunt?:Hunt,
+ town?:Town,hunt?:Hunt,
  assist?:boolean,priorAuto?:boolean,bell?:number, garden?:Plot,unread?:number[],airSeeds?:number[]
  winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
@@ -74,7 +75,7 @@ export function upgrade(data:any,job:number):Adventure|null{
   data.track=d;data.phase='field'
  }
  if(!valid(data,job))return null
- return checkHunt(checkCompany(data))
+ return checkTown(checkHunt(checkCompany(data)))
 }
 export function valid(s:any,job:number):s is Adventure{
  return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&

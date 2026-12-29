@@ -1,0 +1,214 @@
+#sheet .restGrid:has(.townLink) button:is([data-action=archive],[data-action=met]){grid-column:span 2;flex-direction:row;min-height:42px}
+#sheet .mapHunt:has(.townLink):has(button:nth-child(3)){grid-template-columns:1fr 1.23fr 1.42fr}
+#sheet :is(.restGrid,.mapHunt) button.townLink{border-color:#88ddc5;background:linear-gradient(140deg,#277568,#21525c);color:#fffbcd}
+.townLink:before{content:"";display:inline-block;flex:none;width:29px;height:29px;background:url(./art/props.webp) 0 50%/400% 300%;filter:drop-shadow(0 1px #173d46)}
+.townPrize{font-size:14px;text-align:center;color:var(--mint)}
+#sheet[data-page=town]{background:radial-gradient(ellipse,#1836539e 0%,#071029e8 95%)}
+#sheet .window.myTown{width:min(1160px,100%);border:2px solid #88b8bd;border-radius:21px;background:linear-gradient(160deg,#243f54,#12223c 64%);box-shadow:0 0 0 4px #0a1834,0 21px 75px #070e20ad,inset 0 0 0 4px #29495c}
+#sheet .myTown img,#townLand{image-rendering:auto}
+#sheet .myTown button{padding:6px 5px;border-radius:12px;min-height:42px;min-width:0;font-size:16px;line-height:1.22;font-weight:800;gap:5px;background:linear-gradient(#345670,#28445f);border:1.5px solid #5d8098;box-shadow:inset 0 2px #ffffff17,0 3px #0e1a30}
+#game #sheet .myTown button.keyAim:not(:focus-visible){outline:none;box-shadow:0 2px #0e1a30}
+#sheet .myTown button.marked,#sheet .myTown button.townGo{background:linear-gradient(150deg,#fff0aa,#ffc959);color:#402c2a;border-color:#fff1ae;box-shadow:0 3px #b7772e}
+#sheet .myTown button.ready:not(.marked){background:#a13549;border-color:#ffab83;color:#fff8c3}
+#sheet .myTown button.townBack{background:#1c314a}
+.townBar,.townStock,.townStock span,.townCost,.townCost span,.townFriend,.townPicked,.townRounds,.townWishes>div{display:flex;align-items:center}
+.townBar{gap:12px;padding:11px 16px 10px;background:linear-gradient(110deg,#275d64 0%,#203953 70%);border-bottom:2px solid #0e1d31}
+#sheet .myTown button.townName{font-size:24px;font-weight:900;letter-spacing:-.04em;color:#fff2bf;gap:10px;white-space:nowrap;background:none;border-color:transparent;box-shadow:none}
+#sheet .townName small{font-size:13px;color:#d6fff2;padding:4px 8px 5px;border:1px solid #639b9f;border-radius:9px;background:#173e4ca6}
+.townStock{margin-left:auto;gap:8px}
+.townStock span{background:#12253bde;border:1px solid #61788c;border-radius:22px;padding:3px 14px 3px 6px;gap:6px;font-size:19px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.townStock img{width:32px}
+.townStock small{font-size:15px;color:#fff2d4}
+#sheet .myTown .townTime{min-width:90px;color:#fff0aa}
+#sheet .myTown .townClose{width:44px;background:#843e49;border-color:#de9184}
+#sheet .myTown .townContent{display:grid;grid-template-columns:minmax(0,1fr) 362px;align-items:stretch;gap:14px;padding:14px;overflow:hidden}
+.townLawn{display:flex;flex-direction:column;align-items:center;min-height:0;justify-content:center;gap:10px}
+#townLand{width:100%;height:auto;aspect-ratio:720/500;max-height:calc(100% - 57px);object-fit:fill;border-radius:15px;cursor:pointer;outline:2px solid #0a192f;box-shadow:0 4px 9px #030d273f;touch-action:manipulation}
+#townLand:focus-visible{outline:3px solid #fff394}
+.townNote{display:grid;place-items:center;text-align:center;width:100%;min-height:47px;border-radius:12px;border:1px solid #a07846;color:#ffecb7;background:linear-gradient(100deg,#483333,#352937);padding:7px 11px;line-height:1.35;font-size:17px}
+.townTools{overflow:auto;scrollbar-width:thin;scrollbar-color:#6b99a8 #172b40;padding:6px;display:flex;gap:13px;flex-direction:column;min-height:0;overscroll-behavior:contain}
+.townTools>*{flex-shrink:0}
+.townModes,.townSets,.townWords,.townPlans,.townEdit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.townModes{grid-template-columns:.8fr 1.13fr 1fr 1.15fr}
+#sheet .myTown .townModes button{padding:7px 1px;font-size:15px;min-height:48px}
+.townPage{display:flex;flex:1 0 auto;flex-direction:column;justify-content:space-evenly;gap:13px;padding:14px 13px 15px;border:1px solid #44657d;background:linear-gradient(#0d2139,#1d3651);border-radius:16px;text-align:center}
+.townPage h3{flex:none;font-size:22px;line-height:1.25;font-weight:900}
+.townPage p,.townTip{line-height:1.48;font-size:15px;color:#edf9fe;text-wrap:pretty}
+.townTip{font-size:14px;color:#d4e6fa}
+#sheet .myTown :is(.townSets,.townWords) button{font-size:15px;padding:5px 1px}
+#sheet .myTown .townSets button.marked{background:#21685e;border-color:#75dfbf;color:#acfcd2}
+.townPlans,.townEdit{grid-template-columns:1fr 1fr;gap:12px}
+.townPlans{flex:1}
+#sheet .myTown button.townCard{display:flex;flex-direction:column;gap:5px;padding:9px 3px 8px;border:2px solid #c29d70;background:linear-gradient(#fffae6,#ffedc2);color:#513424;box-shadow:inset 0 -4px #ddc18b,0 3px #0b162c}
+#sheet .myTown button.townCard.marked{background:linear-gradient(#fff6ba,#ffdc7a);border-color:#fff7b9;box-shadow:0 0 0 3px #f4ac38,inset 0 -3px #f8b850}
+#sheet .myTown button.townCard>:is(img,.townTile){width:min(96px,10vh);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 2px #77351e2b)}
+.townCard strong{font-size:17px;font-weight:900}
+.townCost{justify-content:center;gap:4px}
+.townCost span{gap:1px;font-size:15px;font-weight:900;color:#fff4cd;background:#3d4858;border-radius:20px;padding:1px 6px 1px 1px}
+.townCost span.low{background:#ac3648;color:white}
+.townCost img{width:23px}
+.townFinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.townFinds span{border-radius:12px;background:#fff2c9;border:2px solid #d4b782;padding:4px 0}
+.townFinds span.found{background:#254556;border-color:#558897}
+.townFinds img{width:54px;vertical-align:middle}
+.townFinds .found img{opacity:.38}
+.townFriend,.townPicked,.townRounds{justify-content:center;gap:13px}
+.townFriend .sprite,.townPicked>:is(img,.townTile){width:104px;height:104px}
+.townRounds i{border-radius:50%;border:2px solid #a8c5d8;background:#08182d;width:22px;height:22px}
+.townRounds .filled{background:radial-gradient(circle at 30% 24%,#ffdc77,#ff5f4d);border-color:#ffedb4}
+.townWishes{display:grid;gap:9px;text-align:left}
+.townWishes>div{border-radius:10px;gap:10px;background:#284361;padding:9px 12px}
+.townWishes span{display:grid;place-items:center;color:#e3f2ff;background:#152944;border-radius:28px;width:28px;height:28px}
+.townWishes>div.done{background:#164847;color:#d6ffdb}
+.townWishes .done span{background:#a4ebbd;color:#063e39}
+@media(min-width:761px) and (min-height:540px){
+ #sheet .myTown.window{width:min(1160px,100%,calc(144dvh + 152px))}
+ #sheet .myTown .townContent{grid-template-columns:minmax(0,1fr) min(34%,362px)}
+}
+@media(max-width:980px),(max-height:680px){
+ #sheet .myTown .townContent{gap:8px;padding:9px}
+ #sheet .myTown button{font-size:14px;min-height:36px}
+ #sheet .myTown :is(.townModes,.townSets,.townWords) button{font-size:13px;min-height:36px;padding:4px 1px;letter-spacing:-.05em}
+ .townBar{padding:7px 10px;gap:7px}
+ #sheet .myTown button.townName{font-size:19px;gap:7px}
+ .townStock span{padding:2px 9px 2px 4px;font-size:16px;gap:3px}
+ .townStock img{width:27px}
+ .townStock small{font-size:13px}
+ .townNote{min-height:42px;padding:6px;font-size:14px}
+ .townPage{gap:9px;padding:10px}
+ .townTools{gap:10px}
+ .townModes,.townWords,.townSets{gap:5px}
+ #sheet .myTown button.townCard{gap:3px;padding:5px 1px 7px}
+ #sheet .myTown button.townCard>:is(img,.townTile){width:65px}
+ .townCost span{font-size:13px;padding-right:4px}
+ .townCost img{width:19px}
+ .townCard strong{font-size:15px}
+ .townPage h3{font-size:18px}
+ .townPage p,.townTip{font-size:13px}
+ .townPlans,.townEdit{gap:9px}
+ .townFinds img{width:36px}
+ .townFriend .sprite,.townPicked>:is(img,.townTile){width:75px;height:75px}
+ .townWishes>div{padding:4px 8px;font-size:14px}
+}
+@media(max-width:900px) and (min-height:540px) and (orientation:portrait){
+ #sheet .myTown.window{width:min(554px,100%);height:min(calc(100dvh - 28px),calc(min(49dvh,520px,100vw - 46px) * .69445 + 507px))}
+ #sheet .myTown .townContent{flex:1;grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .townBar{display:grid;grid-template-columns:1fr auto auto;padding:6px 9px;gap:7px}
+ .townStock{grid-row:2;grid-column:1/-1;width:100%;justify-content:space-between;gap:4px}
+ .townStock span{flex:1;justify-content:center;font-size:15px;padding:1px 5px 1px 1px}
+ .townStock img{width:24px}
+ #sheet .myTown .townTime{min-width:62px;font-size:13px}
+ #sheet .myTown .townClose{width:36px}
+ #sheet .myTown .townName{justify-self:start;padding:3px 1px}
+ #sheet .myTown .townName small{padding:3px 5px;font-size:12px}
+ .townLawn{gap:7px}
+ #townLand{max-height:none;width:min(100%,49dvh)}
+ .townNote{padding:4px 9px;height:45px;line-height:1.24}
+ .townTools{padding:5px 3px}
+ .townTools .townPage{padding:9px}
+ .townTip{font-size:13px}
+ #sheet .myTown button.townCard{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:5px;row-gap:0;padding:4px 1px 8px}
+ #sheet .myTown button.townCard>:is(img,.townTile){width:min(13vw,61px)}
+ .townCard .townCost{grid-column:span 2}
+ .townCost{gap:2px}
+ .townCost span{padding:0 4px 0 1px}
+ .townCost img{width:18px}
+ .townWishes{gap:5px}
+}
+@media(max-width:369px){
+ #sheet .myTown .townName small{display:none}
+ #sheet .myTown .townName{font-size:16px}
+ #sheet .myTown button.townCard>:is(img,.townTile){width:37px}
+ .townCost img{width:15px}
+ .townCost span{font-size:12px;padding-right:3px}
+ .townStock small{font-size:12px}
+}
+@media(max-height:539px),(max-width:760px) and (orientation:landscape){
+ #sheet[data-page=town]{padding:5px max(6px,env(safe-area-inset-left))}
+ #sheet .myTown.window{max-height:calc(100dvh - 12px);border-radius:14px;width:min(1050px,100%)}
+ .townBar{padding:3px 8px;gap:5px}
+ .townStock{gap:4px}
+ .townStock span{font-size:14px;padding:0 7px 0 1px}
+ .townStock img{width:24px}
+ #sheet .myTown button.townName{font-size:17px;padding:2px 0}
+ #sheet .myTown .townTime{min-width:65px;font-size:13px}
+ #sheet .myTown .townClose{width:36px}
+ #sheet .myTown .townContent{grid-template-columns:minmax(0,1fr) min(41%,320px);gap:4px;padding:5px}
+ .townNote{min-height:39px;font-size:13px;padding:2px 6px;line-height:1.25}
+ .townLawn{gap:6px}
+ #townLand{max-width:min(100%,calc(144dvh - 169px));max-height:none}
+ .townTools{gap:8px;padding:4px}
+ .townModes{position:sticky;top:-4px;z-index:3;background:#172c46;padding-block:4px}
+ #sheet .myTown :is(.townModes,.townSets,.townWords) button{min-height:34px;font-size:12px}
+ .townPage{padding:7px;gap:8px}
+ #sheet .myTown button.townCard>:is(img,.townTile){width:49px}
+ .townWishes{gap:6px}
+ .townWishes>div{padding:2px 6px}
+ .townCost{gap:2px}
+ .townCost img{width:16px}
+ .townCost span{padding-right:3px}
+}
+@media(max-width:660px) and (orientation:landscape){
+ .townStock small,.townName small{display:none}
+ .townSets,.townWords,.townModes{grid-template-columns:1fr 1fr}
+ .townCost img{width:15px}
+ .townCost span{font-size:12px;padding-right:2px}
+ .townModes{position:static}
+}
+@media(max-width:720px){body.large #sheet .restGrid:has(.townLink) button:is([data-action=archive],[data-action=met]){grid-column:auto}}
+body.large #sheet .myTown .townNote{font-size:clamp(15px,1.8vw,19px)}
+body.large #sheet .myTown .townPage p{font-size:16px;line-height:1.35}
+.myTown .townTile{display:block;flex:none;background-image:url(./art/props.webp);background-size:400% 300%}
+@media(min-width:761px) and (max-width:840px) and (min-height:540px) and (orientation:landscape){
+ #sheet .myTown .townContent{grid-template-columns:minmax(0,1fr) 272px}
+ .townCost{gap:2px}
+ .townCost img{width:16px}
+}
+@media(max-width:510px) and (orientation:landscape){
+ .townCost span{padding:0 1px;font-size:11px}
+ .townCost img{width:12px}
+}
+@media(orientation:portrait) and (max-width:399px) and (min-height:540px){
+ .townPlans{gap:8px}
+ #sheet .myTown button.townCard{column-gap:3px;padding-block:3px 5px}
+ #sheet .myTown button.townCard>:is(img,.townTile){width:min(11vw,46px)}
+ .townCard strong{font-size:14px}
+ .townCard .townCost img{width:18px}
+}
+@media(min-height:740px) and (max-width:760px) and (orientation:portrait){
+ #sheet .myTown button.townCard>:is(img,.townTile){width:min(14vw,64px)}
+ #sheet .myTown .townCard strong{font-size:15px}
+ .townPlans{flex:1}
+ .townCard .townCost img{width:21px}
+}
+@media(max-width:360px) and (min-height:540px) and (orientation:portrait){
+ #sheet .myTown button.townCard>:is(img,.townTile){width:32px}
+ #sheet .myTown button.townCard strong{font-size:13px}
+ .townBar{gap:4px}
+}
+@media(orientation:portrait) and (max-height:700px) and (min-height:540px){
+ #sheet[data-page=town]{padding:5px max(6px,env(safe-area-inset-left))}
+ #sheet .myTown.window{max-height:calc(100dvh - 14px);height:calc(100dvh - 14px)}
+ #sheet .myTown .townContent{padding:5px 7px;gap:3px}
+ .townBar{padding:3px 7px;gap:4px}
+ .townStock span{padding-block:0}
+ .townLawn,.townTools,.townPage{gap:6px}
+ .townNote{height:38px;padding:2px 6px;font-size:13px}
+ #townLand{max-width:min(100%,calc((100dvh - 378px) * 1.44))}
+ #sheet .myTown .townPage{padding:6px 8px}
+ #sheet .myTown .townCard .townCost img{width:16px}
+}
+@media(orientation:landscape) and (max-height:490px){
+ #sheet .myTown .townCard{gap:2px}
+ #sheet .myTown button.townCard>:is(img,.townTile){width:42px}
+ .townPage,.townTools{gap:6px}
+ .townPage{padding:6px}
+ .townCard strong{font-size:14px}
+ .townTip{font-size:12px}
+}
+@media(min-width:661px) and (max-height:414px) and (orientation:landscape){
+ #sheet .myTown button.townCard{display:grid;grid-template-columns:auto auto;row-gap:1px;column-gap:2px;padding:2px 3px 5px}
+ #sheet .myTown button.townCard>:is(img,.townTile){width:34px}
+ .townCard .townCost{grid-column:span 2}
+ .townPlans{gap:8px}
+}

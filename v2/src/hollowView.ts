@@ -47,7 +47,7 @@ export function cabinet(s:Adventure,i:number,coins:number){
   const w=words[id-1]
   return '<p>'+r.lines[k].replace(w.word,'<b>'+w.word+'</b>')+'<small>'+w.meaning+'</small></p>'
  }).join('')}</div>
- <div class="afterHunt" role="status">${worn?'지금 이 보물을 달고 있어요. ':''}${after}</div>
+ <div class="afterHunt" role="status">${worn?'지금 이 보물을 달고 있어요. ':''}${after}${coins>0?'　마을 재료 · 나무 2 · 돌 2 · 씨앗 3':''}</div>
  <div class="huntFeet">${button('pinGem:'+i,worn?'보물 떼기':'보물 달기',worn?'green':'gold','aria-pressed="'+worn+'"')}${button('den:'+i,s.hunt?.camps[i]?'이어서 걷기':'다시 탐험하기')}
  ${button('hunt','보물 지도') }${button('close','모험으로 돌아가기')}</div>`
 }

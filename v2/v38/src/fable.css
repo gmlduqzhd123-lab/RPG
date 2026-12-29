@@ -1,0 +1,84 @@
+/* Printed lettering and painted emblems share one scale on every screen. */
+:root{
+ --body:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+ --pixel:var(--body);--paper:#fff7df;--gold:#ffdb7e;--muted:#d4e3f9;
+}
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+#game canvas,#game img,.sprite,.avatar{image-rendering:auto!important}
+#field canvas{width:100%!important;height:100%!important}
+#kingdom{background:#244d6c url('./art/cover.webp') 65% 48%/cover no-repeat}
+.kingdom .mist{background:linear-gradient(90deg,#061c38b8,#12305b4d 37%,transparent 65%),linear-gradient(0deg,#101c3bd1,transparent 20%)}
+#game #gametitle{
+ position:relative;clip-path:none;display:block;width:100%;height:auto;margin:0;text-align:center;
+ font:1000 clamp(43px,min(8.1vw,12vh),140px)/1.07 var(--body);letter-spacing:-.075em;
+ color:#fffbec;paint-order:stroke fill;-webkit-text-stroke:.083em #132c50;
+ filter:drop-shadow(0 .053em 0 #102749) drop-shadow(0 .063em .095em #05163869);
+}
+#gametitle b{display:block;color:#ffd064;font-weight:inherit}
+.royal .legend{font-size:clamp(16px,min(2.1vw,3vh),29px);font-weight:750;text-shadow:0 2px 3px #0d1a3b,0 0 9px #0a2045;letter-spacing:.025em}
+.royal .legend i{height:1px;background:linear-gradient(90deg,transparent,#ffda87)}
+.kingdom .edition,.kingdom .prior,.kingdom .placard,.sys button,.credit{
+ background:#0c2544eb;border:1px solid #ffdc9377;border-radius:24px;
+ font-weight:700;box-shadow:0 3px 10px #08133136
+}
+.kingdom .sys .square{border-radius:50%}
+.door button,.top h2,.window h3,.role strong,.atlas button,.dialog strong,#hud button,#level{font-weight:800}
+#game .twin button,#game .door .plain{
+ border:1px solid #c5e6ffb5;background:linear-gradient(#243f63f7,#102a4cf5);
+ box-shadow:inset 0 1px #fff2,0 3px 0 #07132bb0,0 6px 14px #0a102943;border-radius:15px
+}
+#game .gold{
+ border:2px solid #fff0b3;background:linear-gradient(165deg,#ffeb9b,#ffce5c 58%,#ffb33b);
+ color:#382338;text-shadow:0 1px #fff5c2a6;box-shadow:inset 0 -3px #da802c70,0 3px #844520,0 7px 18px #0617334f;
+ font-weight:850
+}
+#game .door .primary{border-radius:20px}
+.door .primary .face,.summary .face,.row .face,.travelStamp .face{border-radius:50%;box-shadow:0 0 0 2px #ffefb8}
+#game .primary .sprite:not(.face){width:1.07em;height:1.07em}
+#game .door .primary small{color:#533740}
+#game .window{
+ border:1.5px solid #f5d997;box-shadow:0 17px 52px #040e2b88,0 0 0 4px #0d264be6,inset 0 0 0 3px #fff1;
+ border-radius:22px;background:radial-gradient(ellipse at 70% -14%,#30567a,transparent 60%),linear-gradient(145deg,#183458,#10203c 83%)
+}
+#game .window .top{background:#102445a6;border-bottom:1px solid #ffc97766}
+#game .role{border-radius:17px;background:#172f52}
+#game .role[aria-pressed=true]{border-color:#ffe289;background:#284764;box-shadow:0 0 0 2px #ffdf75,0 5px 18px #080e2959}
+#game .role .avatar{aspect-ratio:1;background-image:url('./art/heroes.webp');background-size:300% 100%;border-radius:13px 13px 0 0}
+#game .role strong{font-weight:850}
+#game .window .dialog .face{border-radius:17px}
+#game .window button:not(.role,.gold,.secret,.square,.here,[aria-pressed=true]):enabled{border-radius:12px}
+#game .window button.keyAim:enabled,#game .door button.keyAim:enabled{outline:3px solid #8cf4ef;outline-offset:3px}
+#game .window .top .square{border-radius:50%}
+#hud{
+ --glass:linear-gradient(135deg,#19395bee,#102340f5 72%,#132944f7);
+ --raise:inset 0 1px 0 #ffffff23,0 0 0 1.5px #0b2442ba,0 4px 12px #10213746;
+ --border:#abcce1;
+}
+#hud .enamel,#hud .quickKey{border-width:1.5px;border-radius:15px}
+#hud .crest .face{border:1.5px solid #ffe4a4;border-radius:50%;box-shadow:0 0 0 2px #071933,0 3px 9px #06163250}
+#hud #vitals .bar,#hud #xp .bar{border-radius:16px;border-color:#07152b}
+#hud #vitals .bar i{background:linear-gradient(#ff9d96,#f45c6d 42%,#e34059 87%,#ad3651)}
+#hud #xp .bar i{background:linear-gradient(#95f4ff,#3acdda)}
+#hud #vitals b{text-shadow:0 1px 2px #581e38,0 0 3px #4a102b}
+#game #hud .stepKey{border-radius:25%;box-shadow:var(--raise)}
+#game .sprite{filter:drop-shadow(0 1px 1px #0c183239)}
+@media(max-aspect-ratio:10/11){
+ #kingdom{height:68%;background-position:72% 50%}
+ .kingdom .mist{background:linear-gradient(180deg,#0e234367,transparent 32%,transparent 46%,#132845 66%,#0c1c33)}
+ #game #gametitle{font-size:clamp(38px,min(13vw,7.7vh),97px)}
+ .royal .legend{font-size:clamp(14px,2.25vh,24px)}
+ .door{top:58%}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #game #gametitle{font-size:min(6vw,9.2vh);white-space:nowrap}
+ #gametitle b{display:inline}
+ #game .door .primary{border-radius:13px}
+ #game .role .avatar{aspect-ratio:1.46;background-size:300% auto}
+}
+@media(max-width:370px){
+ #game .role{border-radius:12px}
+ #game .role .avatar{border-radius:8px 8px 0 0}
+}
+@media(hover:hover) and (pointer:fine){
+ .door button:hover:enabled,.window button:hover:enabled,.sys button:hover:enabled{filter:brightness(1.13)}
+}

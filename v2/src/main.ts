@@ -106,6 +106,7 @@ async function launch(){
    }else if(k==='NumpadEnter'){e.preventDefault();if(!e.repeat)e.target.click()}
    return
   }
+  if(ui.view==='town'&&ui.town?.key(e))return
   if(ui.view==='den'&&ui.walk){
    const d=['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].indexOf(k)
    if(d>=0){
