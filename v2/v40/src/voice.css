@@ -1,0 +1,180 @@
+/* 말이 살아나는 왕국 */
+.spellArt{width:34px;height:34px;flex:none;display:block;pointer-events:none}
+#hud .incant{display:flex;gap:3px}
+#hud .incant button{min-height:46px;display:flex;align-items:center;gap:6px;padding:3px 8px;border:1.5px solid #95dfd1;box-shadow:0 3px #122437a8;background:linear-gradient(#194b58,#143751);color:#fff5d7}
+#hud .incant .castWord{min-width:152px;justify-content:flex-start;border-radius:13px 6px 6px 13px}
+#hud .incant .castWord[aria-disabled=true]{background:linear-gradient(#38455d,#1e2940);border-color:#7f97b5}
+#hud .incant .pickWord{background:linear-gradient(#314c70,#192d48);border-color:#86afd3;color:#f0ffff;border-radius:6px 13px 13px 6px}
+#hud .castWord span{display:grid;gap:2px;text-align:left}
+#hud .castWord b{font:normal 16px/1.1 var(--pixel);color:#aefad8}
+#hud .castWord small{font:600 12px/1.1 var(--body);white-space:nowrap}
+#hud .incant kbd{position:static;padding:2px 3px;border:1px solid #8edccc77;color:#d5fff4;font-size:11px;margin-left:auto}
+#hud[data-ch="0"] #where{display:none}
+#hud .fieldOptions{gap:7px}
+#hud .task em{white-space:nowrap}
+.shelfChoice,.treeActions,.voiceGrid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#sheet .shelfChoice button{min-height:42px;padding:5px 3px;font-size:15px;color:#b7cde8;border:1px solid #506384;background:#15243d;box-shadow:none}
+#sheet .shelfChoice .chosen{color:#ffecae;border-color:#f4ca6c;background:linear-gradient(#5a4a48,#3a3443);box-shadow:inset 0 -3px #e5ad52}
+#sheet .restGrid .brightPath{background:linear-gradient(#296779,#164052);border-color:#84d8d4;color:#cdffeb}
+#sheet .restGrid .grovePath{background:linear-gradient(#407c66,#1d524a);border-color:#8ad8a5;color:#e6ffad}
+#sheet .restGrid .rockLink,#sheet .treeActions .rockLink{background:linear-gradient(#695388,#473564);border-color:#cea6ef;color:#fff1d7}
+#sheet .royalPaths .spellArt{width:28px;height:28px}
+#sheet[data-page=menu] .content{display:flex;flex-direction:column;gap:16px}
+#sheet[data-page=menu] .content>*{flex-shrink:0}
+#sheet:is([data-page=giant],[data-page=tree],[data-page=voices]) .window{width:min(94vw,716px);color:#edf7ff}
+#sheet:is([data-page=giant],[data-page=tree],[data-page=voices]) .content{display:flex;flex-direction:column;gap:12px;padding:15px 20px 19px;background:radial-gradient(ellipse at top,#2f5273,#172b49 80%)}
+#sheet:is([data-page=giant],[data-page=tree],[data-page=voices]) .content>*{flex-shrink:0}
+#sheet .voiceIntro,.voiceAuto,.treeBio,.treeFruit{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;line-height:1.43}
+.voiceIntro b,.treeBio b,.treeFruit b{color:#ffde87;font:normal 18px/1.25 var(--pixel)}
+#sheet .voiceGrid .voiceTile{position:relative;display:flex;flex-direction:column;min-width:0;gap:6px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--shine) 21%,#20354d),#1c304f);border:1px solid color-mix(in srgb,var(--shine) 42%,#3c4c71);border-radius:15px;padding:11px 2px}
+#sheet .voiceTile:hover,#sheet .voiceTile[aria-pressed=true]{outline:2px solid var(--shine);outline-offset:-3px}
+.voiceTile em{position:absolute;right:9px;top:6px;color:#affece;font:bold 16px var(--body)}
+.voiceTile .spellArt{width:48px;height:48px}
+.voiceTile b{color:var(--shine);font:normal 19px/1.16 var(--pixel)}
+.voiceTile span{color:#f1f9fc;font:600 14px/1.28 var(--body);text-wrap:balance}
+#sheet .voiceAuto button,#sheet .treeActions button{min-height:50px;flex:1;padding:5px;font-size:16px}
+#sheet .voiceAuto button:first-child{flex:1.7}
+.voiceAuto small{font:600 13px/1.4 var(--body);margin-left:6px}
+.voiceTip,.treeSoon,.rockFoot{margin:0;color:#def6fb;text-align:center;font-size:14px;line-height:1.38}
+#sheet .earlyPower{margin:auto;min-height:34px;background:none;padding:4px 12px;color:#ffe999;box-shadow:none;font-size:14px;border:1px solid #657b9a}
+.canopy,.rockGame{width:100%;position:relative}
+.canopy canvas,#stone{width:100%;height:auto;display:block;border-radius:14px;outline:2px solid #fff3b088;outline-offset:-2px}
+.canopy strong,.canopy span{position:absolute;left:10px;padding:7px 12px;border-radius:9px;background:#11293ee0;color:#fff3be;text-shadow:0 1px 2px #10162a}
+.canopy strong{top:10px;font:normal 18px/1.2 var(--pixel)}
+.canopy span{left:auto;right:10px;bottom:10px;color:#fff;font-size:14px}
+.treeLevel{display:flex;gap:5px;margin:3px 0 0}
+.treeLevel b{flex:1;border-radius:4px;text-align:center;background:#172b47;border:1px solid #637c93;color:#bdd1e5;font-size:13px;line-height:24px}
+.treeLevel b.ripe{color:#183948;border-color:#afffe3;background:linear-gradient(#cbef80,#7de6b8)}
+.treeSoon{color:#b6ffe0;font-weight:bold}
+.treeBio,.treeFruit{border-radius:12px;background:#112840;border:1px solid #47688b;padding:11px 13px}
+.treeBio>div{flex:1.1;display:grid;gap:5px}
+.treeBio span{color:#c2edff;font-size:13px}
+.treeBio p{flex:1;margin:0;font-size:14px;line-height:1.46}
+.treeFruit{background:#1c4354;color:#dcfcf4;min-height:52px;padding-block:8px}
+#sheet .treeFruit button{min-width:86px;flex:none;min-height:36px;padding:3px;font-size:14px}
+.rockGame{display:grid;gap:12px;justify-items:center}
+.rockSteps{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rockSteps span{display:flex;gap:6px;padding:5px 2px;border-radius:10px;font-size:14px;align-items:center;justify-content:center;background:#14233d;border:1px solid #4b6384;color:#bed4ef}
+.rockSteps .now{background:#644833;color:#fff2b2;border-color:#ffd87b}
+.rockSteps .won{background:#19514e;border-color:#76d6af;color:#b9ffe0}
+.rockSteps .won b:after{content:' ✓'}
+.rockSteps .spellArt{width:28px;height:28px}
+#stone{cursor:pointer;touch-action:manipulation}
+.rockHint{font:normal 20px/1.4 var(--pixel);color:#fff0b1;text-align:center;text-wrap:balance}
+.beatTrack{height:20px;background:#111d35;border-radius:16px;border:2px solid #8190b9;position:relative;width:90%;margin:3px 0}
+.beatTrack i{position:absolute;inset:0 5% 0 48%;background:repeating-linear-gradient(115deg,#fdb235 0 10px,#ffcb49 10px 20px);border-inline:3px solid #fffbac;border-radius:10px}
+.beatTrack.free i{inset:0}
+.beatTrack b{position:absolute;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 2px #231811)}
+.beatTrack b:after{content:'★';font:900 34px/1 sans-serif;color:white;-webkit-text-stroke:1.5px #733425}
+#sheet .rockGame .strike{width:min(92%,355px);min-height:58px;font:normal 22px/1.18 var(--pixel);gap:10px}
+#sheet .rockGame .strike:not(.hit){background:linear-gradient(#3e5f84,#274160);border-color:#abc5e3;color:#fff8d2}
+.strike small{font:700 14px/1.36 var(--body);padding:3px 9px;color:#fff4b8;border-radius:8px;background:#493a39}
+body.large #sheet :is(.voiceTile span,.treeBio p,.voiceTip,.rockFoot,.treeFruit,.treeSoon,.shelfChoice button){font-size:17px}
+@media(max-width:1050px),(max-height:650px){
+ #hud .incant kbd{display:none}
+ #hud .incant .castWord{min-width:0}
+ #hud .incant button{min-height:42px;padding:3px 6px}
+ #hud .castWord b{font-size:14px}
+ #hud .fieldOptions{gap:5px}
+}
+@media(max-width:720px),(max-height:560px){
+ #hud .incant button{min-height:41px;gap:4px;font-size:13px}
+ #hud .incant .spellArt{width:27px;height:27px}
+ #hud #where .sprite{display:none}
+ #hud #where button{max-width:94px;font-size:12px;min-height:41px}
+ #hud .castWord small{font-size:11px}
+ #hud .incant kbd{display:none}
+ #sheet:is([data-page=giant],[data-page=tree],[data-page=voices]) .content{padding:10px;gap:10px}
+ #sheet[data-page=menu] .content{gap:10px}
+ .voiceGrid,.treeActions,.shelfChoice{gap:7px}
+ #sheet .shelfChoice button{font-size:13px;letter-spacing:-.04em}
+ #sheet .voiceTile span{font-size:13px;line-height:1.32;max-width:92%}
+ .voiceTile .spellArt{width:37px;height:37px}
+ .voiceTile b,.treeBio b,.treeFruit b{font-size:16px}
+ #sheet .voiceIntro{flex-direction:column;gap:4px;font-size:14px;text-align:center}
+ #sheet .voiceGrid .voiceTile{padding:9px 1px;gap:3px}
+ .voiceTip,.rockFoot,.treeSoon{font-size:13px}
+ #sheet .voiceAuto button,#sheet .treeActions button{font-size:14px;min-height:44px}
+ .voiceAuto small{display:block;margin:0;font-size:12px}
+ .treeBio,.treeFruit{padding:9px;line-height:1.34}
+ .treeBio p,.treeBio span{font-size:13px}
+ .canopy strong,.canopy span{font-size:12px;line-height:1.1;padding:5px 6px;top:5px;left:5px}
+ .canopy span{bottom:5px;right:5px;top:auto;left:auto}
+ .treeLevel{gap:3px}
+ .treeLevel b{font-size:12px}
+ .rockSteps span{flex-direction:column;text-align:center;gap:4px;font-size:12px;line-height:1.34}
+ .rockHint{font-size:17px}
+ #sheet .rockGame .strike{font-size:18px;padding-inline:5px;min-height:48px}
+ #sheet .rockGame .strike small{font-size:13px}
+}
+@media(max-width:520px) and (orientation:portrait){
+ #sheet .restGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sheet .restGrid button{min-height:47px;font-size:14px;flex-direction:row}
+ #hud .fieldOptions{max-width:calc(100vw - var(--s)*2)}
+ #hud.hasBoss .incant .castWord small,#hud:not([data-ch="0"]) .incant .castWord small{display:none}
+ #hud.hasBoss .incant .castWord .spellArt{display:none}
+ #hud.hasBoss .fieldOptions .trimKey{display:none}
+}
+@media(max-width:370px){
+ #hud:not([data-ch="0"]) .incant .castWord .spellArt{display:none}
+ #hud #where button{padding:2px;font-size:11px;max-width:69px}
+ #hud .fieldOptions .trimKey{min-width:48px;padding:2px;font-size:12px}
+ #sheet .restGrid button{font-size:13px;padding-inline:2px}
+ .rockSteps span{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #sheet:is([data-page=giant],[data-page=tree],[data-page=voices]) .window{width:min(98vw,830px)}
+ .rockGame{grid-template-columns:56% minmax(0,1fr);grid-template-rows:repeat(4,auto);align-items:center;gap:9px}
+ .rockSteps{grid-area:1/1/2/2;gap:4px}
+ .rockSteps span{font-size:11px;padding:4px 1px;flex-direction:row;text-align:center}
+ .rockSteps .spellArt{display:none}
+ #stone{grid-area:2/1/5/2}
+ .rockHint{font-size:15px;line-height:1.25}
+ .rockFoot{font-size:12px}
+ #sheet .rockGame .strike{font-size:15px;gap:5px}
+ #sheet .rockGame .strike .spellArt{width:24px;height:24px}
+ #sheet .voiceGrid .voiceTile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;min-height:47px;padding:4px 6px}
+ .voiceTile .spellArt{grid-row:span 2;width:27px;height:27px}
+ .voiceTile b{font-size:14px}
+ #sheet .voiceTile span{font-size:12px;max-width:none}
+ #sheet .voiceIntro{flex-direction:row;font-size:13px}
+ #hud .castWord small,#hud.hasBoss .trimKey{display:none}
+}
+@media(max-height:365px) and (orientation:landscape){
+ .rockGame{grid-template-columns:51% minmax(0,1fr);gap:6px}
+ .rockHint{font-size:13px}
+ .rockFoot{font-size:11px}
+ #sheet .rockGame .strike{font-size:13px;min-height:40px;gap:3px}
+ .strike small{padding:3px 5px}
+ #hud .incant .spellArt{display:none}
+}
+#sheet .voiceAuto .gold small{color:#643512}
+#sheet .rockGame .strike.hit{box-shadow:0 0 0 2px #ffe68b,0 0 18px #ffda7c88}
+#sheet .treeActions button.allRipe{color:#abf7d0}
+#sheet[data-page=tree] .treeFruit b{display:inline-block}
+#sheet .rockSteps .won b:after{display:inline}
+@media(orientation:landscape) and (min-height:561px) and (max-height:720px){
+ #sheet[data-page=giant] .window{width:min(93vw,630px)}
+ #sheet[data-page=giant] .content,.rockGame{gap:8px;padding-block:5px}
+ #sheet .rockGame .strike{min-height:44px;padding:3px 8px}
+ .rockHint{font-size:17px}
+ .rockFoot{font-size:13px}
+ .rockSteps span{font-size:13px}
+}
+@media(max-width:520px){
+ #sheet .voiceGrid .voiceTile span{max-width:7em}
+ #sheet .rockSteps span{word-break:keep-all}
+ #sheet .treeFruit{font-size:14px}
+}
+@media(min-width:721px) and (max-width:950px) and (min-height:561px){
+ #hud.hasBoss .fieldOptions :is(.soundKey,.wideKey,.trimKey){display:none}
+ #hud.hasBoss #boss{left:auto;right:calc(var(--s) + 110px);transform:none}
+ #hud.hasBoss .incant .castWord small{display:none}
+ #hud.hasBoss .incant .castWord{min-width:0}
+ #hud.hasBoss #where button{min-width:0;padding-inline:7px}
+}
+#hud .incant b i{display:none}
+@media(max-width:520px),(orientation:landscape) and (max-height:560px){
+ #hud .incant b i{display:block;text-align:center;font:600 11px/1.1 var(--body);color:#ffe39b;margin-top:2px}
+ #hud .castWord[aria-disabled=true] small{display:none}
+}

@@ -6,7 +6,7 @@ export const gifts=['은방울','달빛 자개','제비깃','고래 조개','도
 export const titles=['새싹 모험가','종소리 지킴이','달빛 뱃사공','하늘 길잡이','고래의 벗','장터의 별','봄을 부른 이']
 export const steps=[10,50,100,200,300,500,700,1000]
 export const growth=['첫 꽃','나비 떼','작은 연못','친구의 집','커다란 나무','무지개다리','별빛 폭포','황금빛 우리말 나무']
-export type Plot={uses?:Record<number,string>,front?:number[],first:Record<number,[number,number,number]>,again:number[],dye:number,treasures:number[],outfit:number,seed:number}
+export type Plot={leaves?:number,uses?:Record<number,string>,front?:number[],first:Record<number,[number,number,number]>,again:number[],dye:number,treasures:number[],outfit:number,seed:number}
 export const count=(s:Adventure)=>Object.keys(garden(s).first).length
 export const cleared=(s:Adventure,i:number)=>Math.max(0,Math.min(10,s.q-i*10))*(region(s)<=i?1:0)
 export const honours=(s:Adventure)=>chapters.map((_,i)=>i).filter(i=>cleared(s,i)===10)
@@ -33,7 +33,10 @@ export function seed(s:Adventure){
 export function meet(s:Adventure,no:number,source=0,zone=s.zone,quest=s.q){
  if(!Number.isInteger(no)||!words[no-1])return
  const a=garden(s),t=a.first[no]
- if(!t)a.first[no]=[zone,quest,source]
+ if(!t){
+  a.first[no]=[zone,quest,source]
+  if(source===19||source===5||source===3)a.leaves=(a.leaves||0)+1
+ }
  else if((t[0]!==zone||t[1]!==quest||t[2]!==source)&&!a.again.includes(no))a.again.push(no)
 }
 export function garden(s:Adventure):Plot{

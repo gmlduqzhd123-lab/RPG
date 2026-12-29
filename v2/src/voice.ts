@@ -1,9 +1,9 @@
 import type {Adventure,Expedition} from './game'
 import {words} from './data'
-import {count,meet,plant,useWord,region} from './bloom'
+import {count,garden,meet,plant,useWord,region} from './bloom'
 import {dist,type Point} from './world'
 
-export type Voices={choice:number,used:number,giant:number,wins:number,first?:number}
+export type Voices={choice:number,used:number,giant:number,wins:number,first?:number,fast?:number[]}
 export const spells=[
  {no:527,name:'사뿐사뿐',line:'발소리를 숨겨요',say:'발소리를 죽이면 적이 나를 놓쳐요.',hue:'#90edca',time:6},
  {no:521,name:'폴짝폴짝',line:'두 번 뛰어 착지해요',say:'두 번 뛰고 내려와 가까운 적을 쳐요.',hue:'#ffd36a',time:1.2},
@@ -17,7 +17,12 @@ export const spells=[
 ]
 export const milestones=[10,50,100,250,500,750,1000]
 export const treeNames=['작은 씨앗','첫 새싹','꽃이 피는 나무','나비가 찾아오는 숲','친구들이 사는 숲','무지개 폭포','하늘에 닿은 나무','황금빛 우리말 왕국']
-export const treeLevel=(s:Adventure)=>milestones.filter(n=>count(s)>=n).length
+// Archive trees keep every previous branch. Words picked since 4.1 feed the first sprout, then need use.
+export function sap(s:Adventure){
+ const a=garden(s),n=count(s),leaves=Number.isInteger(a.leaves)?Math.min(n,Math.max(0,a.leaves!)):0
+ return Math.min(n,Math.max(n-leaves,10+4*Object.keys(a.uses||{}).length+10*s.mastered.length))
+}
+export const treeLevel=(s:Adventure)=>{const points=sap(s);return milestones.filter(n=>points>=n).length}
 export const titles=[
  ['새싹 전사','숲의 검사','강철 수호자','햇살 기사','별빛 기사','왕실 기사','왕국 수호 기사'],
  ['새싹 마법사','불꽃 술사','얼음 술사','번개 술사','하늘 술사','별빛 현자','대마법사'],
@@ -32,6 +37,7 @@ export function checkVoices(s:Adventure){
  if(!a||typeof a!=='object'||Array.isArray(a)){delete s.voices;return s}
  const ok=(n:number,m:number)=>Number.isInteger(n)&&n>=0&&n<=m
  const v=s.voices={choice:ok(a.choice,8)?a.choice:-1,used:ok(a.used,511)?a.used:0,giant:ok(a.giant,3)?a.giant:0,wins:ok(a.wins,9999)?a.wins:0} as Voices
+ if(Array.isArray(a.fast))v.fast=[...new Set(a.fast.filter(n=>ok(n,8)))].slice(0,3)
  if(ok(a.first!,1000)&&a.first)v.first=a.first
  return s
 }
@@ -122,4 +128,8 @@ export function finishBeat(s:Adventure,stage:number,skill:number){
   v.wins=Math.min(9999,v.wins+1)
  }
  return true
+}
+export const shortcuts=(s:Adventure)=>[...new Set([...(s.voices?.fast||[]),2,4,7])].slice(0,3)
+export function favor(s:Adventure,i:number){
+ if(Number.isInteger(i)&&spells[i])voices(s).fast=[i,...shortcuts(s).filter(n=>n!==i)].slice(0,3)
 }

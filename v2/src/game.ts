@@ -1,3 +1,4 @@
+import {checkLife,type Life} from './life'
 import {type Voices,VoiceField,spells,wordResult,checkVoices,localWord,preferred,laurel,treeLevel,hint,beacon} from './voice'
 import {Town,checkTown} from './town'
 import {Hunt,checkHunt} from './hollow'
@@ -15,7 +16,7 @@ import {Leap} from './leap'
 import {buds,walkable,dist,route,entry,worlds,home,Point,Prop,rand,clamp} from './world'
 export type Phase='sled'|'fair'|'scene'|'field'|'word'|'prize'|'ending'
 export type Adventure=Company&{
- voices?:Voices,town?:Town,hunt?:Hunt,
+ life?:Life,voices?:Voices,town?:Town,hunt?:Hunt,
  assist?:boolean,priorAuto?:boolean,bell?:number, garden?:Plot,unread?:number[],airSeeds?:number[]
  winter?:boolean,flakes?:number[],track?:Track,records?:number[],lastHeat?:number,runPoints?:number,runGold?:number,paint?:number,
  festival?:boolean,stamps?:number[],charm?:number,booth?:FairRecord,scores?:number[],take?:number,cheer?:number,bonus?:number,
@@ -76,7 +77,7 @@ export function upgrade(data:any,job:number):Adventure|null{
   data.track=d;data.phase='field'
  }
  if(!valid(data,job))return null
- return checkVoices(checkTown(checkHunt(checkCompany(data))))
+ return checkLife(checkVoices(checkTown(checkHunt(checkCompany(data)))))
 }
 export function valid(s:any,job:number):s is Adventure{
  return !!s&&s.job===job&&Number.isInteger(s.q)&&s.q>=0&&s.q<=tasks.length&&!!worlds[s.zone]&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&Number.isFinite(s.hp)&&
@@ -301,7 +302,8 @@ export class Expedition {
   if(i===1&&(!this.leap.ready||!this.jump()))return false
   if(i===5&&this.leap.up)return false
   if(i===4&&!beacon(this)){this.msg('이곳의 보물을 다 찾았어요.');return false}
-  const n=wordResult(s,i,['기척 숨기기','두 번 뛰어 착지하기','바람길 달리기','땅 울리기','빛으로 찾기','몸 낮추기','물줄기 뿜기','온기로 감싸기','덩굴 키우기'][i])
+  const mori=i===0&&s.q===0&&this.adjacent()?.kind==='npc'&&this.adjacent()?.n===0
+  const n=wordResult(s,i,[mori?'모리에게 다가가기':'기척 숨기기','두 번 뛰어 착지하기','바람길 달리기','땅 울리기','빛으로 찾기','몸 낮추기','물줄기 뿜기','온기로 감싸기','덩굴 키우기'][i])
   const strong=s.mastered.includes(String(p.no))
   v.index=i;v.since=0;v.remaining=p.time
   v.origin={x:s.x,y:s.y};v.safe={...v.origin};v.rebounding=i===1
@@ -313,7 +315,7 @@ export class Expedition {
   if(n===2)this.msg('익힌 말 · '+p.name+'  다음부터 더 빨리 쓸 수 있어요!')
   if(i===0){
    for(const m of this.monsters)if(m.n!==8&&m.n<24&&!isKeeper(m.n))m.wind=0
-   if(s.q===0&&this.adjacent()?.kind==='npc'&&this.adjacent()?.n===0)this.interact()
+   if(mori)this.interact()
   }
   if(i===1)this.invuln=Math.max(this.invuln,1.14)
   if(i===2)this.invuln=Math.max(this.invuln,1.25)

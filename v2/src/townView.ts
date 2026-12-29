@@ -105,7 +105,7 @@ export class TownView{
    case 'names':return '앞말과 뒷말을 고르면 마을 이름이 바뀌어요.'
    case 'ball':return '꽃고리를 눌러 공을 던져요. 세 번 넣으면 재료를 얻어요!'
    case 'gather':return gathered(v)===6?'다 주웠어요! 한 번 더 주울 수 있어요.':'반짝이는 나무와 돌, 씨앗을 눌러 모아요.'
-   case 'view':return stageGift.some((_,i)=>unlocked(this.s,i))?'모험으로 켠 등불 · '+stageGift.filter((_,i)=>unlocked(this.s,i)).map(x=>x.slice(0,-3)).join(' · '):v.festival?'친구들과 우정을 나누는 잔칫날이에요.':'네 가지 소망을 이루면 등불 잔치가 열려요.'
+   case 'view':return stageGift.some((_,i)=>unlocked(this.s,i))?'모험으로 켠 등불 · '+stageGift.filter((_,i)=>unlocked(this.s,i)).map(x=>x.slice(0,-3)).join(' · '):v.festival?'친구들과 우정을 나누는 잔칫날이에요.':'다섯 소망을 이루면 등불 잔치가 열려요.'
    case 'move':return '옮길 자리를 눌러요. 다른 것이 있으면 자리를 바꿔요.'
    case 'edit':return '자리를 바꾸거나 꽃과 등불로 더 꾸며 보세요.'
    case 'take':return '거두면 쓴 재료를 모두 돌려받아요.'
@@ -139,10 +139,11 @@ export class TownView{
     ${guests(s).length>1?button('townFriend','다른 친구 부르기','townBack'):back}`
   }
   if(mode==='view'){
-   const done=goals(v),ready=done.every(Boolean)||v.festival
-   return `<h3>${v.festival?'등불 잔치':`마을의 소망　${done.filter(Boolean).length} / 4`}</h3>
+   const done=goals(v),ready=done.every(Boolean)&&!!s.life?.residents||v.festival
+   return `<h3>${v.festival?'등불 잔치':`마을의 소망　${done.filter(Boolean).length+Number(!!s.life?.residents)} / 5`}</h3>
    <div class="townWishes">${wishes.map((w,i)=>`<div class="${done[i]||v.festival?'done':''}"><span>${done[i]||v.festival?'✓':i+1}</span>${w}${i===3&&!v.festival?'　'+Math.min(3,v.catches)+'/3':''}</div>`).join('')}</div>
-   ${ready?button('townParty',v.festival?'다시 불꽃놀이 보기':'등불 잔치 열기','townGo'):button('townWish','다음 소망 이루기','townGo')}
+   ${v.festival?'':'<p class="neighborWish">'+(s.life?.residents?'✓ 이웃이 이사 왔어요.':'5　임무를 마치고 편지함에서 이웃을 초대해요.')+'</p>'}
+   ${ready?button('townParty',v.festival?'다시 불꽃놀이 보기':'등불 잔치 열기','townGo'):done.every(Boolean)?button('townLetters','이웃 편지 읽기','townGo'):button('townWish','다음 소망 이루기','townGo')}
    ${button('townName','마을 이름 짓기','townBack')}`
   }
   if(mode==='build'){
@@ -163,14 +164,14 @@ export class TownView{
    (improved(id)?'<p>꽃과 등불로 꾸몄어요.</p>':button('townUp','더 꾸미기'+price(extra,stock)))+back
  }
  render(note='',target=''){
-  const {v,s,mode}=this,ready=goals(v).every(Boolean)&&!v.festival
+  const {v,s,mode}=this,ready=goals(v).every(Boolean)&&!!s.life?.residents&&!v.festival
   this.node('Name span').textContent=siteName(v)
   this.node('Stock').innerHTML=supplies(s).map((n,k)=>`<span>${townIcon(-k-1)}<small>${needs[k]}</small>${n}</span>`).join('')
   this.node('Time').innerHTML=(v.night?'☀ 낮으로':'☾ 밤으로')
   this.node('Time').setAttribute('aria-pressed',String(v.night))
   this.node('Note').textContent=note||this.hint()
   this.node('Modes').innerHTML=tools.map((n,i)=>option('townMode:'+i,n,actions[i]===mode||i===0&&['move','edit','take'].includes(mode),i===3&&ready?'ready':'')).join('')
-  this.node('Page').innerHTML=this.page()
+  this.node('Page').innerHTML=this.page()+button('townWalk','마을 걷기','townWalk')
   this.node('Tools').scrollTop=0
   this.scene.mode=mode;this.scene.focus=this.slot
   this.scene.refresh()
@@ -274,6 +275,7 @@ export class TownView{
    }
    case 'townParty':
     if(celebrate(s)){
+     if(s.life)s.life.clock=3
      this.scene.partyAt=performance.now()/1000
      this.commit('등불이 반짝반짝! 친구들과 우정을 나눠요.','win',k)
     }
@@ -284,7 +286,7 @@ export class TownView{
     else v.last=i
     this.commit(siteName(v)+'에 어서 와요!','dress',k+':'+i);break
    case 'townTime':
-    v.night=!v.night
+    v.night=!v.night;if(s.life)s.life.clock=v.night?3:1
     this.commit(v.night?'마을에 밤이 찾아왔어요.':'마을에 아침이 밝았어요.','soft',k);break
   }
  }

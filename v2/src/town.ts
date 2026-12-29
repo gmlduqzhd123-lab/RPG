@@ -115,7 +115,7 @@ export function goals(v:Town){
 }
 export function celebrate(s:Adventure){
  const v=townOf(s)
- if(!v.festival&&!goals(v).every(Boolean))return false
+ if(!v.festival&&(!goals(v).every(Boolean)||!s.life?.residents))return false
  v.festival=true;v.night=true;useWord(s,956,'마을 잔치','town')
  return true
 }

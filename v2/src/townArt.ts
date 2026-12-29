@@ -19,7 +19,7 @@ export function sprite(c:Brush,n:number,x:number,y:number,w:number,h=w){
  const size=src.naturalWidth/4
  c.drawImage(src,n%4*size+2,Math.floor(n/4)*size+2,size-4,size-4,x-w/2,y-h,w,h)
 }
-function dew(c:Brush,x:number,y:number,r:number,hue:string){
+export function dew(c:Brush,x:number,y:number,r:number,hue:string){
  const g=c.createRadialGradient(x,y,0,x,y,r)
  g.addColorStop(0,hue+'bf');g.addColorStop(1,hue+'00')
  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
@@ -28,7 +28,7 @@ function timber(c:Brush,x:number,y:number,a:number,b:number,size=7){
  const {line}=ink(c)
  line(x,y,a,b,edge,size+2.6);line(x,y,a,b,'#b66337',size);line(x-1,y-1,a-1,b-1,'#ffcb72',size*.37)
 }
-function pinwheel(c:Brush,x:number,y:number,t:number){
+export function pinwheel(c:Brush,x:number,y:number,t:number){
  const {path,oval}=ink(c)
  c.save();c.translate(x,y);c.rotate(t*2.1)
  for(const v of [ruby,gold,'#40d2bd','#80adff']){
@@ -38,7 +38,7 @@ function pinwheel(c:Brush,x:number,y:number,t:number){
  }
  oval(0,0,5,5,peach,edge,1.8);c.restore()
 }
-function lantern(c:Brush,x:number,y:number,r:number,lit:boolean){
+export function lantern(c:Brush,x:number,y:number,r:number,lit:boolean){
  const {rect,line,oval,star,wash}=ink(c)
  if(lit)dew(c,x,y,r*3.2,'#ffb43c')
  line(x,y,x,y+r*1.88,'#dc442e',r*.25)
@@ -69,7 +69,7 @@ function resource(c:Brush,k:number,x:number,y:number,scale:number){
  }
  c.restore()
 }
-function object(c:Brush,id:number,t:number,night:boolean){
+export function object(c:Brush,id:number,t:number,night:boolean){
  const {rect,line,path,oval,star,wash,flower}=ink(c),n=basePlan(id),rich=improved(id)
  const size=n<4||n===8||n===11?111:99
  const pole=(x:number,y:number,a:number,b:number,w=6)=>timber(c,x,y,a,b,w)

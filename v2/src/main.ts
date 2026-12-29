@@ -106,6 +106,7 @@ async function launch(){
    }else if(k==='NumpadEnter'){e.preventDefault();if(!e.repeat)e.target.click()}
    return
   }
+  if(ui.view==='village'&&ui.village?.key(e))return
   if(ui.view==='town'&&ui.town?.key(e))return
   if(ui.view==='den'&&ui.walk){
    const d=['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].indexOf(k)
@@ -161,11 +162,13 @@ async function launch(){
   if(act==='leftPick'||act==='rightPick'){
    document.querySelectorAll<HTMLButtonElement>('.fieldNav button')[act==='leftPick'?0:1]?.click()
   }else if(act==='word')ui.handle(ui.s.q>=40?'breeze':ui.s.q>=30?'surge':ui.s.q>=20?'kite':ui.s.q>=10?'letter':'power')
+  else if(act.startsWith('quickWord:'))ui.handle('quickWord',Number(act.at(-1)))
   else if(act.startsWith('attack:'))ui.handle('attack',Number(act.at(-1)))
   else ui.handle(act)
  })
  document.addEventListener('keyup',e=>{
   const code=e.code.replace(/^Numpad([0-9])$/,'Digit$1')
+  if(ui.view==='village')ui.village?.up(e)
   keys.delete(code)
   const dir=moveDirection(code,settings.classic)
   if(dir>=0&&pad<0)document.querySelectorAll('.stepKey')[dir]?.classList.remove('held')
@@ -179,6 +182,7 @@ async function launch(){
  })
  const pause=()=>{
   ui.clearInput()
+  ui.village?.pause()
   if(ui.view==='sled')ui.pauseRide()
   if(ui.started)ui.save()
  }
